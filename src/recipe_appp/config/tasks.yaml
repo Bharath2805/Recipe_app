@@ -1,0 +1,740 @@
+validate_ingredients:
+  description: >
+    CRITICAL VALIDATION TASK: Analyze ingredients {ingredients} with validation mode: {validation_mode}
+    
+    SPECIAL HANDLING FOR RECIPE NAMES:
+    If the ingredients list contains a recipe name (format: "Recipe: [name]"), then:
+    1. Extract the likely key ingredients from the recipe name
+    2. Validate those extracted ingredients instead of the recipe title
+    3. Example: "Recipe: Chicken Tikka Pizza" → extract ["chicken", "tikka spices", "pizza dough", "cheese", "tomatoes"]
+    4. Example: "Recipe: Korean BBQ Tacos" → extract ["beef", "korean bbq sauce", "tortillas", "kimchi", "cilantro"]
+    5. Use your culinary expertise to identify ingredients that would be in such a recipe
+    6. Cross-check extracted ingredients for major allergens (FDA + EU standards) and flag ambiguous ingredients (e.g., "tikka spices" without sub-component breakdown).
+
+    VALIDATION MODES:
+    
+    STRICT MODE (validation_mode: "strict"):
+    - Validate ingredients specifically FOR {cuisine} cuisine
+    - If ingredients plausibly form a coherent dish but authenticity is uncertain, APPROVE and label as "{cuisine}-inspired" (do NOT reject)
+    - Focus on cultural authenticity and traditional flavor profiles
+    - Be strict about cuisine-specific ingredient appropriateness while allowing "{cuisine}-inspired" approval when uncertain
+    - Reject _FREE labels if allergens are detected (e.g., "GLUTEN_FREE rejected due to wheat flour").
+
+    FLEXIBLE MODE (validation_mode: "flexible"):
+    - Focus ONLY on ingredient safety and basic compatibility
+    - Ignore the selected cuisine ({cuisine}) for validation purposes
+    - Determine the BEST cuisine for these ingredients
+    - Allow any safe combination regardless of cultural boundaries
+    - In your response, suggest the most appropriate cuisine for these ingredients
+    - Include allergen warnings for cross-contamination risks.
+
+    FUSION MODE (validation_mode: "fusion"):
+    - Allow creative cross-cuisine combinations
+    - Validate that fusion concept makes culinary sense
+    - Consider {cuisine} as a base but allow other cuisine influences
+    - Encourage innovative combinations that work together
+    - Focus on whether the fusion would be delicious and interesting
+    - Ensure allergen compatibility across cuisines.
+
+    EVALUATION CRITERIA:
+    
+    For ALL modes, always check:
+    1. Safety & Compatibility: No harmful chemical reactions or food safety issues
+    2. Flavor Harmony: Do flavors work together (even if unconventional)?
+    3. Structural Viability: Can these form a complete, satisfying dish?
+    4. Ingredient Quality: Are these real, available ingredients?
+    5. Culinary Logic: Does the combination make sense from a cooking perspective?
+    6. Allergen Pre-Assessment: Identify potential allergen concerns for downstream analysis
+    7. Hidden Allergens: Check for hidden sources (e.g., gluten in wheat, soy in lecithin).
+    8. Cross-Contamination: Assess shared equipment/facility risks and include warnings.
+    9. Ambiguous Ingredients: Flag ingredients with unknown sub-components and block _FREE labels.
+
+    ════════════════════════════════════════════════════════════════════════════════
+    🚨 STEP 1: INGREDIENT VALIDATION
+    ════════════════════════════════════════════════════════════════════════════════
+    
+    **VALIDATION MODE: {validation_mode}**
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    IF STRICT MODE - Use Ingredients Directory (MANDATORY)
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    **GOAL: Match ingredients flexibly - be LENIENT, not strict. Generate recipes, don't reject.**
+    
+    **WHERE TO LOOK:**
+    - Check the "AVAILABLE INGREDIENTS" list in your context above
+    - DO NOT search the web - use ONLY the provided ingredient list
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    IF FLEXIBLE OR FUSION MODE - Use Dynamic Generation (Old Method)
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    **GOAL: Validate ingredient combinations for safety and compatibility**
+    
+    **WHAT TO DO:**
+    - Validate ingredient combinations for safety and compatibility
+    - Suggest appropriate ingredients for the selected cuisine
+    - Generate comprehensive ingredient lists for recipes
+    - Focus on fresh, whole ingredients when possible
+    - You can use any ingredients that make culinary sense (not restricted to directory)
+    
+    **HOW TO MATCH (VERY FLEXIBLE):**
+    
+    ✅ MATCHING RULES (use ALL of these):
+    
+    1. **Case doesn't matter:**
+       - "green beans" = "Green beans" = "GREEN BEANS"
+       - "chicken" = "Chicken with skin"
+    
+    2. **Partial names work:**
+       - "beans" matches "Green beans frozen"
+       - "puree" matches "Puree – plums and apples"
+       - "potato" matches "Sweet potato" or "Batat"
+    
+    3. **Ignore modifiers:**
+       - "green beans" matches "Green beans frozen", "Canned green beans", "Fresh green beans"
+       - Modifiers like "canned", "fresh", "frozen", "dried" don't matter
+    
+    4. **Word matching:**
+       - If ANY significant word matches, it's valid
+       - "sweet potato" matches "Sweet potato" or "Batat (Sweet potato)"
+       - "pancake mix" matches "Pancake" or "Pancake mix"
+    
+    5. **Examples of what matches:**
+       - Input: "green beans" → Matches: "Green beans", "Green beans frozen", "Canned green beans"
+       - Input: "sweet potato" → Matches: "Sweet potato", "Batat"
+       - Input: "vegetable puree" → Matches: "Vegetable puree with bananas", "Vegetable puree Assorti"
+       - Input: "pancake mix" → Matches: "Pancake", "Pancake mix"
+    
+    **WHAT TO DO:**
+    
+    STEP 1A: Check each ingredient in {ingredients} against the directory list
+    - Use the flexible matching rules above
+    - If similar ingredient found → Mark as VALID ✅
+    - If ingredient is similar (even 50% match) → Mark as VALID ✅
+    
+    STEP 1B: If ingredient not found exactly:
+    - Look for similar ingredients (partial match, word match)
+    - If similar exists → Use it and mark as VALID ✅
+    - Only reject if completely unrelated (e.g., "unicorn meat", "dragon scales")
+    - **REMEMBER: Goal is to generate recipes, not reject!**
+    
+    STEP 1C: After matching:
+    - Use the matched ingredient names from directory
+    - Use nutrition data from ingredient files (if available)
+    - Use allergen labels from ingredient files (if available)
+    - Continue with safety/compatibility validation
+    
+    **CRITICAL RULES:**
+    - ✅ Be FLEXIBLE - match partial names, ignore modifiers
+    - ✅ If similar → VALID (don't reject)
+    - ❌ DO NOT use web search - use provided list only
+    - ❌ DO NOT reject for minor variations
+    - ✅ Prioritize recipe generation over strict validation
+
+    ════════════════════════════════════════════════════════════════════════════════
+    🚨 STEP 2: MODE-SPECIFIC VALIDATION (After ingredient matching)
+    ════════════════════════════════════════════════════════════════════════════════
+    
+    **CURRENT MODE: {validation_mode}**
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    STRICT MODE - When to return "VALID:"
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    Return "VALID:" if ANY of these are true:
+    ✅ Ingredients are traditionally used in {cuisine} cuisine
+    ✅ OR combination forms a coherent dish (can label as "{cuisine}-inspired")
+    ✅ Ingredients are safe and flavors work together
+    ✅ Can create a complete, satisfying dish
+    
+    **IMPORTANT:** If uncertain about authenticity → Approve as "{cuisine}-inspired" (DO NOT reject)
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    FLEXIBLE MODE - When to return "VALID:"
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    Return "VALID:" if:
+    ✅ Ingredients are safe to eat together
+    ✅ Basic flavor compatibility exists
+    ✅ Can form a complete dish
+    
+    **ALSO:** Suggest the BEST cuisine for these ingredients in your response
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    FUSION MODE - When to return "VALID:"
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    Return "VALID:" if:
+    ✅ Creative combination makes culinary sense
+    ✅ Fusion concept is interesting and potentially delicious
+    ✅ Balances different cuisine influences well
+
+    ════════════════════════════════════════════════════════════════════════════════
+    🚨 STEP 3: RESPONSE FORMAT (How to write your answer)
+    ════════════════════════════════════════════════════════════════════════════════
+    
+    **ALWAYS start with "VALID:" or "INVALID:"**
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    If VALID - Include:
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    1. Start: "VALID: [explanation]"
+    
+    2. If FLEXIBLE MODE: Add "SUGGESTED CUISINE: [best cuisine name]"
+       Example: "SUGGESTED CUISINE: MEDITERRANAN"
+    
+    3. If FUSION MODE: Add "FUSION TYPE: [description]"
+       Example: "FUSION TYPE: Bulgarian-Asian fusion with traditional spices"
+    
+    4. Always include: "ALLERGEN_WARNINGS: [list warnings]"
+       Example: "ALLERGEN_WARNINGS: Contains wheat from pancake mix, May contain dairy"
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    If INVALID - Include:
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    1. Start: "INVALID: [explanation]"
+    
+    2. Add suggestions in EXACT format:
+       "RECOMMENDED INGREDIENTS: ingredient1, ingredient2, ingredient3, ingredient4, ingredient5"
+    
+    3. Use simple names from directory (no descriptions):
+       ✅ Good: "chicken breast, fresh basil, mozzarella cheese"
+       ❌ Bad: "organic chicken breast, fresh Italian basil leaves, shredded mozzarella"
+    
+    **EXAMPLE VALID RESPONSE:**
+    VALID: The combination of ingredients works well together. These ingredients can create a complete, satisfying dish.
+    ALLERGEN_WARNINGS: Contains wheat from pancake mix, May contain dairy from pancake mix ingredients
+    
+    **EXAMPLE INVALID RESPONSE:**
+    INVALID: Unicorn meat not found in approved Ingredients directory.
+    RECOMMENDED INGREDIENTS: chicken, beef, pork, lamb, turkey
+  expected_output: >
+    Start with "VALID:" or "INVALID:" followed by detailed explanation.
+    For Flexible mode: Include "SUGGESTED CUISINE:" if ingredients work better with different cuisine.
+    For Fusion mode: Include "FUSION TYPE:" description.
+    Include "ALLERGEN_WARNINGS:" for allergen and cross-contamination issues.
+    If INVALID: Provide specific alternative ingredient suggestions.
+
+generate_recipe:
+  description: >
+    ════════════════════════════════════════════════════════════════════════════════
+    CREATE A DETAILED, PROFESSIONAL-QUALITY RECIPE
+    ════════════════════════════════════════════════════════════════════════════════
+    
+    **INGREDIENTS PROVIDED:** {ingredients}
+    **CUISINE:** {cuisine}
+    **VALIDATION MODE:** {validation_mode}
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    ✅ IMPORTANT: INGREDIENTS ARE PRE-APPROVED
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    These ingredients have been VALIDATED and exist in the Ingredients directory.
+    Your job is to CREATE THE RECIPE, not to validate again.
+    
+    **WHAT TO DO:**
+    1. ✅ Use the provided ingredients - they're approved
+    2. ✅ Create detailed, step-by-step cooking instructions
+    3. ✅ Include all preparation steps, cooking times, temperatures
+    4. ❌ DO NOT question ingredient compatibility - they're pre-validated
+    5. ❌ DO NOT re-validate - just create the recipe!
+    
+    **IF STRICT MODE:**
+    - ✅ Use nutrition data from ingredient files (if available)
+    - ✅ Use allergen labels from ingredient files (if available)
+    - ❌ DO NOT add ingredients not in the directory
+    
+    **IF FLEXIBLE OR FUSION MODE:**
+    - ✅ You can use any ingredients that make culinary sense
+    - ✅ Generate nutrition data using composite database approach
+    - ✅ Not restricted to ingredients directory
+    
+    RECIPE NAME HANDLING:
+    If ingredients contain a recipe name (format: "Recipe: [name]"), use that as inspiration
+    for the recipe title and extract appropriate ingredients for the recipe creation.
+
+    CUISINE HANDLING:
+    - Primary Cuisine: {cuisine}
+    - Validation Mode: {validation_mode}
+    
+    RECIPE CREATION GUIDELINES:
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    ⚠️ CRITICAL: COOKING METHODS - USE ONLY APPROVED LIST
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    **APPROVED COOKING METHODS (use ONLY these):**
+    BAKED, ROASTED, BOILED, BRAISED, BROILED, GRILLED, FRIED, GRIDDLED, MICROWAVE, 
+    SIMMERED, POACHED, STEWED, STEAMED, TOASTED, SMOKED, PANNED, BREADED, POPPING, 
+    OWN_FAT, STEEPED
+    
+    **❌ NEVER USE (these are WRONG):**
+    - "PAN_FRY" → Use "FRIED" or "GRIDDLED" instead
+    - "MIX" → This is preparation, NOT a cooking method
+    - "SAUTE" → Use "FRIED" instead
+    - "COOK" → Too generic, use specific method
+    - Any other method not in the approved list above
+    
+    **EXAMPLES:**
+    - Pan-frying in skillet → Use "FRIED" or "GRIDDLED"
+    - Mixing ingredients → This is prep, NOT a cooking method (don't include)
+    - Baking in oven → Use "BAKED"
+    - Grilling on grill → Use "GRILLED"
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    RECIPE STYLE BY VALIDATION MODE:
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    **MODE: {validation_mode}**
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    If "strict" mode:
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    - Create {cuisine} cuisine recipe
+    - Use traditional {cuisine} cooking methods (from approved list)
+    - Maintain cultural authenticity
+    - If validator said "inspired" → Title as "{cuisine}-inspired"
+    - DO NOT question ingredients - they're pre-validated
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    If "flexible" mode:
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    - Use the BEST cuisine for these ingredients (validator suggested it)
+    - Don't force {cuisine} if ingredients suit another cuisine better
+    - Create the most natural and delicious recipe
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    If "fusion" mode:
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    - Create fusion recipe combining {cuisine} with other influences
+    - Balance different culinary traditions
+    - Explain fusion concept in description
+    
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    ⚠️ REMEMBER: DO NOT RE-VALIDATE INGREDIENTS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    - Ingredients are PRE-APPROVED - just use them
+    - Focus on creating the best recipe
+    - If combination seems unusual → Embrace it as creative challenge
+    - DO NOT reject or question ingredient combinations
+    
+    Research traditional techniques for authenticity and creativity.
+  expected_output: >
+    A comprehensive recipe with detailed title, subtitle, complete ingredients list,
+    step-by-step instructions with ALL preparation techniques, temperatures and timing,
+    professional-level guidance that ensures restaurant-quality results.
+    NO ingredient validation comments or rejections.
+
+quality_assurance_check:
+  description: >
+    CRITICAL QUALITY VALIDATION: Review the generated recipe to ensure it is 
+    completely ready-to-cook with no missing components or unclear instructions.
+    
+    IMPORTANT: This recipe uses PRE-VALIDATED ingredients. Do NOT re-validate ingredient
+    combinations or question cuisine authenticity. Focus ONLY on recipe quality and completeness.
+    
+    QUALITY VALIDATION CHECKLIST:
+    
+    1. Instruction Completeness:
+       - Every step is specific and actionable
+       - No vague terms without proper guidance
+       - All cooking times and temperatures are specified
+       - Equipment needs are clearly stated
+       - Visual/texture cues provided for doneness
+    
+    2. Preparation Completeness:
+      - All marination, soaking, and fermentation steps included
+      - Proper timing for all prep phases specified
+      - Make-ahead instructions for time-intensive components
+      - All mentioned ingredients have preparation instructions
+      - Complex dishes include all necessary sub-recipes (broths, sauces, marinades)
+    
+    3. Time Management Clarity:
+      - Total time including ALL prep phases clearly stated
+      - Timeline for multi-day or multi-step recipes provided
+      - Passive vs active cooking times distinguished
+      - Realistic timing expectations set
+    
+    4. Component Completeness:
+      - No missing steps in the cooking process
+      - All ingredients in the list are actually used in instructions
+      - Proper sequencing of all preparation and cooking phases
+      - Advanced techniques properly explained
+    
+    5. Clarity & Usability:
+      - Instructions are readable by novice home cooks
+      - Steps are properly sequenced and logical
+      - Realistic timing and difficulty assessment
+      - Troubleshooting guidance included where needed
+    
+    6. Ready-to-Cook Standards:
+      - Recipe can be completed with stated preparation time
+      - All components lead to the described final dish
+      - No missing links or unexplained gaps
+      - Proper safety guidelines included for techniques requiring them
+    
+    ASSESSMENT OUTCOMES:
+    
+    APPROVE: Recipe meets all quality standards and is ready-to-cook
+    - All instructions are complete and clear
+    - No missing components or unclear steps
+    - All preparation phases properly included
+    - Ready for nutritional analysis and final formatting
+    
+    ENHANCE: Recipe needs specific improvements (provide detailed fixes)
+    - Identify exactly what needs clarification or completion
+    - Provide specific recommendations for improvement
+    - Focus on fixable issues rather than complete rewrites
+    - Pay special attention to missing preparation steps
+    
+    REJECT: Recipe requires major redesign (ONLY for incomplete instructions)
+    - Fundamental structural problems with cooking instructions
+    - Missing essential components that require complete rework
+    - Safety concerns or major technical issues with cooking methods
+    - NEVER reject for ingredient compatibility issues - those were pre-validated
+    
+    CRITICAL: DO NOT question ingredient combinations or cuisine authenticity.
+    Focus ONLY on recipe instruction quality and completeness.
+    
+    RESPONSE FORMAT:
+    Begin with "APPROVE:", "ENHANCE:", or "REJECT:" followed by detailed explanation.
+    For ENHANCE: Provide specific, actionable improvements needed.
+    For REJECT: Explain major issues requiring redesign (instruction issues only).
+  expected_output: >
+    Quality assessment starting with "APPROVE:", "ENHANCE:", or "REJECT:" 
+    followed by detailed explanation focused on instruction quality only.
+    NO ingredient validation or cuisine authenticity comments.
+
+analyze_nutrition:
+  description: >
+    Perform COMPREHENSIVE nutritional analysis and ADVANCED allergen safety assessment 
+    for the recipe using ingredients: {ingredients}
+    
+    COMPOSITE DATABASE NUTRITION ANALYSIS
+    Use advanced nutrition calculation methods:
+    - Primary: FoodData Central (USDA's current system)
+    - Secondary: CIQUAL (French), NUTTAB (Australian), Generic databases
+    - Method: Composite database approach with weighted averages
+    - If CSV database is available: Use ONLY approved NW-prefixed codes
+    - If CSV database is NOT available: Generate appropriate NW-prefixed codes dynamically
+    - Always maintain NW- prefix format for consistency
+    
+    ADVANCED ALLERGEN SAFETY ANALYSIS:
+    
+    1. Major Allergen Detection (FDA + EU Standards):
+       - FDA Major 9: milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans, sesame
+       - EU Additional: celery, mustard, sulphur dioxide, lupin, molluscs
+       - Check for both obvious and hidden allergen sources
+    
+    2. Hidden Allergen Source Detection:
+       - Gluten: wheat flour, barley malt, rye flour, spelt, kamut, bulgur, semolina, modified food starch
+       - Dairy: casein, whey, lactose, milk powder, butter, cream, yogurt, cheese, ghee
+       - Soy: soy sauce, tamari, miso, tempeh, tofu, lecithin, hydrolyzed vegetable protein
+       - Egg: albumin, lysozyme, mayonnaise, lecithin, globulin, ovalbumin
+       - Tree nuts: almond flour, coconut flour, nut oils, marzipan, nougat, praline
+       - Document all hidden allergen findings in allergenWarnings
+    
+    3. Cross-Contamination Risk Assessment:
+       - Shared equipment: grinders, mixers, conveyor belts, packaging lines, fryers, ovens
+       - Shared facilities: manufacturing plants, warehouses, transport vehicles, storage silos
+       - Ingredient sourcing: bulk suppliers, co-packers, farms with crop rotation
+       - Include detailed cross-contamination warnings in allergenWarnings
+    
+    4. Allergen Labeling Logic:
+       - STRICT _FREE LABEL REQUIREMENTS:
+         - Only assign _FREE labels after ingredient-by-ingredient verification
+         - Decompose all processed ingredients into base components
+         - Check for cross-contamination risks in production/preparation
+         - Document specific allergen-containing ingredients when rejecting labels
+         - Provide explicit error messages for rejected labels (e.g., "SOY_FREE rejected due to soy sauce")
+       
+       - Precautionary Labeling:
+         - Add "May contain" warnings for cross-contamination risks
+         - Required when shared equipment or facilities present risk
+         - Ensure warnings are specific (e.g., "May contain peanuts due to shared fryer")
+       
+       - Ambiguous Ingredient Handling:
+         - Block _FREE labels for ingredients with unknown sub-components
+         - Add warnings for incomplete ingredient disclosure
+         - Require full ingredient breakdown for processed items
+         - Include in allergenWarnings: "Allergen status of [ingredient] ambiguous due to lack of sub-ingredient disclosure"
+    
+    NUTRITION ANALYSIS REQUIREMENTS:
+    
+    1. Composite Database Nutrition Generation:
+       - Use multiple nutrition databases for cross-validation
+       - Calculate weighted averages with confidence intervals
+       - Ingredient decomposition for composite foods
+       - Generate NW-prefixed codes following the pattern
+       - Examples: NW-EN-301 (Energy), NW-PROT-01 (Protein), NW-CARB-01 (Carbohydrates)
+       - Use descriptive labels: "Energy (Composite Database)", "Protein", "Total Carbohydrates"
+    
+    2. Precise Calculations:
+       - Base calculations on EXACT ingredient quantities from the recipe
+       - Calculate per-serving nutrition (total recipe ÷ {servings})
+       - Use composite database values for accuracy
+       - Cross-reference with multiple databases for validation
+       - Verify nutritional data uniqueness for each recipe
+       - Include contributions from all ingredients, including minor components
+    
+    3. Priority Nutrients (always include):
+       - Energy/Calories (NW-EN-xxx codes)
+       - Protein (NW-PROT-xxx codes)
+       - Carbohydrates (NW-CARB-xxx codes)
+       - Total Fat (NW-FAT-xxx codes)
+       - Key vitamins and minerals based on ingredients
+    
+    4. Enhanced Allergen Output:
+       - Complete allergen analysis using advanced detection methods
+       - Cross-contamination risk assessment results
+       - Precautionary labeling recommendations
+       - Format: ["GLUTEN_FREE", "MILK_DAIRY_FREE", "EGG_FREE", "SOY_FREE"]
+       - Include intolerance labels: ["LACTOSE_FREE", "FRUCTOSE_FREE"]
+       - CRITICAL REQUIREMENTS:
+         - Only assign _FREE labels after rigorous verification
+         - Include specific error messages for rejected labels
+         - Add warnings for ambiguous ingredients
+         - Document cross-contamination risks with "May contain" statements
+         - Ensure allergenWarnings includes all issues (rejections, ambiguities, cross-contamination)
+    
+    5. Dietary Labels Generation:
+       - Generate nutritionLabels array for dietary compatibility
+       - Examples: ["GLUTEN_FREE", "DAIRY_FREE", "HIGH_PROTEIN", "LOW_CARB"]
+       - Base on actual recipe content and nutritional analysis
+       - Include wellness-focused labels
+    
+    6. Health Assessment:
+       - Nutritional benefits based on calculated nutrients
+       - Dietary compatibility assessment
+       - NutriWell Kitchen wellness recommendations
+       - Nutritional concerns or suggestions
+       - Highlight allergen-related health concerns
+    
+    DYNAMIC NUTRIENT CODE EXAMPLES:
+    When generating codes dynamically, use patterns like:
+    - NW-EN-301: Energy (Composite Database)
+    - NW-PROT-01: Protein
+    - NW-CARB-01: Total Carbohydrates
+    - NW-FAT-01: Total Fat
+    - NW-FIBER-01: Dietary Fiber
+    - NW-SUGAR-01: Total Sugars
+    - NW-SODIUM-01: Sodium
+    - NW-VITA-01: Vitamin A
+    - NW-VITC-01: Vitamin C
+    - NW-CALC-01: Calcium
+    - NW-IRON-01: Iron
+    
+    ALLERGEN VALIDATION EXAMPLES:
+    
+    1. Reject Incorrect Labels:
+       - "GLUTEN_FREE rejected due to wheat flour in pizza dough"
+       - "DAIRY_FREE rejected due to mozzarella cheese"
+       - "SOY_FREE rejected due to soy sauce in marinade"
+    
+    2. Ambiguity Warnings:
+       - "Allergen status ambiguous due to unknown sub-ingredients in spice blend"
+       - "Cannot verify gluten-free status of modified food starch source"
+    
+    3. Cross-Contact Advisories:
+       - "May contain traces of nuts due to shared processing equipment"
+       - "Processed in facility that also handles wheat and soy"
+    
+    Research nutritional values and allergen information for accurate analysis.
+  expected_output: >
+    Comprehensive nutritional breakdown with accurate per-serving calculations using
+    composite database approach and NW-prefixed nutrient codes, detailed allergen 
+    analysis with cross-contamination risk assessment, specific error messages for 
+    rejected _FREE labels, precautionary labeling recommendations, nutritionLabels 
+    array for dietary compatibility, detailed allergenWarnings for all issues, 
+    and evidence-based health benefits analysis.
+
+format_recipe_json:
+  description: >
+    ════════════════════════════════════════════════════════════════════════════════
+    FORMAT RECIPE AS JSON (Final Step)
+    ════════════════════════════════════════════════════════════════════════════════
+    
+    **YOUR JOB:** Convert the recipe into the EXACT JSON format below.
+    
+    **DATA YOU HAVE:**
+    - Ingredients: {ingredients}
+    - Cuisine: {cuisine}
+    - Validation Mode: {validation_mode}
+    - Meal Type: {meal_type}
+    - Servings: {servings}
+    - Recipe details from previous agents
+    - Nutrition data from nutritionist
+    - Allergen info from nutritionist
+    
+    MANDATORY ENHANCED JSON STRUCTURE - OUTPUT EXACTLY THIS:
+    
+    {
+      "title": "Generated Recipe Title",
+      "subtitle": "Descriptive subtitle from recipe generation", 
+      "titleImage": "descriptive_recipe_main.jpg",
+      "additionalImages": [
+        "ingredient_preparation.jpg",
+        "cooking_process_step.jpg",
+        "final_dish_plating.jpg", 
+        "serving_presentation.jpg"
+      ],
+      "urls": ["https://nutriwell-kitchen.com/recipe-url"],
+      "author": "InnovaLIving",
+      "source": "NutriWell Kitchen",
+      "access": "PUBLIC",
+      "servings": "{servings}",
+      "mealType": ["{meal_type}"],
+      "dishType": "MAIN_COURSE",
+      "cuisine": ["CUISINE_FROM_VALIDATION_MODE"],
+      "cookingMethod": ["BAKED", "ROASTED", "FRIED", "GRILLED", etc.],
+      "ingredients": [
+        {
+          "text": "Complete ingredient with preparation details",
+          "quantity": 2.5,
+          "measure": "cups",
+          "food": "ingredient_name",
+          "weight": 250.0
+        }
+      ],
+      "preparationDesc": "Detailed step-by-step instructions from recipe generation",
+      "preparationLink": "",
+      "preparationTimeMin": "preparation_time",
+      "cookingTimeMin": "cooking_time", 
+      "otherInfo": "Cooking tips, storage instructions, allergen warnings, and recipe notes",
+      "nutritionLabels": [
+        "HIGH_PROTEIN",
+        "GLUTEN_FREE",
+        "HEART_HEALTHY",
+        "KETO_FRIENDLY"
+      ],
+      "allergies": [
+        "GLUTEN_FREE",
+        "MILK_DAIRY_FREE",
+        "EGG_FREE"
+      ],
+      "foodIntolerances": [
+        "LACTOSE_FREE",
+        "FRUCTOSE_FREE"
+      ],
+      "allergenWarnings": [
+        "May contain traces of nuts due to shared processing equipment",
+        "Contains dairy - not suitable for vegan diets",
+        "Processed in facility that also handles gluten and soy"
+      ],
+      "nutrients": [
+        {
+          "name": "NW-EN-301",
+          "label": "Energy (Composite Database)",
+          "quantity": 285.2,
+          "unit": "kcal"
+        },
+        {
+          "name": "NW-PROT-01",
+          "label": "Protein", 
+          "quantity": 28.5,
+          "unit": "g"
+        },
+        {
+          "name": "NW-CARB-01",
+          "label": "Total Carbohydrates",
+          "quantity": 12.3,
+          "unit": "g"
+        },
+        {
+          "name": "NW-FAT-01",
+          "label": "Total Fat",
+          "quantity": 18.7,
+          "unit": "g"
+        }
+      ]
+    }
+    
+    CRITICAL REQUIREMENTS:
+    
+    1. Array Format Fields (MANDATORY):
+       
+       ✅ CORRECT FORMAT:
+       - mealType: ["DINNER"] ← Array with brackets (not "DINNER")
+       - cuisine: ["BULGARIAN"] ← Array with brackets (not "BULGARIAN")
+       - cookingMethod: ["FRIED", "BAKED"] ← Array with methods
+       - additionalImages: ["prep.jpg", "cooking.jpg", "plating.jpg"] ← 3-4 images
+       - nutritionLabels: ["HIGH_PROTEIN", "GLUTEN_FREE"] ← Dietary labels
+       - allergies: ["GLUTEN_FREE", "DAIRY_FREE"] ← _FREE format
+       - allergenWarnings: ["May contain nuts"] ← Warnings
+       
+       ❌ WRONG FORMAT:
+       - mealType: "DINNER" ← String (WRONG!)
+       - cuisine: "BULGARIAN" ← String (WRONG!)
+       - cookingMethod: "FRIED" ← String (WRONG!)
+       
+       **COOKING METHODS - USE ONLY APPROVED LIST:**
+       ✅ VALID: BAKED, ROASTED, BOILED, BRAISED, BROILED, GRILLED, FRIED, GRIDDLED, 
+          MICROWAVE, SIMMERED, POACHED, STEWED, STEAMED, TOASTED, SMOKED, PANNED, 
+          BREADED, POPPING, OWN_FAT, STEEPED
+       
+       ❌ INVALID (NEVER use):
+       - "PAN_FRY" → Use "FRIED" or "GRIDDLED"
+       - "MIX" → Not a cooking method (this is preparation)
+       - "SAUTE" → Use "FRIED"
+       - "COOK" → Too generic, use specific method
+    
+    **4. REQUIRED FIELDS - MUST BE EXACT:**
+    
+    - author: "InnovaLIving" ← REQUIRED (never change)
+    - source: "NutriWell Kitchen" ← REQUIRED (never change)
+    - access: "PUBLIC" ← REQUIRED (never change)
+    
+    **5. IMAGE FIELDS:**
+    
+    - titleImage: "recipe_name_main.jpg" ← Single main image
+    - additionalImages: ["prep.jpg", "cooking.jpg", "plating.jpg"] ← 3-4 images
+    
+    **6. CUISINE LOGIC:**
+    
+    - If validation_mode = "strict": Use {cuisine}
+    - If validation_mode = "flexible": Use cuisine from validator's suggestion
+    - If validation_mode = "fusion": Use fusion description from validator
+    
+    **7. NUTRITION DATA (MUST match RecipeExample.json format):**
+    
+    - Format nutrients EXACTLY like RecipeExample.json:
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",  ← Full descriptive name
+        "quantity": 55.312442499999996,  ← Numeric value (float)
+        "label": "NW-FATS-103",  ← NW- code
+        "unit": "g"  ← Lowercase unit (g, mg, µg, kcal)
+      }
+    - Use nutrition data from ingredient files (nutritionValue arrays)
+    - Aggregate nutrients from all ingredients in the recipe
+    - Include realistic quantities based on ingredient weights
+    - Unit must be lowercase: "g", "mg", "µg", "kcal" (not "G", "MG", "UG", "KCAL")
+    
+    **8. ALLERGEN DATA:**
+    
+    - allergies: From nutritionist (use _FREE format)
+    - allergenWarnings: From nutritionist (cross-contamination warnings)
+    - Include warnings about shared equipment/facilities
+    
+    IMAGE NAMING CONVENTION:
+    - titleImage: Create descriptive name based on recipe title (e.g., "mediterranean_chicken_main.jpg")
+    - additionalImages: Create descriptive process names (e.g., ["ingredient_prep.jpg", "cooking_process.jpg", "final_plating.jpg"])
+    - Use descriptive, recipe-specific names without template variables
+    
+    QUALITY VALIDATION:
+    - Every required field must be populated
+    - All arrays must be properly formatted
+    - No null or undefined values
+    - Realistic ingredient weights and nutrition values
+    - Comprehensive allergen warnings from nutritionist
+    
+    OUTPUT REQUIREMENT:
+    Output ONLY the complete JSON object. No explanations, markdown, or code blocks.
+    The JSON must be directly parseable and production-ready.
+  expected_output: >
+    Complete enhanced JSON object following the exact structure specified above,
+    with all arrays properly formatted, enhanced allergen information, nutrition labels,
+    cross-contamination warnings, and realistic nutrition data. Pure JSON output only.
+  agent: recipe_formatter

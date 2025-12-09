@@ -1,0 +1,473 @@
+NW-EN-301,Energy (Atwater General Factors)
+NW-EN-302,Energy (Atwater Specific Factors)
+NW-CARB-101,Carbohydrate (By Difference)
+NW-CARB-103,Sugars (Total)
+NW-CARB-104,Sugars (Added)
+NW-CARB-105,Starch
+NW-CARB-106,"Fiber (Total, Dietary)"
+NW-CARB-107,Sugar Alcohols (Total)
+NW-CARB-301,Beta-glucan
+NW-CARB-302,Beta-glucans
+NW-CARB-303,"Carbohydrate, by summation"
+NW-CARB-304,"Carbohydrate, other"
+NW-CARB-305,"Fiber, insoluble"
+NW-CARB-306,"Fiber, soluble"
+NW-CARB-307,Fructose
+NW-CARB-308,Galactose
+NW-CARB-309,Glucose
+NW-CARB-310,High Molecular Weight Dietary Fiber (HMWDF)
+NW-CARB-311,Inositol
+NW-CARB-312,Inulin
+NW-CARB-313,Lactose
+NW-CARB-314,Low Molecular Weight Dietary Fiber (LMWDF)
+NW-CARB-315,Maltose
+NW-CARB-316,Raffinose
+NW-CARB-317,Ribose
+NW-CARB-318,Sorbitol
+NW-CARB-319,Stachyose
+NW-CARB-320,Sucrose
+NW-CARB-321,"Sugars, intrinsic"
+NW-CARB-322,"Sugars, Total"
+NW-CARB-323,Total dietary fiber (AOAC 2011.25)
+NW-CARB-324,Verbascose
+NW-CARB-325,Xylitol
+NW-CARB-901,Amylopectin
+NW-CARB-902,Amylose
+NW-CARB-903,Arabinose
+NW-CARB-904,Carbohydrates
+NW-CARB-905,Cellulose
+NW-CARB-906,"Fiber, crude (DO NOT USE - Archived)"
+NW-CARB-907,"Fiber, neutral detergent (DO NOT USE - Archived)"
+NW-CARB-908,Glycogen
+NW-CARB-909,Hemicellulose
+NW-CARB-910,Inositol phosphate
+NW-CARB-911,Insoluble dietary fiber (IDF)
+NW-CARB-912,Mannitol
+NW-CARB-913,Mannose
+NW-CARB-914,Nonstarch polysaccharides
+NW-CARB-915,Oligosaccharides
+NW-CARB-916,Other Saccharides
+NW-CARB-917,Pectin
+NW-CARB-918,Pentosan
+NW-CARB-919,Pentoses
+NW-CARB-920,Reducing sugars
+NW-CARB-921,Resistant starch
+NW-CARB-922,Soluble dietary fiber (SDFP)
+NW-CARB-923,Soluble dietary fiber (SDFP+SDFS)
+NW-CARB-924,Soluble dietary fiber (SDFS)
+NW-CARB-925,Tetrose
+NW-CARB-926,Triose
+NW-CARB-927,Xylose
+NW-ALC-101,Alcohol (Ethyl)
+NW-FATS-101,"Fats (Total Lipid, Fat)"
+NW-FATS-102,Fatty Acids (Total Saturated - SFA)
+NW-FATS-103,Fatty Acids (Total Monounsaturated - MUFA)
+NW-FATS-104,Fatty Acids (Total Polyunsaturated - PUFA)
+NW-FATS-105,Fatty Acids (Total Trans - TFA)
+NW-FATS-301,Beta-sitostanol
+NW-FATS-302,Beta-sitosterol
+NW-FATS-303,Brassicasterol
+NW-FATS-304,Campestanol
+NW-FATS-305,Campesterol
+NW-FATS-306,Delta-5-avenasterol
+NW-FATS-307,Delta-7-Stigmastenol
+NW-FATS-308,"Ergosta-5,7-dienol"
+NW-FATS-309,"Ergosta-7,22-dienol"
+NW-FATS-310,Ergosta-7-enol
+NW-FATS-311,Ergosterol
+NW-FATS-312,"Fatty acids, total trans-dienoic"
+NW-FATS-313,"Fatty acids, total trans-monoenoic"
+NW-FATS-314,"Fatty acids, total trans-polyenoic"
+NW-FATS-315,MUFA 12:1 (Dodecenoic acid)
+NW-FATS-316,MUFA 14:1 (Myristoleic acid)
+NW-FATS-317,MUFA 14:1 c ((Z)-Myristoleic acid)
+NW-FATS-318,MUFA 15:1 (Pentadecenoic acid)
+NW-FATS-319,MUFA 16:1 (Palmitoleic acid)
+NW-FATS-320,MUFA 16:1 c ((Z)-Palmitoleic acid)
+NW-FATS-321,MUFA 17:1 (Heptadecenoic acid)
+NW-FATS-322,MUFA 17:1 c ((Z)-Heptadecenoic acid)
+NW-FATS-323,MUFA 18:1 (Oleic acid)
+NW-FATS-324,MUFA 18:1 c ((Z)-Oleic acid)
+NW-FATS-325,MUFA 18:1-11 t (18:1t n-7) (Vaccenic acid (trans-11-octadecenoic acid))
+NW-FATS-326,MUFA 20:1 (Eicosenoic acid)
+NW-FATS-327,MUFA 20:1 c ((Z)-Eicosenoic acid)
+NW-FATS-328,MUFA 22:1 (Docosenoic acid)
+NW-FATS-329,MUFA 22:1 c ((Z)-Docosenoic acid)
+NW-FATS-330,MUFA 22:1 n-11 (Erucic acid)
+NW-FATS-331,MUFA 22:1 n-9 (Nervonic acid)
+NW-FATS-332,MUFA 24:1 c ((Z)-Tetracosenoic acid)
+NW-FATS-333,Phytosterols
+NW-FATS-334,"Phytosterols, other"
+NW-FATS-335,PUFA 18:2 (Linoleic acid)
+NW-FATS-336,"PUFA 18:2 c ((Z,Z)-Linoleic acid)"
+NW-FATS-337,PUFA 18:2 CLAs (Conjugated linoleic acids)
+NW-FATS-338,PUFA 18:2 I (Iso-linoleic acid)
+NW-FATS-339,"PUFA 18:2 n-6 c,c ((Z,Z)-Linoleic acid (n-6 series))"
+NW-FATS-340,PUFA 18:3 (Alpha-linolenic acid (ALA))
+NW-FATS-341,"PUFA 18:3 c ((Z,Z,Z)-Alpha-linolenic acid)"
+NW-FATS-342,"PUFA 18:3 n-3 c,c,c (ALA) (Alpha-linolenic acid (n-3 series))"
+NW-FATS-343,"PUFA 18:3 n-6 c,c,c (Gamma-linolenic acid (GLA))"
+NW-FATS-344,PUFA 18:3i (Iso-alpha-linolenic acid)
+NW-FATS-345,PUFA 18:4 (Stearidonic acid)
+NW-FATS-346,PUFA 20:2 c (Eicosadienoic acid)
+NW-FATS-347,"PUFA 20:2 n-6 c,c ((Z,Z)-Eicosadienoic acid (n-6 series))"
+NW-FATS-348,PUFA 20:3 (Eicosatrienoic acid)
+NW-FATS-349,"PUFA 20:3 c ((Z,Z,Z)-Eicosatrienoic acid)"
+NW-FATS-350,PUFA 20:3 n-3 (Eicosatrienoic acid (n-3 series))
+NW-FATS-351,PUFA 20:3 n-6 (Eicosatrienoic acid (n-6 series))
+NW-FATS-352,PUFA 20:3 n-9 (Eicosatrienoic acid (n-9 series))
+NW-FATS-353,PUFA 20:4 (Arachidonic acid)
+NW-FATS-354,PUFA 20:4 n-6 (Arachidonic acid (n-6 series))
+NW-FATS-355,"PUFA 20:4c ((Z,Z,Z,Z)-Arachidonic acid)"
+NW-FATS-356,PUFA 20:5 n-3 (EPA) (Eicosapentaenoic acid (EPA))
+NW-FATS-357,"PUFA 20:5c ((Z,Z,Z,Z,Z)-Eicosapentaenoic acid)"
+NW-FATS-358,PUFA 21:5 (Heneicosapentaenoic acid)
+NW-FATS-359,PUFA 22:2 (Docosadienoic acid)
+NW-FATS-360,PUFA 22:3 (Docosatrienoic acid)
+NW-FATS-361,PUFA 22:4 (Docosatetraenoic acid)
+NW-FATS-362,"PUFA 22:5 c ((Z,Z,Z,Z,Z)-Docosapentaenoic acid (DPA))"
+NW-FATS-363,PUFA 22:5 n-3 (DPA) (Docosapentaenoic acid (n-3 series))
+NW-FATS-364,"PUFA 22:6 c ((Z,Z,Z,Z,Z,Z)-Docosahexaenoic acid (DHA))"
+NW-FATS-365,PUFA 22:6 n-3 (DHA) (Docosahexaenoic acid (n-3 series))
+NW-FATS-366,SFA 10:0 (Decanoic acid (Capric acid))
+NW-FATS-367,SFA 11:0 (Undecanoic acid)
+NW-FATS-368,SFA 12:0 (Lauric acid)
+NW-FATS-369,SFA 13:0 (Tridecanoic acid)
+NW-FATS-370,SFA 14:0 (Myristic acid)
+NW-FATS-371,SFA 15:0 (Pentadecanoic acid)
+NW-FATS-372,SFA 16:0 (Palmitic acid)
+NW-FATS-373,SFA 17:0 (Heptadecanoic acid)
+NW-FATS-374,SFA 18:0 (Stearic acid)
+NW-FATS-375,SFA 20:0 (Arachidic acid)
+NW-FATS-376,SFA 21:0 (Heneicosanoic acid)
+NW-FATS-377,SFA 22:0 (Behenic acid)
+NW-FATS-378,SFA 23:0 (Tricosanoic acid)
+NW-FATS-379,SFA 24:0 (Lignoceric acid)
+NW-FATS-380,SFA 4:0 (Butyric acid)
+NW-FATS-381,SFA 5:0 (Valeric acid)
+NW-FATS-382,SFA 6:0 (Caproic acid)
+NW-FATS-383,SFA 7:0 (Enanthic acid)
+NW-FATS-384,SFA 8:0 (Caprylic acid)
+NW-FATS-385,SFA 9:0 (Pelargonic acid)
+NW-FATS-386,Stigmastadiene
+NW-FATS-387,Stigmasterol
+NW-FATS-388,TFA 14:1 t (Trans-myristoleic acid)
+NW-FATS-389,TFA 16:1 t (Trans-palmitoleic acid)
+NW-FATS-390,TFA 18:1 t (Trans-oleic acid)
+NW-FATS-391,TFA 18:2 t (Trans-linoleic acid)
+NW-FATS-392,TFA 18:2 t not further defined (Undefined trans-linoleic acid)
+NW-FATS-393,"TFA 18:2 t,t (Conjugated trans-linoleic acid (CLA))"
+NW-FATS-394,TFA 18:3 t (Trans-linolenic acid)
+NW-FATS-395,TFA 20:1 t (Trans-eicosenoic acid)
+NW-FATS-396,TFA 22:1 t (Trans-docosenoic acid)
+NW-FATS-397,Total fat (NLEA)
+NW-FATS-901,Alpha-spinasterol
+NW-FATS-902,Delta-7-avenasterol
+NW-FATS-903,"Fatty acids, monounsat., other"
+NW-FATS-904,"Fatty acids, other than 607-615, 617-621, 624-632, 652-654, 686-689)"
+NW-FATS-905,"Fatty acids, polyunsat., other"
+NW-FATS-906,"Fatty acids, saturated, other"
+NW-FATS-907,"Fatty acids, total monounsat., NLEA"
+NW-FATS-908,"Fatty acids, total polyunsat., NLEA"
+NW-FATS-909,"Fatty acids, total sat., NLEA"
+NW-FATS-910,Glycerides
+NW-FATS-911,Glycolipids
+NW-FATS-912,Lipids
+NW-FATS-913,MUFA 18:1-11 c (18:1c n-7)
+NW-FATS-914,Other carotenoids
+NW-FATS-915,Phospholipids
+NW-FATS-916,PUFA 16:2
+NW-FATS-917,"PUFA 18:2 c,t"
+NW-FATS-918,"PUFA 18:2 t,c"
+NW-FATS-919,PUFA 20:4 n-3
+NW-FATS-920,SFA 19:0
+NW-FATS-921,TFA 17:1 t
+NW-FATS-922,Unsaponifiable matter (lipids)
+NW-FATS-923,Wax Esters(Total Wax)
+NW-CHO-101,Cholesterol
+NW-PROT-101,Protein
+NW-PROT-301,Alanine
+NW-PROT-302,Arginine
+NW-PROT-303,Aspartic acid
+NW-PROT-304,Cysteine
+NW-PROT-305,Cystine
+NW-PROT-306,Glutamic acid
+NW-PROT-307,Glutamine
+NW-PROT-308,Glutathione
+NW-PROT-309,Glycine
+NW-PROT-310,Histidine
+NW-PROT-311,Hydroxyproline
+NW-PROT-312,Isoleucine
+NW-PROT-313,Leucine
+NW-PROT-314,Lysine
+NW-PROT-315,Methionine
+NW-PROT-316,Phenylalanine
+NW-PROT-317,Proline
+NW-PROT-318,Serine
+NW-PROT-319,Taurine
+NW-PROT-320,Threonine
+NW-PROT-321,Tryptophan
+NW-PROT-322,Tyrosine
+NW-PROT-323,Valine
+NW-PROT-901,Adjusted Protein
+NW-PROT-902,Amino acids
+NW-PROT-903,Asparagine
+NW-PROT-904,Cysteine and methionine(sulfer containig AA)
+NW-PROT-905,Phenylalanine and tyrosine (aromatic  AA)
+NW-WAT-101,Water
+NW-MIN-101,Calcium (Ca)
+NW-MIN-102,Iron (Fe)
+NW-MIN-103,Magnesium (Mg)
+NW-MIN-104,Phosphorus (P)
+NW-MIN-105,Potassium (K)
+NW-MIN-106,Sodium (Na)
+NW-MIN-107,Zinc (Zn)
+NW-MIN-301,Ash
+NW-MIN-302,Boron (B)
+NW-MIN-303,Chlorine (Cl)
+NW-MIN-304,Chromium (Cr)
+NW-MIN-305,Cobalt (Co)
+NW-MIN-306,Copper (Cu)
+NW-MIN-307,Fluoride (F)
+NW-MIN-308,Iodine (I)
+NW-MIN-309,Manganese (Mn)
+NW-MIN-310,Molybdenum (Mo)
+NW-MIN-311,Nickel (Ni)
+NW-MIN-312,Selenium (Se)
+NW-MIN-313,Sulfur (S)
+NW-MIN-901,"Aluminum, Al"
+NW-MIN-902,"Antimony, Sb"
+NW-MIN-903,"Arsenic, As"
+NW-MIN-904,"Barium, Ba"
+NW-MIN-905,"Beryllium, Be"
+NW-MIN-906,"Bromine, Br"
+NW-MIN-907,"Cadmium, Cd"
+NW-MIN-908,"Calcium, added"
+NW-MIN-909,"Calcium, intrinsic"
+NW-MIN-910,Fluoride - DO NOT USE; use 313
+NW-MIN-911,"Gold, Au"
+NW-MIN-912,"Iron, added"
+NW-MIN-913,"Iron, heme"
+NW-MIN-914,"Iron, intrinsic"
+NW-MIN-915,"Iron, non-heme"
+NW-MIN-916,"Lead, Pb"
+NW-MIN-917,"Lithium, Li"
+NW-MIN-918,"Mercury, Hg"
+NW-MIN-919,Minerals
+NW-MIN-920,Nitrates
+NW-MIN-921,Nitrites
+NW-MIN-922,"Rubidium, Rb"
+NW-MIN-923,"Silicon, Si"
+NW-MIN-924,"Silver, Ag"
+NW-MIN-925,"Strontium, Sr"
+NW-MIN-926,"Tin, Sn"
+NW-MIN-927,"Titanium, Ti"
+NW-MIN-928,"Vanadium, V"
+NW-VIT-101,"Vitamin A (Retinol, RAE)"
+NW-VIT-102,Vitamin B1 (Thiamin)
+NW-VIT-103,Vitamin B2 (Riboflavin)
+NW-VIT-104,Vitamin B3 (Niacin)
+NW-VIT-105,Vitamin B5 (Pantothenic Acid)
+NW-VIT-106,Vitamin B6 (Pyridoxine)
+NW-VIT-107,Vitamin B7 (Biotin)
+NW-VIT-108,"Vitamin B9 (Folate, DFE)"
+NW-VIT-109,"Vitamin B9 (Folate, Food)"
+NW-VIT-110,Vitamin B9 (Folic Acid)
+NW-VIT-111,Vitamin B12 (Cobalamin)
+NW-VIT-112,Vitamin C (Total Ascorbic Acid)
+NW-VIT-113,Vitamin D (D2 + D3)
+NW-VIT-114,Vitamin E (Alpha-Tocopherol)
+NW-VIT-115,Vitamin K (Phylloquinone)
+NW-VIT-301,10-Formyl folic acid (10HCOFA)
+NW-VIT-302,25-hydroxycholecalciferol
+NW-VIT-303,5-Formyltetrahydrofolic acid (5-HCOH4
+NW-VIT-304,5-methyl tetrahydrofolate (5-MTHF)
+NW-VIT-305,Betaine
+NW-VIT-306,"Carotene, alpha"
+NW-VIT-307,"Carotene, beta"
+NW-VIT-308,"Carotene, gamma"
+NW-VIT-309,"Choline, free"
+NW-VIT-310,"Choline, from glycerophosphocholine"
+NW-VIT-311,"Choline, from phosphocholine"
+NW-VIT-312,"Choline, from phosphotidyl choline"
+NW-VIT-313,"Choline, from sphingomyelin"
+NW-VIT-314,"Choline, total"
+NW-VIT-315,cis-beta-Carotene
+NW-VIT-316,cis-Lutein/Zeaxanthin
+NW-VIT-317,cis-Lycopene
+NW-VIT-318,"Cryptoxanthin, alpha"
+NW-VIT-319,"Cryptoxanthin, beta"
+NW-VIT-320,"Folate, total"
+NW-VIT-321,Lutein
+NW-VIT-322,Lutein + zeaxanthin
+NW-VIT-323,Lycopene
+NW-VIT-324,Phytoene
+NW-VIT-325,Phytofluene
+NW-VIT-326,Retinol
+NW-VIT-327,"Tocopherol, beta"
+NW-VIT-328,"Tocopherol, delta"
+NW-VIT-329,"Tocopherol, gamma"
+NW-VIT-330,"Tocotrienol, alpha"
+NW-VIT-331,"Tocotrienol, beta"
+NW-VIT-332,"Tocotrienol, delta"
+NW-VIT-333,"Tocotrienol, gamma"
+NW-VIT-334,trans-beta-Carotene
+NW-VIT-335,trans-Lycopene
+NW-VIT-336,Vitamin A
+NW-VIT-337,"Vitamin A, IU"
+NW-VIT-338,"Vitamin B-12, added"
+NW-VIT-339,"Vitamin D (D2 + D3), International Units"
+NW-VIT-340,Vitamin D2 (ergocalciferol)
+NW-VIT-341,Vitamin D3 (cholecalciferol)
+NW-VIT-342,Vitamin D4
+NW-VIT-343,Vitamin E
+NW-VIT-344,Vitamin E (label entry primarily)
+NW-VIT-345,"Vitamin E, added"
+NW-VIT-346,Vitamin K (Dihydrophylloquinone)
+NW-VIT-347,Vitamin K (Menaquinone-4)
+NW-VIT-348,Zeaxanthin
+NW-VIT-901,25-hydroxyergocalciferol
+NW-VIT-902,Carotene
+NW-VIT-903,"Folate, free"
+NW-VIT-904,"Folate, not 5-MTHF"
+NW-VIT-905,Niacin equivalent N406 +N407
+NW-VIT-906,"Niacin from tryptophan, determined"
+NW-VIT-907,"Niacin, added"
+NW-VIT-908,"Niacin, intrinsic"
+NW-VIT-909,"Riboflavin, added"
+NW-VIT-910,"Riboflavin, intrinsic"
+NW-VIT-911,Tetrahydrofolic acid (THF)
+NW-VIT-912,"Thiamin, added"
+NW-VIT-913,"Thiamin, intrinsic"
+NW-VIT-914,Tocopherols and tocotrienols
+NW-VIT-915,Total Tocopherols
+NW-VIT-916,Total Tocotrienols
+NW-VIT-917,"Vitamin A, RE"
+NW-VIT-918,"Vitamin B-12, intrinsic"
+NW-VIT-919,"Vitamin B-6, N411 + N412 +N413"
+NW-VIT-920,"Vitamin B-6, pyridoxal, aldehyde form"
+NW-VIT-921,"Vitamin B-6, pyridoxamine, amine form"
+NW-VIT-922,"Vitamin B-6, pyridoxine, alcohol form"
+NW-VIT-923,"Vitamin C, added"
+NW-VIT-924,"Vitamin C, dehydro ascorbic acid"
+NW-VIT-925,"Vitamin C, intrinsic"
+NW-VIT-926,"Vitamin C, reduced ascorbic acid"
+NW-VIT-927,"Vitamin E, intrinsic"
+NW-VIT-928,Vitamins and Other Components
+NW-SALT-101,Salt (NaCl)
+NW-ORG-301,Acetic acid
+NW-ORG-302,Citric acid
+NW-ORG-303,Lactic acid
+NW-ORG-304,Malic acid
+NW-ORG-305,Oxalic acid
+NW-ORG-306,Pyruvic acid
+NW-ORG-307,Quinic acid
+NW-ORG-901,Aconitic acid
+NW-ORG-902,Benzoic acid
+NW-ORG-903,Chelidonic acid
+NW-ORG-904,Cinnamic acid
+NW-ORG-905,Fumaric acid
+NW-ORG-906,Galacturonic acid
+NW-ORG-907,Glycolic acid
+NW-ORG-908,Isocitric acid
+NW-ORG-909,Oxaloacetic acid
+NW-ORG-910,Succinic acid
+NW-ORG-911,Tartaric acid
+NW-FLA-301,Daidzein
+NW-FLA-302,Daidzin
+NW-FLA-303,Epigallocatechin-3-gallate
+NW-FLA-304,Genistein
+NW-FLA-305,Genistin
+NW-FLA-306,Glycitin
+NW-FLA-901,(+) -Gallo catechin
+NW-FLA-902,(+)-Catechin 3-gallate
+NW-FLA-903,(+)-Gallocatechin 3-gallate
+NW-FLA-904,Anthocyanidins
+NW-FLA-905,Apigenin
+NW-FLA-906,Biochanin A
+NW-FLA-907,Caffeic acid
+NW-FLA-908,Catechin
+NW-FLA-909,"Catechins, total"
+NW-FLA-910,Chlorogenic acid
+NW-FLA-911,Chrysoeriol
+NW-FLA-912,Coumestrol
+NW-FLA-913,Cyanidin
+NW-FLA-914,Delphinidin
+NW-FLA-915,Diosmetin
+NW-FLA-916,Ellagic acid
+NW-FLA-917,Epicatechin
+NW-FLA-918,Epicatechin-3-gallate
+NW-FLA-919,Epigallocatechin
+NW-FLA-920,Eriodictyol
+NW-FLA-921,Ferrulic acid
+NW-FLA-922,"Flavanones, total"
+NW-FLA-923,"Flavans, total"
+NW-FLA-924,"Flavones, total"
+NW-FLA-925,"Flavonoids, total"
+NW-FLA-926,"Flavonols, total"
+NW-FLA-927,Formononetin
+NW-FLA-928,Gallic acid
+NW-FLA-929,Gentisic acid
+NW-FLA-930,Glycitein
+NW-FLA-931,Hesperetin
+NW-FLA-932,Isoflavones
+NW-FLA-933,Isorhamnetin
+NW-FLA-934,Isosakuranetin
+NW-FLA-935,Kaempferol
+NW-FLA-936,Limocitrin
+NW-FLA-937,Liquiritigenin
+NW-FLA-938,Luteolin
+NW-FLA-939,Malvidin
+NW-FLA-940,Myricetin
+NW-FLA-941,Naringenin
+NW-FLA-942,Nobiletin
+NW-FLA-943,p-Coumaric acid
+NW-FLA-944,Pelargonidin
+NW-FLA-945,Peonidin
+NW-FLA-946,Petunidin
+NW-FLA-947,"Phenolic acids, total"
+NW-FLA-948,p-Hydroxy benzoic acid
+NW-FLA-949,Phytic acid
+NW-FLA-950,Piperine
+NW-FLA-951,"Polyphenols, total"
+NW-FLA-952,Proanthocyanidin (dimer-A linkage)
+NW-FLA-953,Proanthocyanidin 4-6mers
+NW-FLA-954,Proanthocyanidin 7-10mers
+NW-FLA-955,Proanthocyanidin dimers
+NW-FLA-956,Proanthocyanidin monomers
+NW-FLA-957,Proanthocyanidin polymers (>10mers)
+NW-FLA-958,Proanthocyanidin trimers
+NW-FLA-959,"Procyanidins, total"
+NW-FLA-960,Quercetin
+NW-FLA-961,Salicylic acid
+NW-FLA-962,Sinensetin
+NW-FLA-963,Tangeretin
+NW-FLA-964,Theaflavin -3 -gallate
+NW-FLA-965,Theaflavin -3' -gallate
+NW-FLA-966,"Theaflavin -3,3' -digallate"
+NW-FLA-967,Theaflavins
+NW-FLA-968,Thearubigins
+NW-FLA-969,Theogallin
+NW-FLA-970,Theophylline
+NW-FLA-971,Total Phenolics
+NW-FLA-972,Tyrosol
+NW-FLA-973,Ursolic acid
+NW-FLA-974,Vanillic acid
+NW-OTH-301,Caffeine
+NW-OTH-302,Ergothioneine
+NW-OTH-303,Lignin
+NW-OTH-304,Nitrogen
+NW-OTH-305,Specific Gravity
+NW-OTH-306,Theobromine
+NW-OTH-901,Adjusted Nitrogen
+NW-OTH-902,"Nitrosamine,total"
+NW-OTH-903,"ORAC, Hydrophyllic"
+NW-OTH-904,"ORAC, Lipophillic"
+NW-OTH-905,"ORAC, Total"
+NW-OTH-906,Organic acids
+NW-OTH-907,pH
+NW-OTH-908,Proximate
+NW-OTH-909,Proximates
+NW-OTH-910,Solids
+NW-OTH-911,"Solids, non-fat"
+NW-OTH-912,"Solids, soluble"

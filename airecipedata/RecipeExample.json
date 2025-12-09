@@ -1,0 +1,172 @@
+{
+    "nutrients": [
+        {
+            "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+            "quantity": 55.312442499999996,
+            "label": "NW-FATS-103",
+            "unit": "g"
+        },
+        {
+            "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+            "quantity": 10.9084015,
+            "label": "NW-FATS-104",
+            "unit": "g"
+        },
+                {
+            "name": "Carbohydrate (By Difference)",
+            "quantity": 571.75605,
+            "label": "NW-CARB-101",
+            "unit": "g"
+        },
+                {
+            "name": "Solids, soluble",
+            "quantity": 546.8179,
+            "label": "NW-OTH-912",
+            "unit": "g"
+        },
+                {
+            "name": "Fiber (Total, Dietary)",
+            "quantity": 24.93815,
+            "label": "NW-CARB-106",
+            "unit": "g"
+        },
+                {
+            "name": "Protein",
+            "quantity": 82.63429,
+            "label": "NW-PROT-101",
+            "unit": "g"
+        },
+                {
+            "name": "Cholesterol",
+            "quantity": 0.0,
+            "label": "NW-CHO-101",
+            "unit": "mg"
+        },
+                {
+            "name": "Sodium (Na)",
+            "quantity": 3442.5722025400505,
+            "label": "NW-MIN-106",
+            "unit": "mg"
+        },
+                {
+            "name": "Calcium (Ca)",
+            "quantity": 161.07242353887528,
+            "label": "NW-MIN-101",
+            "unit": "mg"
+        },
+                {
+            "name": "Magnesium (Mg)",
+            "quantity": 203.82621865422396,
+            "label": "NW-MIN-103",
+            "unit": "mg"
+        },
+                {
+            "name": "Potassium (K)",
+            "quantity": 1058.8521019337918,
+            "label": "NW-MIN-105",
+            "unit": "mg"
+        },
+                {
+            "name": "Iron (Fe)",
+            "quantity": 32.474379204768915,
+            "label": "NW-MIN-102",
+            "unit": "mg"
+        },
+                {
+            "name": "Zinc (Zn)",
+            "quantity": 6.390868333297397,
+            "label": "NW-MIN-107",
+            "unit": "mg"
+        },
+                {
+            "name": "Phosphorus (P)",
+            "quantity": 900.009,
+            "label": "NW-MIN-104",
+            "unit": "mg"
+        },
+                {
+            "name": "Vitamin A (Retinol, RAE)",
+            "quantity": 4.964,
+            "label": "NW-VIT-101",
+            "unit": "µg"
+        },
+                {
+            "name": "Vitamin C (Total Ascorbic Acid)",
+            "quantity": 5.3932,
+            "label": "NW-VIT-112",
+            "unit": "mg"
+        },
+                {
+            "name": "Vitamin B1 (Thiamin)",
+            "quantity": 6.405336499999999,
+            "label": "NW-VIT-102",
+            "unit": "mg"
+        },
+                {
+            "name": "Vitamin B2 (Riboflavin)",
+            "quantity": 3.690718,
+            "label": "NW-VIT-103",
+            "unit": "mg"
+        },
+                {
+            "name": "Vitamin B3 (Niacin)",
+            "quantity": 45.204108,
+            "label": "NW-VIT-104",
+            "unit": "mg"
+        },
+                {
+            "name": "Vitamin B6 (Pyridoxine)",
+            "quantity": 0.5961789999999999,
+            "label": "NW-VIT-106",
+            "unit": "mg"
+        },
+                {
+            "name": "Vitamin B9 (Folate, DFE)",
+            "quantity": 2195.9885,
+            "label": "NW-VIT-108",
+            "unit": "µg"
+        },
+                {
+            "name": "Vitamin B9 (Folate, Food)",
+            "quantity": 476.6135,
+            "label": "NW-VIT-109",
+            "unit": "µg"
+        },
+                {
+            "name": "Vitamin B9 (Folic Acid)",
+            "quantity": 1010.625,
+            "label": "NW-VIT-110",
+            "unit": "µg"
+        },
+                {
+            "name": "Vitamin B12 (Cobalamin)",
+            "quantity": 0.0063,
+            "label": "NW-VIT-111",
+            "unit": "µg"
+        },
+                {
+            "name": "Vitamin D (D2 + D3)",
+            "quantity": 0.0,
+            "label": "NW-VIT-113",
+            "unit": "µg"
+        },
+                {
+            "name": "Vitamin E (Alpha-Tocopherol)",
+            "quantity": 12.213875000000002,
+            "label": "NW-VIT-114",
+            "unit": "mg"
+        },
+                {
+            "name": "Vitamin K (Phylloquinone)",
+            "quantity": 46.953250000000004,
+            "label": "NW-VIT-115",
+            "unit": "µg"
+        },
+        {
+            "name": "Water",
+            "quantity": 738.0447732070949,
+            "label": "NW-WAT-101",
+            "unit": "g"
+        }
+    ]
+}

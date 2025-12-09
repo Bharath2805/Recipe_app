@@ -1,0 +1,42 @@
+# --- Environment / secrets ---
+.env
+.env.*
+*.json.lock
+
+# --- Byte-compiled / cache ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.Python
+
+# --- macOS / OS ---
+.DS_Store
+
+# --- Virtual envs ---
+.venv/
+venv/
+
+# --- Build / packaging ---
+build/
+dist/
+*.egg
+*.egg-info
+*.so
+
+# --- Testing / coverage ---
+.coverage
+htmlcov/
+
+# --- Logs ---
+*.log
+chromadb-*.lock
+
+# --- Project-specific data ---
+knowledge/recipes/generated_recipes.json
+
+# --- Optional but useful ---
+.ipynb_checkpoints/
+*.sqlite3
+*.db

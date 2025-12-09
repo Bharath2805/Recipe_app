@@ -1,0 +1,6012 @@
+[
+  {
+    "name": "Bonbons  (candy)  Violets",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Protein",
+        "value": "0",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "97.99",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "0.209",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "2.463",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "3.415",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "4.063",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.96",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.387",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "70.8",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Bonbons  (candy)  Childs joy",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "394.86",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0.02",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.01",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.02",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "98.67",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "0.275",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "2.1",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "1.295",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "1.232",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.387",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.32",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.011",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "93.3",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Bonbons  (candy)  Caramel  lacta",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "429.58",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "4.40",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "9.98",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "7.15",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "2.18",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.26",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "80.54",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "60.83",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "205.4",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "131.2",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "165.1",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "12.68",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.312",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.009",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.565",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.003",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "92.13",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.227",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.052",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.226",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "1.329",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.048",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "6.074",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B12 (Cobalamin)",
+        "value": "0.52",
+        "label": "NW-VIT-111",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin C (Total Ascorbic Acid)",
+        "value": "1.583",
+        "label": "NW-VIT-112",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "63.8",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Bonbons  (candy)  Lemon slices",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "315.96",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0.03",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "78.96",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "0.596",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "2.236",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "2.367",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "2.801",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.7",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.296",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.002",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "0.009",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "0.023",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "62",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Bonbons  (candy)  Luckcheta",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "391.96",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "97.99",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "0.207",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "2.474",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "3.476",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "4.144",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.977",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.389",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "65.7",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Bonbons  (candy)  Naslada",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "408.67",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0.91",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "7.39",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "2.26",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "4.3",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.78",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "84.63",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "6.358",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "17.71",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "9.826",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "14.48",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "14.46",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.69",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "3.315",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.012",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.003",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.005",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "0.178",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.189",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "1.146",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "44.2",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Bonbons  (candy)  Caramel",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "366.4",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "91.6",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Bonbons  (candy) sour",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "393.01",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0.21",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "0.06",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.12",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.02",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "97.78",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "0.21",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "2.45",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "3.366",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "3.998",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.947",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.385",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "66.8",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Bonbons  (candy) jellied",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "183.2",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "1.00",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "44.8",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "64",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "360",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "360",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "4",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "110",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "4.2",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "1.43",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "42.6",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Bonbons  (candy)  Mentha",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "405.5",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0.50",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0.7",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "99.3",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "9",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "7",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "3",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.2",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.04",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "102.2",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Blueberry",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "58.7",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0.73",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0.62",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "0.01",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.03",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.5",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "12.55",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "3.1",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "1.037",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "82.96",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "15.56",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "9.333",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "8.296",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.726",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.052",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.259",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "2.8",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "10.37",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.052",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.052",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "0.425",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.042",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "6.637",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin C (Total Ascorbic Acid)",
+        "value": "14.83",
+        "label": "NW-VIT-112",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Blueberry  frozen",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "70.32",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0.60",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0.56",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "15.72",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "2.45",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "3",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "86",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "14.66",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "14.33",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "9",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.45",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.15",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "47",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.02",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.03",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "0.3",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.06",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "6",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin C (Total Ascorbic Acid)",
+        "value": "5.6",
+        "label": "NW-VIT-112",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Spice - basil  (Ocimum  basilicum L.)",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "266.4",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "14.40",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "4",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "43.2",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "34",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "3430",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "2110",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "490",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "420",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "42",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "1.37",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "5.8",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "3.2",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.15",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.32",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "6.9",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Instant  powder of  potatoes",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "329.57",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "5.40",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0.29",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "76.34",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "1.85",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "48.53",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "1463.48",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "62.94",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "173.99",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "81.29",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "3.08",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.45",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.95",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.6",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iodide (I)",
+        "value": "0.01",
+        "label": "NW-MIN-308",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Flour wheat  wholemeal  type 1850",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "347.26",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "12.19",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "1.74",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "0.32",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.22",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "1.22",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "70.71",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "11.18",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "3.689",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "191.6",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "25.62",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "211.1",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "51.24",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "1.435",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.266",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "1.732",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "2.521",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "1.435",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.41",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.133",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "6.456",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.359",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "44.06",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Flour wheat  type 1150",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "346.91",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "11.21",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "1.51",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "0.35",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.2",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.88",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "72.12",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "9",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "2.421",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "195.7",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "27.24",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "232",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "62.54",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "1.715",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.323",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "1.866",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "2.613",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.404",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.101",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.05",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "2.724",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.151",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "21.18",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Flour wheat  type 500",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "348.26",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "10.64",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "1.1",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "0.4",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.13",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.58",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "73.95",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "7.49",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "2.007",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "112.4",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "21.07",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "108.4",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "19.06",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.702",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.151",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.672",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.612",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.401",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.1",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.05",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "2.809",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.151",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "21.07",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Flour wheat  type 700",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "349.29",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "10.67",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "1.41",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "0.34",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.19",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.87",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "73.48",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "9.28",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "2.215",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "128.8",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "20.13",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "155",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "34.22",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "1.208",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.201",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "1.248",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "1.54",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.403",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.101",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.05",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "2.818",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.151",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "21.14",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Flour rye type  1000",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "344.83",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "7.47",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "1.11",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "0.33",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.17",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.62",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "76.24",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "13.07",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "2.828",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "264.6",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "24.24",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "179.8",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "48.47",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "1.111",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.273",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "1.515",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "3.252",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.808",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.303",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.131",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "2.727",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.353",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "56.55",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Flour corn  type 800",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "348.7",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "8.64",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "1.42",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "0.36",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.37",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.71",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "75.34",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "11.57",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "0.712",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "101.7",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "15.25",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "172.8",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "61",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "2.542",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.132",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "2.542",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.285",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "18.91",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "1.118",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.142",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.051",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "1.83",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "10.17",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Brussels  sprouts boiled  without salt",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "37.3",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "2.90",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "1.3",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "0.3",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "0.1",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.7",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "3.5",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "3.1",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "2",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "310",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "20",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "61",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "13",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.5",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.03",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.3",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.2",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.9",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.07",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.09",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.19",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "110",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin C (Total Ascorbic Acid)",
+        "value": "60",
+        "label": "NW-VIT-112",
+        "unit": "MG"
+      },
+      {
+        "name": "Carotene, beta",
+        "value": "320",
+        "label": "NW-VIT-307",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B5 (Pantothenic Acid)",
+        "value": "0.28",
+        "label": "NW-VIT-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B7 (Biotin)",
+        "value": "0.0003",
+        "label": "NW-VIT-107",
+        "unit": "UG"
+      },
+      {
+        "name": "Iodide (I)",
+        "value": "1",
+        "label": "NW-MIN-308",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Buhta (fried  balls of paste  in oil) with  marmalade",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "326.4",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "6.37",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "7.24",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "4.72",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "1.65",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.6",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Cholesterol",
+        "value": "21.9",
+        "label": "NW-CHO-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "58.94",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "4.7",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "210",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "118.3",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "18.7",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "75.5",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "13.36",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.676",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.107",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.449",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.439",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "69.61",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.574",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.0555",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.05185",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "1.8202",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.08025",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "12.31",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B12 (Cobalamin)",
+        "value": "0.016",
+        "label": "NW-VIT-111",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin C (Total Ascorbic Acid)",
+        "value": "6.955",
+        "label": "NW-VIT-112",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "17.2",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Buhta (fried  balls of paste  in oil) with  cheese",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "318.18",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "9.41",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "9.86",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "6.03",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "2.46",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "0.76",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Cholesterol",
+        "value": "44.1",
+        "label": "NW-CHO-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "47.95",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "4.2",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "411.1",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "107.9",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "103.2",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "140.3",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "15.7",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.606",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.118",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.732",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.429",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "96.68",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.487",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.0645",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.11985",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "2.52795",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.10875",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "12.92",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B12 (Cobalamin)",
+        "value": "0.137",
+        "label": "NW-VIT-111",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "6.7",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Biurek  (baked sheets  of dough  containing oil)  with curd",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "364.91",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "7.98",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "19.27",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "9.87",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "5.12",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "3.9",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Cholesterol",
+        "value": "47.8",
+        "label": "NW-CHO-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "39.89",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "4",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "621.1",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "85.05",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "27.88",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "96.97",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "12.17",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.503",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.094",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.506",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.331",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "97.41",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "2.449",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.045",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.0595",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "1.84775",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.06975",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "6.875",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B12 (Cobalamin)",
+        "value": "0.128",
+        "label": "NW-VIT-111",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Biurek  (baked sheets  of dough  containing oil)  with cheese",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "381.07",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "8.28",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "21.15",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "10.96",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "5.65",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "3.88",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Cholesterol",
+        "value": "55.3",
+        "label": "NW-CHO-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "39.4",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "3.9",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "851.6",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "87.1",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "84.03",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "116.6",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "13.44",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.52",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.106",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.633",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.321",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "123.1",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "2.447",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.051",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.09265",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "2.08145",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.08925",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "6.58",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B12 (Cobalamin)",
+        "value": "0.118",
+        "label": "NW-VIT-111",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Biurek  (baked sheets  of dough  containing oil)  with spinach",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "359.6",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "7.03",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "19.04",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "9.78",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "5.02",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "3.87",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Cholesterol",
+        "value": "39.6",
+        "label": "NW-CHO-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "40.03",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "4.4",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "619.8",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "136.1",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "32.54",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "81.71",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "19.5",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.755",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.104",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.527",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.406",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "173.2",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "2.636",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.0495",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.0612",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "1.78125",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.08175",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "17.98",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B12 (Cobalamin)",
+        "value": "0.058",
+        "label": "NW-VIT-111",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin C (Total Ascorbic Acid)",
+        "value": "3.401",
+        "label": "NW-VIT-112",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Vanilla",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "173.6",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "3.00",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "12",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "11.5",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "13.4",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "52",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "192",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "147",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "115",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "17",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.04",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "2",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.05",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.16",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.06",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B12 (Cobalamin)",
+        "value": "0.48",
+        "label": "NW-VIT-111",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Waffle Mura  white",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "631.30668",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "6.58",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "37.14936",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "12.31833",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "20.41087",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "4.28354",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Cholesterol",
+        "value": "4.624",
+        "label": "NW-CHO-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "67.66061",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "1.95489",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "185.6256",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "206.86",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "117.6943",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "176.503",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "16.11668",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.346558",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.13265",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.66461",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.162603",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "31.7968",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "11.2557",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.053133",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.1773253",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "1.784485",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.06097",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "5.305755",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B12 (Cobalamin)",
+        "value": "0.453968",
+        "label": "NW-VIT-111",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin C (Total Ascorbic Acid)",
+        "value": "1.38312",
+        "label": "NW-VIT-112",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "42.899",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Waffle Mura  chocolate",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "622.82757",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "6.03",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "35.68657",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "10.87097",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "20.26954",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "4.30135",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "69.38211",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "1.95489",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "164.3928",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "131.462",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "60.86747",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "93.5757",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "48.67116",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "1.371342",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.12571",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.17569",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.159747",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "10.9319",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "11.1993",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.030827",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.0264185",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "1.282566",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.65152",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "6.530695",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "42.899",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Waffle  Morena (with  peanuts)",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "521.1",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "7.90",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "29.50",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "9.573712",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "12.58522",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "6.29758",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "56.00",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "2.555",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "205.8149",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "155.907",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "18.50129",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "101.799",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "55.33805",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "1.153854",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.41255",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.9805",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.437015",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "6.077444",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "4.81257",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.0519952",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.0371542",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "2.760435",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.45315",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "15.75043",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B12 (Cobalamin)",
+        "value": "0.0001584",
+        "label": "NW-VIT-111",
+        "unit": "MG"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Waffle  Thrace",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "526.18",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "6.82",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "26.62",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "7.78",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "12.29",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "6.09",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "64.83",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "2.8",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "142.9",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "124.2",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "22.31",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "128.4",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "49.03",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "1.152",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.311",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.929",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.449",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin A (Retinol, RAE)",
+        "value": "32.1",
+        "label": "NW-VIT-101",
+        "unit": "UG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "0.513",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.297",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.047",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "2.193",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.056",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "7.918",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "37.9",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Waffle plain",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "595.64906",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "5.07",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "33.86894",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Saturated - SFA)",
+        "value": "9.226799",
+        "label": "NW-FATS-102",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Monounsaturated - MUFA)",
+        "value": "18.03975",
+        "label": "NW-FATS-103",
+        "unit": "G"
+      },
+      {
+        "name": "Fatty Acids (Total Polyunsaturated - PUFA)",
+        "value": "6.48718",
+        "label": "NW-FATS-104",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "67.63715",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fiber (Total, Dietary)",
+        "value": "2.83871",
+        "label": "NW-CARB-106",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "148.8706",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "92.624",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "50.58208",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "75.7117",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "7.89334",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.442758",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.13599",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Zinc (Zn)",
+        "value": "0.25745",
+        "label": "NW-MIN-107",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "0.232086",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin E (Alpha-Tocopherol)",
+        "value": "11.5232",
+        "label": "NW-VIT-114",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B1 (Thiamin)",
+        "value": "0.028425",
+        "label": "NW-VIT-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B2 (Riboflavin)",
+        "value": "0.0161075",
+        "label": "NW-VIT-103",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B3 (Niacin)",
+        "value": "1.011381",
+        "label": "NW-VIT-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.04292",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B9 (Folic Acid)",
+        "value": "3.992765",
+        "label": "NW-VIT-110",
+        "unit": "MG"
+      },
+      {
+        "name": "Sugars (Added)",
+        "value": "37.9",
+        "label": "NW-CARB-104",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  },
+  {
+    "name": "Vermouth dry",
+    "language": "EN",
+    "nutritionValue": [
+      {
+        "name": "Energy",
+        "value": "13.2",
+        "label": "NW-EN-101",
+        "unit": "KCAL"
+      },
+      {
+        "name": "Protein",
+        "value": "0.10",
+        "label": "NW-PROT-101",
+        "unit": "G"
+      },
+      {
+        "name": "Fats (Total Lipid, Fat)",
+        "value": "0",
+        "label": "NW-FATS-101",
+        "unit": "G"
+      },
+      {
+        "name": "Carbohydrate (By Difference)",
+        "value": "3.2",
+        "label": "NW-CARB-101",
+        "unit": "G"
+      },
+      {
+        "name": "Sodium (Na)",
+        "value": "11",
+        "label": "NW-MIN-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Potassium (K)",
+        "value": "34",
+        "label": "NW-MIN-105",
+        "unit": "MG"
+      },
+      {
+        "name": "Calcium (Ca)",
+        "value": "7",
+        "label": "NW-MIN-101",
+        "unit": "MG"
+      },
+      {
+        "name": "Phosphorus (P)",
+        "value": "6",
+        "label": "NW-MIN-104",
+        "unit": "MG"
+      },
+      {
+        "name": "Manganese (Mn)",
+        "value": "6",
+        "label": "NW-MIN-309",
+        "unit": "MG"
+      },
+      {
+        "name": "Iron (Fe)",
+        "value": "0.3",
+        "label": "NW-MIN-102",
+        "unit": "MG"
+      },
+      {
+        "name": "Copper (Cu)",
+        "value": "0.03",
+        "label": "NW-MIN-306",
+        "unit": "MG"
+      },
+      {
+        "name": "Vitamin B6 (Pyridoxine)",
+        "value": "0.01",
+        "label": "NW-VIT-106",
+        "unit": "MG"
+      },
+      {
+        "name": "Alcohol (Ethyl)",
+        "value": "13.9",
+        "label": "NW-ALC-101",
+        "unit": "G"
+      }
+    ],
+    "nutrients_label": [
+      "ALCOHOL_FREE",
+      "CELERY_FREE",
+      "CRUSTACEAN_FREE",
+      "DAIRY_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "GLUTEN_FREE",
+      "HONEY_FREE",
+      "LUPINE_FREE",
+      "MEAT_FREE",
+      "MILK_FREE",
+      "MOLLUSK_FREE",
+      "MUSHROOM_FREE",
+      "MUSTARD_FREE",
+      "NO_SUGAR_ADDED",
+      "PEANUT_FREE",
+      "PLANT_BASED",
+      "PORK_FREE",
+      "POULTRY_FREE",
+      "RED_MEAT_FREE",
+      "SEAFOOD_FREE",
+      "SESAME_FREE",
+      "SHELLFISH_FREE",
+      "SOY_FREE",
+      "SUGAR_CONSCIOUS",
+      "SULFITE_FREE",
+      "SULPHITE_FREE",
+      "TOMATO_FREE",
+      "TREE_NUT_FREE",
+      "WHEAT_FREE"
+    ],
+    "allergen_label": [
+      "CELERY_FREE",
+      "GLUTEN_FREE",
+      "CRUSTACEAN_FREE",
+      "EGG_FREE",
+      "FISH_FREE",
+      "PEANUT_FREE",
+      "SOY_FREE",
+      "MILK_DAIRY_FREE",
+      "NUTS_TREE_NUTS_FREE",
+      "MUSTARD_FREE",
+      "SESAME_FREE",
+      "SULPHUR_DIOXIDE_SULFITES_FREE",
+      "LUPINE_FREE",
+      "MOLLUSK_FREE",
+      "SHELLFISH_FREE",
+      "WHEAT_FREE",
+      "LACTOSE_FREE",
+      "FRUCTOSE_FREE",
+      "HISTAMINE_FREE",
+      "CAFFEINE_FREE",
+      "MSG_FREE",
+      "MUSHROOM_FREE",
+      "TOMATO_FREE"
+    ]
+  }
+]
