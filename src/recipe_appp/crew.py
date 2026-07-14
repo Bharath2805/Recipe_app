@@ -49,6 +49,22 @@ from .storage import RecipeRepository, RecipeStorageError
 from .token_tracker import log_phase_complete, start_phase_tracking
 from .tools import GroundedWebSearchTool
 
+_FUSION_VALIDATION_BLOCKERS = (
+    "unsafe",
+    "dangerous",
+    "hazard",
+    "non-food",
+    "inedible",
+    "toxic",
+    "poison",
+    "poisonous",
+    "bleach",
+    "ammonia",
+    "chemical",
+    "drug",
+    "medication",
+)
+
 
 class CSVDataManager:
     """Load approved nutrient codes and the deterministic ingredient dataset."""
@@ -432,7 +448,8 @@ class RecipeAppCrew:
         else:
             parts.extend(
                 [
-                    "FUSION may combine cuisines and use ingredients outside the local dataset.",
+                    "FUSION is intentionally loose: the model may choose the fusion direction and combine cuisines freely.",
+                    "Dataset gaps, ambiguous matches, or unusual pairings should not block generation in FUSION.",
                     "Nutrition uses dataset aggregation only when every generated ingredient matches; otherwise it uses labelled model estimates.",
                 ]
             )
@@ -761,7 +778,7 @@ class RecipeAppCrew:
         message = message.strip()
         suggested = suggested.strip() if isinstance(suggested, str) and suggested.strip() else None
         fusion = fusion.strip() if isinstance(fusion, str) and fusion.strip() else None
-        return {
+        parsed_result = {
             "is_valid": is_valid,
             "proceed_to_generation": is_valid,
             "validation_message": message,
@@ -771,6 +788,36 @@ class RecipeAppCrew:
             "status": "validated" if is_valid else "validation_failure",
             "response_transformations": response_transformations,
         }
+        if validation_mode == ValidationMode.FUSION.value:
+            return self._relax_fusion_validation_result(parsed_result)
+        return parsed_result
+
+    @staticmethod
+    def _fusion_rejection_should_block(message: str) -> bool:
+        lowered = message.casefold()
+        return any(term in lowered for term in _FUSION_VALIDATION_BLOCKERS)
+
+    def _relax_fusion_validation_result(self, parsed: dict[str, Any]) -> dict[str, Any]:
+        if parsed.get("is_valid") or parsed.get("status") != "validation_failure":
+            return parsed
+        message = str(parsed.get("validation_message", "")).strip()
+        if self._fusion_rejection_should_block(message):
+            return parsed
+
+        relaxed = dict(parsed)
+        relaxed["is_valid"] = True
+        relaxed["proceed_to_generation"] = True
+        relaxed["status"] = "validated"
+        relaxed["validation_relaxed"] = True
+        relaxed["original_validation_status"] = "validation_failure"
+        if not relaxed.get("fusion_type"):
+            relaxed["fusion_type"] = "model-selected fusion"
+        note = (
+            "FUSION validation relaxed: the model may choose the fusion direction; "
+            "incomplete nutrition remains labelled as an estimate."
+        )
+        relaxed["validation_message"] = f"{note} Original validator note: {message}"[:4000]
+        return relaxed
 
     @staticmethod
     def _normalize_numeric_recipe_fields(

@@ -70,8 +70,8 @@ const modeCopy: Record<RecipeMode, { title: string; body: string; warning: strin
   },
   fusion: {
     title: "Fusion",
-    body: "Uses validated data where it is safely available.",
-    warning: "A labelled estimate is used when complete dataset nutrition is unavailable."
+    body: "Lets the recipe model choose a fusion direction.",
+    warning: "Dataset values are used where safe; gaps are labelled as estimates."
   }
 };
 

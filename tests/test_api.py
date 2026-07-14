@@ -134,6 +134,34 @@ def test_local_provider_strict_rejects_ambiguous_dataset_match_before_provider(m
     assert payload["details"]["dataset_validation"]["ambiguous_ingredients"]
 
 
+def test_local_provider_fusion_allows_ambiguous_match_as_estimate(monkeypatch):
+    client = _provider_client(monkeypatch)
+
+    validation = client.post(
+        "/api/v1/recipes/validate",
+        json=_recipe_payload(mode="fusion", ingredients=["rice"]),
+    )
+    validation_payload = validation.json()["response"]
+
+    assert validation.status_code == 200
+    assert validation_payload["is_valid"] is True
+    assert validation_payload["status"] == "validated"
+    assert validation_payload["details"]["dataset_validation"]["ambiguous_ingredients"]
+
+    generation = client.post(
+        "/api/v1/recipes/generate",
+        json=_recipe_payload(mode="fusion", ingredients=["rice"]),
+    )
+    assert generation.status_code == 202
+    snapshot = _wait_for_job(client, generation.json()["job_id"])
+    result = snapshot["result"]
+
+    assert snapshot["status"] == "succeeded"
+    assert result["nutrition_complete"] is False
+    assert result["nutrition_provenance"]["source"] == "ai_estimate"
+    assert result["nutrition_provenance"]["issues"][0]["code"] == "fusion_partial_dataset_estimate"
+
+
 def test_generation_job_completes_with_request_id_and_provenance(monkeypatch):
     client = _client(monkeypatch)
 

@@ -80,6 +80,54 @@ def test_strict_unknown_ingredient_is_blocked_before_ai(mode_app, monkeypatch):
     assert result["status"] == "dataset_validation_failure"
 
 
+def test_fusion_relaxes_non_safety_validator_rejection(mode_app, monkeypatch):
+    monkeypatch.setattr(
+        mode_app,
+        "validation_crew",
+        lambda: FakeCrew(
+            {
+                "is_valid": False,
+                "validation_message": "This is unusual and not a standard fusion pairing.",
+                "suggested_cuisine": None,
+                "fusion_type": None,
+            },
+            {},
+        ),
+    )
+
+    result = mode_app.run_validation_only(_run_inputs("fusion"))
+
+    assert result["is_valid"] is True
+    assert result["proceed_to_generation"] is True
+    assert result["status"] == "validated"
+    assert result["validation_relaxed"] is True
+    assert result["original_validation_status"] == "validation_failure"
+    assert result["fusion_type"] == "model-selected fusion"
+
+
+def test_fusion_keeps_safety_validator_rejection(mode_app, monkeypatch):
+    monkeypatch.setattr(
+        mode_app,
+        "validation_crew",
+        lambda: FakeCrew(
+            {
+                "is_valid": False,
+                "validation_message": "Unsafe non-food chemical input.",
+                "suggested_cuisine": None,
+                "fusion_type": None,
+            },
+            {},
+        ),
+    )
+
+    result = mode_app.run_validation_only(_run_inputs("fusion"))
+
+    assert result["is_valid"] is False
+    assert result["proceed_to_generation"] is False
+    assert result["status"] == "validation_failure"
+    assert "validation_relaxed" not in result
+
+
 @pytest.mark.regression
 def test_strict_generated_unknown_ingredient_does_not_fall_through_to_flexible_or_save(
     mode_app,
@@ -249,7 +297,8 @@ def test_mode_specific_contexts_do_not_overlap(mode_app):
 
     assert "uses only unambiguous ingredient matches" in strict
     assert "may select the cuisine" in flexible
-    assert "combine cuisines" in fusion
+    assert "choose the fusion direction" in fusion
+    assert "should not block generation in FUSION" in fusion
     assert "AI estimate" in flexible
 
 

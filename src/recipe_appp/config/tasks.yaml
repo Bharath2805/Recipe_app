@@ -6,7 +6,9 @@ validate_ingredients:
     Validate those ingredients under {validation_mode} mode. STRICT inputs have
     already passed deterministic dataset matching;
     assess culinary coherence without adding or substituting ingredients.
-    FLEXIBLE may recommend a best-fit cuisine. FUSION may name a fusion concept.
+    FLEXIBLE may recommend a best-fit cuisine. FUSION is permissive: approve
+    unusual pairings, dataset gaps, and cuisine mismatches unless there is a clear
+    non-food or safety problem, then name a model-chosen fusion concept.
     Return JSON with exactly these keys: is_valid (boolean),
     validation_message (string), suggested_cuisine (string or null), and
     fusion_type (string or null). Mention only allergen observations directly
