@@ -1,0 +1,252 @@
+from __future__ import annotations
+
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from recipe_appp.api import app, create_app
+
+
+def _client(monkeypatch) -> TestClient:
+    monkeypatch.setenv("RECIPE_APPP_MOCK_BACKEND", "1")
+    return TestClient(app)
+
+
+def _provider_client(monkeypatch) -> TestClient:
+    monkeypatch.delenv("RECIPE_APPP_MOCK_BACKEND", raising=False)
+    monkeypatch.setenv("RECIPE_APPP_MOCK_PROVIDER", "1")
+    return TestClient(app)
+
+
+def _recipe_payload(**overrides):
+    payload = {
+        "ingredients": ["apple"],
+        "mode": "strict",
+        "cuisine": "WORLD",
+        "meal_type": "DINNER",
+        "servings": "4",
+        "configuration": {"persist": False},
+    }
+    payload.update(overrides)
+    return payload
+
+
+def _wait_for_job(client: TestClient, job_id: str) -> dict:
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        snapshot = client.get(f"/api/v1/jobs/{job_id}").json()
+        if snapshot["status"] in {"succeeded", "failed"}:
+            return snapshot
+        time.sleep(0.05)
+    raise AssertionError("generation job did not complete")
+
+
+def test_health_and_status_do_not_expose_local_paths(monkeypatch):
+    client = _client(monkeypatch)
+
+    health = client.get("/api/health")
+    status = client.get("/api/v1/system/status")
+
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+    assert status.status_code == 200
+    serialized = status.text
+    assert "/private/" not in serialized
+    assert "mock_backend_enabled" in serialized
+
+
+def test_data_sources_report_reviewed_mapping_counts(monkeypatch):
+    client = _client(monkeypatch)
+
+    response = client.get("/api/v1/data-sources")
+    payload = response.json()
+
+    assert response.status_code == 200
+    assert payload["mapping_counts"]["verified_exact"] == 2
+    assert payload["mapping_counts"]["ambiguous"] == 2
+    assert payload["nutrient_mapping_count"] == 7
+
+
+def test_local_provider_status_is_ready_without_full_backend_mock(monkeypatch):
+    client = _provider_client(monkeypatch)
+
+    response = client.get("/api/v1/system/status")
+    payload = response.json()
+
+    assert response.status_code == 200
+    assert payload["status"] == "ready"
+    assert payload["mock_backend_enabled"] is False
+    assert payload["mock_provider_enabled"] is True
+
+
+def test_production_runtime_rejects_local_provider_flags(monkeypatch):
+    monkeypatch.setenv("RECIPE_APPP_ENV", "production")
+    monkeypatch.setenv("RECIPE_APPP_MOCK_PROVIDER", "1")
+
+    with pytest.raises(RuntimeError, match="Production runtime cannot start"):
+        create_app()
+
+
+def test_production_runtime_starts_without_local_provider_flags(monkeypatch):
+    monkeypatch.setenv("RECIPE_APPP_ENV", "production")
+    monkeypatch.delenv("RECIPE_APPP_MOCK_PROVIDER", raising=False)
+    monkeypatch.delenv("RECIPE_APPP_MOCK_BACKEND", raising=False)
+
+    client = TestClient(create_app())
+
+    assert client.get("/api/health").status_code == 200
+
+
+def test_validate_strict_rejects_unknown_without_ai_fallback(monkeypatch):
+    client = _client(monkeypatch)
+
+    response = client.post(
+        "/api/v1/recipes/validate",
+        json={
+            "ingredients": ["unknown ingredient"],
+            "mode": "strict",
+            "cuisine": "WORLD",
+            "meal_type": "DINNER",
+            "servings": "4",
+            "configuration": {"persist": False},
+        },
+    )
+    payload = response.json()["response"]
+
+    assert response.status_code == 200
+    assert payload["is_valid"] is False
+    assert payload["status"] == "dataset_validation_failure"
+
+
+def test_local_provider_strict_rejects_ambiguous_dataset_match_before_provider(monkeypatch):
+    client = _provider_client(monkeypatch)
+
+    response = client.post(
+        "/api/v1/recipes/validate",
+        json=_recipe_payload(ingredients=["rice"]),
+    )
+    payload = response.json()["response"]
+
+    assert response.status_code == 200
+    assert payload["is_valid"] is False
+    assert payload["status"] == "dataset_validation_failure"
+    assert payload["details"]["dataset_validation"]["ambiguous_ingredients"]
+
+
+def test_generation_job_completes_with_request_id_and_provenance(monkeypatch):
+    client = _client(monkeypatch)
+
+    response = client.post(
+        "/api/v1/recipes/generate",
+        headers={"x-request-id": "test-request"},
+        json={
+            "ingredients": ["apple"],
+            "mode": "strict",
+            "cuisine": "WORLD",
+            "meal_type": "DINNER",
+            "servings": "4",
+            "configuration": {"persist": False},
+        },
+    )
+    assert response.status_code == 202
+    job = response.json()
+    assert job["request_id"] == "test-request"
+
+    deadline = time.time() + 5
+    while time.time() < deadline:
+        snapshot = client.get(f"/api/v1/jobs/{job['job_id']}").json()
+        if snapshot["status"] in {"succeeded", "failed"}:
+            break
+        time.sleep(0.05)
+    else:  # pragma: no cover - defensive timeout for a hung executor
+        raise AssertionError("generation job did not complete")
+
+    assert snapshot["status"] == "succeeded"
+    assert snapshot["stage"] == "completed"
+    assert snapshot["result"]["nutrition_provenance"]["source"] == "dataset_derived"
+    assert snapshot["result"]["storage_result"]["saved"] is False
+
+
+def test_local_provider_generation_uses_real_dataset_nutrition(monkeypatch):
+    client = _provider_client(monkeypatch)
+
+    response = client.post(
+        "/api/v1/recipes/generate",
+        json=_recipe_payload(ingredients=["apple", "cooked white rice"]),
+    )
+    assert response.status_code == 202
+    snapshot = _wait_for_job(client, response.json()["job_id"])
+    result = snapshot["result"]
+
+    assert snapshot["status"] == "succeeded"
+    assert result["recipe"]["title"] == "Validated Provenance Bowl"
+    assert result["nutrition_provenance"]["source"] == "dataset_derived"
+    assert result["nutrition_complete"] is True
+    assert {item["source"] for item in result["nutrition"]} == {"dataset_derived"}
+
+
+@pytest.mark.parametrize(
+    ("failure_mode", "expected_code"),
+    [
+        ("provider_timeout", "provider_timeout"),
+        ("provider_refusal", "provider_refusal"),
+        ("invalid_provider_json", "invalid_provider_json"),
+        ("rate_limit", "rate_limited"),
+    ],
+)
+def test_local_provider_failure_is_classified_without_fake_success(
+    monkeypatch,
+    failure_mode,
+    expected_code,
+):
+    client = _provider_client(monkeypatch)
+    monkeypatch.setenv("RECIPE_APPP_MOCK_FAILURE", failure_mode)
+
+    response = client.post(
+        "/api/v1/recipes/generate",
+        json=_recipe_payload(mode="flexible", ingredients=["dragonfruit"]),
+    )
+    assert response.status_code == 202
+    snapshot = _wait_for_job(client, response.json()["job_id"])
+    result = snapshot["result"]
+
+    assert snapshot["status"] == "failed"
+    assert result["recipe"] is None
+    assert result["external_service_failures"][0]["code"] == expected_code
+    assert result["storage_result"]["saved"] is False
+
+
+def test_api_returns_structured_validation_and_payload_errors(monkeypatch):
+    client = _client(monkeypatch)
+
+    validation = client.post("/api/v1/recipes/validate", json={"ingredients": []})
+    non_finite = client.post(
+        "/api/v1/recipes/validate",
+        json={
+            "ingredients": [{"name": "apple", "quantity": "NaN", "unit": "g"}],
+            "servings": "Infinity",
+            "mode": "STRICT",
+        },
+    )
+    too_large = client.post(
+        "/api/v1/recipes/validate",
+        headers={"content-length": str(129 * 1024)},
+        content=b"{}",
+    )
+
+    assert validation.status_code == 422
+    assert validation.json()["error"]["code"] == "request_validation_error"
+    assert non_finite.status_code == 422
+    assert non_finite.json()["error"]["code"] == "request_validation_error"
+    assert too_large.status_code == 413
+    assert too_large.json()["error"]["code"] == "payload_too_large"
+
+
+def test_saved_recipe_missing_id_is_structured_404(monkeypatch):
+    client = _client(monkeypatch)
+
+    response = client.get("/api/v1/recipes/999999")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "recipe_not_found"

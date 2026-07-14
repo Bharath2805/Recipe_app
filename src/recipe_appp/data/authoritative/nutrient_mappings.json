@@ -1,0 +1,86 @@
+[
+  {
+    "internalCode": "NW-EN-301",
+    "internalName": "Energy (Atwater General Factors)",
+    "source": "FoodData Central",
+    "sourceNutrientId": "1008",
+    "sourceNutrientName": "Energy",
+    "sourceUnit": "kcal",
+    "canonicalInternalUnit": "kcal",
+    "conversionRule": "same unit; do not combine with FDC specific-factor energy without a separate rule",
+    "mappingStatus": "verified_exact",
+    "notes": "FDC Energy 1008 is treated as general kcal energy for these curated fixtures."
+  },
+  {
+    "internalCode": "NW-PROT-101",
+    "internalName": "Protein",
+    "source": "FoodData Central",
+    "sourceNutrientId": "1003",
+    "sourceNutrientName": "Protein",
+    "sourceUnit": "g",
+    "canonicalInternalUnit": "g",
+    "conversionRule": "same unit",
+    "mappingStatus": "verified_exact",
+    "notes": "Protein concept matches the internal protein total."
+  },
+  {
+    "internalCode": "NW-FATS-101",
+    "internalName": "Fats (Total Lipid, Fat)",
+    "source": "FoodData Central",
+    "sourceNutrientId": "1004",
+    "sourceNutrientName": "Total lipid (fat)",
+    "sourceUnit": "g",
+    "canonicalInternalUnit": "g",
+    "conversionRule": "same unit",
+    "mappingStatus": "verified_exact",
+    "notes": "Total lipid is not a fatty-acid subtotal."
+  },
+  {
+    "internalCode": "NW-CARB-101",
+    "internalName": "Carbohydrate (By Difference)",
+    "source": "FoodData Central",
+    "sourceNutrientId": "1005",
+    "sourceNutrientName": "Carbohydrate, by difference",
+    "sourceUnit": "g",
+    "canonicalInternalUnit": "g",
+    "conversionRule": "same unit",
+    "mappingStatus": "verified_exact",
+    "notes": "Must not be merged with available carbohydrate or carbohydrate by summation."
+  },
+  {
+    "internalCode": "NW-CARB-106",
+    "internalName": "Fiber (Total, Dietary)",
+    "source": "FoodData Central",
+    "sourceNutrientId": "1079",
+    "sourceNutrientName": "Fiber, total dietary",
+    "sourceUnit": "g",
+    "canonicalInternalUnit": "g",
+    "conversionRule": "same unit",
+    "mappingStatus": "verified_exact",
+    "notes": "Fiber method details are not combined with alternate fiber-specific methods."
+  },
+  {
+    "internalCode": "NW-CARB-103",
+    "internalName": "Sugars (Total)",
+    "source": "FoodData Central",
+    "sourceNutrientId": "2000",
+    "sourceNutrientName": "Total Sugars",
+    "sourceUnit": "g",
+    "canonicalInternalUnit": "g",
+    "conversionRule": "same unit",
+    "mappingStatus": "verified_exact",
+    "notes": "Total sugars are not added sugars."
+  },
+  {
+    "internalCode": "NW-MIN-106",
+    "internalName": "Sodium (Na)",
+    "source": "FoodData Central",
+    "sourceNutrientId": "1093",
+    "sourceNutrientName": "Sodium, Na",
+    "sourceUnit": "mg",
+    "canonicalInternalUnit": "mg",
+    "conversionRule": "same unit; do not convert to salt unless explicitly requested and labelled",
+    "mappingStatus": "verified_exact",
+    "notes": "Sodium is not salt."
+  }
+]

@@ -1,0 +1,1058 @@
+from __future__ import annotations
+
+import json
+import math
+import os
+import threading
+import uuid
+from concurrent.futures import Future, ThreadPoolExecutor
+from copy import deepcopy
+from datetime import datetime, timezone
+from time import sleep
+from typing import Any, Literal
+
+from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+from .crew import RecipeAppCrew, RecipeAppCrewProtocol
+from .models import Ingredient, Nutrient, Recipe, ValidationMode, validate_recipe_json_structure
+from .nutrition_sources import get_authoritative_nutrition_index
+from .parsing import parse_serving_count
+from .service import (
+    RecipeBackend,
+    RecipeServiceRequest,
+    RecipeServiceResponse,
+    ServiceConfiguration,
+    StorageResult,
+    ValidationServiceResponse,
+)
+from .storage import RecipeRepository, RecipeStorageError
+
+API_VERSION = "v1"
+DEFAULT_ALLOWED_ORIGINS = (
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+)
+MAX_PAYLOAD_BYTES = 128 * 1024
+
+GenerationStage = Literal[
+    "queued",
+    "validating request",
+    "matching ingredients",
+    "generating recipe",
+    "reviewing recipe",
+    "processing nutrition",
+    "formatting result",
+    "completed",
+    "failed",
+    "cancelled",
+]
+JobState = Literal["queued", "running", "succeeded", "failed", "cancelled"]
+
+
+class ApiError(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    code: str
+    message: str
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+class HealthResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    status: Literal["ok"]
+    request_id: str
+    service: str
+    version: str
+
+
+class SystemStatusResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    request_id: str
+    status: Literal["ready", "degraded"]
+    openai_configured: bool
+    mock_backend_enabled: bool
+    mock_provider_enabled: bool
+    nutrition: dict[str, Any]
+    allergen: dict[str, Any]
+    warnings: list[str] = Field(default_factory=list)
+
+
+class DataSourcesResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    request_id: str
+    sources: list[dict[str, Any]]
+    mapping_counts: dict[str, int]
+    nutrient_mapping_count: int
+    validation_issue_count: int
+    warnings: list[str] = Field(default_factory=list)
+
+
+class ValidationApiResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    request_id: str
+    response: ValidationServiceResponse
+
+
+class GenerationJobResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    request_id: str
+    job_id: str
+    status: JobState
+    stage: GenerationStage
+    stages: list[str]
+    created_at: str
+    updated_at: str
+    cancellable: bool
+    result: RecipeServiceResponse | None = None
+    error: ApiError | None = None
+
+
+class SavedRecipesResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    request_id: str
+    items: list[dict[str, Any]]
+    count: int
+    pagination: dict[str, Any] = Field(default_factory=dict)
+
+
+class SavedRecipeResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    request_id: str
+    item: dict[str, Any]
+
+
+class _MockWorkflow:
+    def __init__(self, inputs: dict[str, Any]) -> None:
+        self.inputs = deepcopy(inputs)
+
+    def run_validation_only(self, inputs: dict[str, Any]) -> dict[str, Any]:
+        _apply_mock_delay("validation")
+        failure = _mock_failure_mode()
+        if failure in {"provider_timeout", "provider_refusal", "invalid_provider_json", "rate_limit"}:
+            return _mock_external_failure_response(failure)
+        ingredients = [str(item).casefold() for item in inputs.get("ingredients", [])]
+        mode = str(inputs.get("validation_mode", "strict"))
+        ambiguous = [item for item in ingredients if item in {"milk", "rice"}]
+        unknown = [
+            item
+            for item in ingredients
+            if item in {"unknown", "dragonfruit", "mystery ingredient"}
+            or "unknown" in item
+        ]
+        if mode == ValidationMode.STRICT.value and (ambiguous or unknown):
+            missing = ambiguous + unknown
+            return {
+                "is_valid": False,
+                "status": "dataset_validation_failure",
+                "validation_message": f"STRICT mode requires unambiguous mapped ingredients: {', '.join(missing)}",
+                "dataset_validation": {
+                    "invalid_ingredients": missing,
+                    "ambiguous_ingredients": ambiguous,
+                },
+            }
+        return {
+            "is_valid": True,
+            "status": "validated",
+            "validation_message": f"{mode.upper()} validation passed for this local run.",
+            "suggested_cuisine": "WORLD" if mode == ValidationMode.FLEXIBLE.value else None,
+            "fusion_type": "controlled test fusion" if mode == ValidationMode.FUSION.value else None,
+            "dataset_validation": {"invalid_ingredients": [], "ambiguous_ingredients": []},
+        }
+
+    def run_recipe_generation(self, inputs: dict[str, Any], *, persist: bool = True) -> dict[str, Any]:
+        _apply_mock_delay("generation")
+        failure = _mock_failure_mode()
+        if failure in {"provider_timeout", "provider_refusal", "invalid_provider_json", "rate_limit"}:
+            external_failure = _mock_external_failure(failure)
+            return {
+                "success": False,
+                "status": external_failure["code"],
+                "error": external_failure["message"],
+                "recipe_data": None,
+                "nutrition_metadata": {"source": "unavailable", "complete": False, "issues": []},
+                "saved": False,
+                "saved_id": None,
+                "storage_error": None,
+                "validation_result": {"is_valid": False, "validation_message": external_failure["message"]},
+                "external_service_failure": external_failure,
+            }
+        validation = self.run_validation_only(inputs)
+        mode = str(inputs.get("validation_mode", "strict"))
+        if not validation.get("is_valid"):
+            return {
+                "success": False,
+                "status": validation["status"],
+                "error": validation["validation_message"],
+                "validation_result": validation,
+                "saved": False,
+                "saved_id": None,
+                "storage_error": None,
+            }
+        source = "ai_estimate" if mode == ValidationMode.FLEXIBLE.value else "dataset_derived"
+        complete = mode != ValidationMode.FLEXIBLE.value
+        if mode == ValidationMode.FUSION.value and any(
+            "dragonfruit" in str(item).casefold() or "unknown" in str(item).casefold()
+            for item in inputs.get("ingredients", [])
+        ):
+            source = "ai_estimate"
+            complete = False
+        recipe = Recipe(
+            title="Apple Provenance Bowl",
+            subtitle="A simple generated recipe with visible nutrition provenance",
+            mealType=str(inputs.get("meal_type", "DINNER")),
+            cuisine=str(inputs.get("cuisine", "WORLD")),
+            ingredients=[
+                Ingredient(
+                    text=f"100 g {ingredient}",
+                    quantity=100,
+                    measure="g",
+                    food=str(ingredient),
+                    weight=100,
+                )
+                for ingredient in inputs.get("ingredients", ["apple"])
+            ],
+            preparationDesc=(
+                "Combine the prepared ingredients, cook gently until safe, and portion evenly. "
+                "Review the nutrition source before relying on the result."
+            ),
+            preparationTimeMin="10",
+            cookingTimeMin="20",
+            nutritionLabels=[],
+            allergenWarnings=(
+                ["Potential allergen: milk"] if any("milk" in str(item).casefold() for item in inputs.get("ingredients", [])) else []
+            ),
+            nutrients=[
+                Nutrient("Energy (Atwater General Factors)", "NW-EN-301", 130, "kcal", source),
+                Nutrient("Protein", "NW-PROT-101", 8.5, "g", source),
+                Nutrient("Carbohydrate (By Difference)", "NW-CARB-101", 24, "g", source),
+                Nutrient("Fats (Total Lipid, Fat)", "NW-FATS-101", 3.2, "g", source),
+            ],
+        ).to_dict()
+        recipe["servings"] = str(inputs.get("servings", "4"))
+        metadata = {
+            "source": source,
+            "basis": "per_serving",
+            "complete": complete,
+            "strategy": (
+                "deterministic_mock_dataset"
+                if source == "dataset_derived"
+                else "deterministic_mock_ai_estimate"
+            ),
+            "issues": []
+            if complete
+            else [
+                {
+                    "severity": "warning",
+                    "code": "mock_partial_nutrition",
+                    "message": "Estimated nutrition is approximate and was not verified against the ingredient dataset.",
+                }
+            ],
+            "nutrientProvenance": {item["label"]: source for item in recipe["nutrients"]},
+        }
+        recipe["nutritionMetadata"] = metadata
+        saved_entry = None
+        storage_error = None
+        if persist:
+            try:
+                saved_entry = RecipeRepository().save_recipe(
+                    {
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "inputs": deepcopy(inputs),
+                        "validation_result": validation,
+                        "status": "partial" if not complete else "complete",
+                        "nutrition_metadata": metadata,
+                        "result": recipe,
+                    }
+                )
+            except RecipeStorageError as exc:
+                storage_error = str(exc)
+        return {
+            "success": True,
+            "status": "partial" if not complete else "complete",
+            "recipe_data": recipe,
+            "nutrition_metadata": metadata,
+            "saved": saved_entry is not None,
+            "saved_id": saved_entry.get("id") if saved_entry else None,
+            "storage_error": storage_error,
+            "validation_result": validation,
+        }
+
+    def get_saved_recipes(self) -> list[dict[str, Any]]:
+        return RecipeRepository().list_recipes()
+
+    def get_csv_info(self) -> dict[str, Any]:
+        return {}
+
+    def get_allergen_info(self) -> dict[str, Any]:
+        return {}
+
+    def get_nutrition_database_info(self) -> dict[str, Any]:
+        return {}
+
+
+class _LocalProviderWorkflow:
+    """Exercise local validation/nutrition while mocking only provider output."""
+
+    def __init__(self, inputs: dict[str, Any]) -> None:
+        self.inputs = deepcopy(inputs)
+        self._crew = RecipeAppCrew(self.inputs)
+
+    def run_validation_only(self, inputs: dict[str, Any]) -> dict[str, Any]:
+        _apply_mock_delay("validation")
+        mode = RecipeAppCrew._validated_mode(inputs.get("validation_mode"))
+        if mode is None:
+            return {
+                "is_valid": False,
+                "proceed_to_generation": False,
+                "validation_message": f"Unsupported validation mode: {inputs.get('validation_mode')!r}",
+                "validation_mode": inputs.get("validation_mode"),
+                "status": "input_validation_failure",
+            }
+
+        ingredients = inputs.get("ingredients")
+        if not isinstance(ingredients, list) or not ingredients or not all(
+            isinstance(item, str)
+            and item.strip()
+            and len(item.strip()) <= 200
+            and not any(ord(char) < 32 or ord(char) == 127 for char in item)
+            for item in ingredients
+        ):
+            return {
+                "is_valid": False,
+                "proceed_to_generation": False,
+                "validation_message": "Ingredients must be a non-empty list of names.",
+                "validation_mode": mode,
+                "status": "input_validation_failure",
+            }
+
+        servings = parse_serving_count(inputs.get("servings", "4"))
+        if not servings.valid:
+            return {
+                "is_valid": False,
+                "proceed_to_generation": False,
+                "validation_message": servings.message,
+                "validation_mode": mode,
+                "status": "input_validation_failure",
+            }
+
+        normalized_ingredients = [" ".join(item.strip().casefold().split()) for item in ingredients]
+        if len(normalized_ingredients) != len(set(normalized_ingredients)):
+            return {
+                "is_valid": False,
+                "proceed_to_generation": False,
+                "validation_message": "Duplicate ingredient names are not supported.",
+                "validation_mode": mode,
+                "status": "input_validation_failure",
+            }
+
+        basic = self._crew.validate_basic_ingredient_safety(ingredients)
+        if not basic["is_safe"]:
+            return {
+                "is_valid": False,
+                "proceed_to_generation": False,
+                "validation_message": "; ".join(basic["issues"]),
+                "validation_mode": mode,
+                "status": "input_validation_failure",
+            }
+
+        dataset_validation = self._crew.csv_manager.validate_ingredients(ingredients)
+        if mode == ValidationMode.STRICT.value and not dataset_validation["all_valid"]:
+            missing = ", ".join(dataset_validation["invalid_ingredients"])
+            return {
+                "is_valid": False,
+                "proceed_to_generation": False,
+                "validation_message": f"STRICT dataset validation failed for: {missing}",
+                "validation_mode": mode,
+                "status": "dataset_validation_failure",
+                "dataset_validation": dataset_validation,
+            }
+
+        return {
+            "is_valid": True,
+            "proceed_to_generation": True,
+            "validation_message": f"{mode.upper()} local deterministic validation passed.",
+            "validation_mode": mode,
+            "suggested_cuisine": "WORLD" if mode == ValidationMode.FLEXIBLE.value else None,
+            "fusion_type": "controlled local fusion" if mode == ValidationMode.FUSION.value else None,
+            "status": "validated",
+            "dataset_validation": dataset_validation,
+        }
+
+    def run_recipe_generation(self, inputs: dict[str, Any], *, persist: bool = True) -> dict[str, Any]:
+        _apply_mock_delay("generation")
+        mode = RecipeAppCrew._validated_mode(inputs.get("validation_mode"))
+        if mode is None:
+            return {
+                "success": False,
+                "status": "input_validation_failure",
+                "error": f"Unsupported validation mode: {inputs.get('validation_mode')!r}",
+                "validation_mode": inputs.get("validation_mode"),
+            }
+
+        validation = self.run_validation_only(inputs)
+        if not validation.get("is_valid"):
+            return {
+                "success": False,
+                "status": validation.get("status", "validation_failure"),
+                "validation_failed": True,
+                "error": validation.get("validation_message", "Ingredient validation failed"),
+                "message": validation.get("validation_message", "Ingredient validation failed"),
+                "validation_mode": mode,
+                "suggested_cuisine": validation.get("suggested_cuisine"),
+                "fusion_type": validation.get("fusion_type"),
+                "validation_result": validation,
+            }
+
+        failure = _mock_failure_mode()
+        if failure in {"provider_timeout", "provider_refusal", "invalid_provider_json", "rate_limit"}:
+            external_failure = _mock_external_failure(failure)
+            return {
+                "success": False,
+                "status": external_failure["code"],
+                "error": external_failure["message"],
+                "recipe_data": None,
+                "nutrition_metadata": {"source": "unavailable", "complete": False, "issues": []},
+                "saved": False,
+                "saved_id": None,
+                "storage_error": None,
+                "validation_result": validation,
+                "external_service_failure": external_failure,
+            }
+
+        final_inputs = dict(inputs)
+        final_inputs["validation_mode"] = mode
+        final_inputs["ingredients_json"] = json.dumps(
+            final_inputs.get("ingredients") if isinstance(final_inputs.get("ingredients"), list) else [],
+            ensure_ascii=False,
+        )
+        preferences = final_inputs.get("dietary_preferences")
+        final_inputs["dietary_preferences_json"] = json.dumps(
+            preferences if isinstance(preferences, list) else [],
+            ensure_ascii=False,
+        )
+        if mode == ValidationMode.FLEXIBLE.value and validation.get("suggested_cuisine"):
+            final_inputs["cuisine"] = validation["suggested_cuisine"]
+        if mode == ValidationMode.FUSION.value and validation.get("fusion_type"):
+            final_inputs["fusion_type"] = validation["fusion_type"]
+        final_inputs["validation_context"] = validation.get("validation_message", "")
+        dataset_validation = validation.get("dataset_validation") or {}
+        final_inputs["matched_ingredients_data"] = dataset_validation.get("matched_ingredients", [])
+        self._crew.user_inputs = final_inputs
+
+        draft = _local_provider_recipe(final_inputs)
+        parsed = self._crew._parse_recipe_result(json.dumps(draft), mode)
+        if parsed.get("_parse_error"):
+            return {
+                "success": False,
+                "status": "output_parse_failure",
+                "error": parsed["_parse_error"],
+                "output_error_code": parsed.get("_parse_error_code"),
+                "validation_mode": mode,
+                "validation_result": validation,
+            }
+
+        metadata = parsed.get("nutritionMetadata") or {}
+        if mode == ValidationMode.FLEXIBLE.value:
+            _mark_estimated_metadata(
+                metadata,
+                "mock_provider_estimate",
+                "Estimated nutrition is approximate and was not verified against the ingredient dataset.",
+            )
+        elif mode == ValidationMode.FUSION.value and metadata.get("source") == "ai_estimate":
+            _mark_estimated_metadata(
+                metadata,
+                "fusion_partial_dataset_estimate",
+                "FUSION used a whole-recipe estimate because dataset support was incomplete.",
+            )
+        parsed["nutritionMetadata"] = metadata
+
+        contract = validate_recipe_json_structure(parsed)
+        if not contract["valid"]:
+            return {
+                "success": False,
+                "status": "output_contract_failure",
+                "error": "Generated recipe did not satisfy the recipe contract",
+                "contract_errors": contract["errors"],
+                "partial_recipe": parsed,
+                "validation_mode": mode,
+                "validation_result": validation,
+            }
+
+        partial = not bool(metadata.get("complete", False))
+        if mode == ValidationMode.STRICT.value and partial:
+            return {
+                "success": False,
+                "status": "nutrition_policy_failure",
+                "error": "STRICT nutrition could not be derived completely from the dataset.",
+                "contract_errors": [
+                    str(issue.get("message", "Incomplete STRICT nutrition."))
+                    for issue in metadata.get("issues", [])
+                    if isinstance(issue, dict) and issue.get("severity") == "error"
+                ],
+                "partial_recipe": parsed,
+                "validation_mode": mode,
+                "validation_result": validation,
+                "nutrition_metadata": metadata,
+            }
+
+        saved_entry = None
+        storage_error = None
+        if persist:
+            try:
+                saved_entry = self._crew._save_recipe_result(parsed, final_inputs, validation)
+            except RecipeStorageError as exc:
+                storage_error = str(exc)
+
+        return {
+            "success": True,
+            "status": "partial" if partial else "complete",
+            "partial": partial,
+            "recipe": json.dumps(parsed, indent=2, ensure_ascii=False),
+            "recipe_data": parsed,
+            "validation_mode": mode,
+            "suggested_cuisine": validation.get("suggested_cuisine"),
+            "fusion_type": validation.get("fusion_type"),
+            "validation_result": validation,
+            "nutrition_metadata": metadata,
+            "saved": saved_entry is not None,
+            "saved_id": saved_entry.get("id") if saved_entry else None,
+            "storage_error": storage_error,
+        }
+
+    def get_saved_recipes(self) -> list[dict[str, Any]]:
+        return RecipeRepository().list_recipes()
+
+    def get_csv_info(self) -> dict[str, Any]:
+        return self._crew.get_csv_info()
+
+    def get_allergen_info(self) -> dict[str, Any]:
+        return self._crew.get_allergen_info()
+
+    def get_nutrition_database_info(self) -> dict[str, Any]:
+        return self._crew.get_nutrition_database_info()
+
+
+def _local_provider_recipe(inputs: dict[str, Any]) -> dict[str, Any]:
+    raw_ingredients = inputs.get("ingredients")
+    ingredients = raw_ingredients if isinstance(raw_ingredients, list) and raw_ingredients else ["apple"]
+    recipe = Recipe(
+        title="Validated Provenance Bowl",
+        subtitle="A simple generated recipe with visible nutrition provenance",
+        mealType=str(inputs.get("meal_type", "DINNER")),
+        cuisine=str(inputs.get("cuisine", "WORLD")),
+        ingredients=[
+            Ingredient(
+                text=f"100 g {ingredient}",
+                quantity=100,
+                measure="g",
+                food=str(ingredient),
+                weight=100,
+            )
+            for ingredient in ingredients
+        ],
+        preparationDesc=(
+            "Combine the prepared ingredients, cook gently until safe, and portion evenly. "
+            "Review the nutrition source before relying on the result."
+        ),
+        preparationTimeMin="10",
+        cookingTimeMin="20",
+        nutritionLabels=[],
+        allergenWarnings=(
+            ["Potential allergen: milk"]
+            if any("milk" in str(item).casefold() for item in ingredients)
+            else []
+        ),
+        nutrients=[
+            Nutrient("Energy (Atwater General Factors)", "NW-EN-301", 130, "kcal"),
+            Nutrient("Protein", "NW-PROT-101", 8.5, "g"),
+            Nutrient("Carbohydrate (By Difference)", "NW-CARB-101", 24, "g"),
+            Nutrient("Fats (Total Lipid, Fat)", "NW-FATS-101", 3.2, "g"),
+        ],
+    ).to_dict()
+    recipe["servings"] = str(inputs.get("servings", "4"))
+    return recipe
+
+
+def _mark_estimated_metadata(metadata: dict[str, Any], code: str, message: str) -> None:
+    metadata["complete"] = False
+    issues = metadata.get("issues")
+    if not isinstance(issues, list):
+        issues = []
+    issues.append({"severity": "warning", "code": code, "message": message})
+    metadata["issues"] = issues
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _json_safe_detail(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {str(key): _json_safe_detail(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe_detail(item) for item in value]
+    if isinstance(value, float):
+        return value if math.isfinite(value) else str(value)
+    if value is None or isinstance(value, (str, int, bool)):
+        return value
+    return str(value)
+
+
+def _mock_delay_ms() -> int:
+    raw = os.getenv("RECIPE_APPP_MOCK_DELAY_MS", "").strip()
+    if not raw:
+        return 0
+    try:
+        value = int(raw)
+    except ValueError:
+        return 0
+    return max(0, min(value, 10_000))
+
+
+def _apply_mock_delay(_phase: str) -> None:
+    delay = _mock_delay_ms()
+    if delay:
+        sleep(delay / 1000)
+
+
+def _mock_failure_mode() -> str:
+    return os.getenv("RECIPE_APPP_MOCK_FAILURE", "").strip().lower()
+
+
+def _mock_external_failure(mode: str) -> dict[str, Any]:
+    messages = {
+        "provider_timeout": ("provider_timeout", "The recipe provider timed out.", True),
+        "provider_refusal": ("provider_refusal", "The recipe provider refused the request.", False),
+        "invalid_provider_json": ("invalid_provider_json", "The recipe provider returned invalid JSON.", True),
+        "rate_limit": ("rate_limited", "The recipe provider rate limit was reached.", True),
+    }
+    code, message, retryable = messages.get(mode, ("provider_failure", "The recipe provider failed.", True))
+    return {
+        "component": "RecipeProvider",
+        "code": code,
+        "message": message,
+        "retryable": retryable,
+    }
+
+
+def _mock_external_failure_response(mode: str) -> dict[str, Any]:
+    failure = _mock_external_failure(mode)
+    return {
+        "is_valid": False,
+        "status": failure["code"],
+        "validation_message": failure["message"],
+        "external_service_failure": failure,
+        "dataset_validation": {"invalid_ingredients": [], "ambiguous_ingredients": []},
+    }
+
+
+def _request_id(request: Request) -> str:
+    value = getattr(request.state, "request_id", None)
+    return value if isinstance(value, str) else uuid.uuid4().hex
+
+
+def _env_truthy(name: str) -> bool:
+    return os.getenv(name, "").strip().lower() in {"1", "true", "yes"}
+
+
+def _production_mode_enabled() -> bool:
+    return os.getenv("RECIPE_APPP_ENV", "").strip().lower() in {
+        "prod",
+        "production",
+    } or os.getenv("ENVIRONMENT", "").strip().lower() in {"prod", "production"}
+
+
+def _assert_production_runtime_configuration() -> None:
+    if _production_mode_enabled() and (_mock_backend_enabled() or _mock_provider_enabled()):
+        raise RuntimeError("Production runtime cannot start with local provider modes enabled.")
+
+
+def _mock_backend_enabled() -> bool:
+    return _env_truthy("RECIPE_APPP_MOCK_BACKEND")
+
+
+def _mock_provider_enabled() -> bool:
+    return _env_truthy("RECIPE_APPP_MOCK_PROVIDER")
+
+
+def _backend() -> RecipeBackend:
+    if _mock_provider_enabled():
+        return RecipeBackend(
+            crew_factory=lambda inputs: _LocalProviderWorkflow(inputs),
+            require_openai_key=False,
+        )
+    if _mock_backend_enabled():
+        return RecipeBackend(
+            crew_factory=lambda inputs: _MockWorkflow(inputs),
+            require_openai_key=False,
+        )
+    return RecipeBackend()
+
+
+class _JobRecord:
+    def __init__(self, *, job_id: str, request_id: str, request: RecipeServiceRequest) -> None:
+        self.job_id = job_id
+        self.request_id = request_id
+        self.request = request
+        self.status: JobState = "queued"
+        self.stage: GenerationStage = "queued"
+        self.created_at = _utc_now()
+        self.updated_at = self.created_at
+        self.result: RecipeServiceResponse | None = None
+        self.error: ApiError | None = None
+        self.future: Future[RecipeServiceResponse] | None = None
+        self.cancel_requested = False
+
+    def snapshot(self) -> GenerationJobResponse:
+        return GenerationJobResponse(
+            request_id=self.request_id,
+            job_id=self.job_id,
+            status=self.status,
+            stage=self.stage,
+            stages=[
+                "validating request",
+                "matching ingredients",
+                "generating recipe",
+                "reviewing recipe",
+                "processing nutrition",
+                "formatting result",
+                "completed",
+            ],
+            created_at=self.created_at,
+            updated_at=self.updated_at,
+            cancellable=self.status in {"queued", "running"},
+            result=self.result,
+            error=self.error,
+        )
+
+
+class _JobManager:
+    def __init__(self) -> None:
+        self._executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="recipe-api")
+        self._jobs: dict[str, _JobRecord] = {}
+        self._lock = threading.Lock()
+
+    def create(self, request_id: str, request: RecipeServiceRequest) -> GenerationJobResponse:
+        job = _JobRecord(job_id=uuid.uuid4().hex, request_id=request_id, request=request)
+        with self._lock:
+            self._jobs[job.job_id] = job
+            job.future = self._executor.submit(self._run, job.job_id)
+        return job.snapshot()
+
+    def get(self, job_id: str) -> GenerationJobResponse | None:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            return job.snapshot() if job else None
+
+    def cancel(self, job_id: str) -> GenerationJobResponse | None:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None:
+                return None
+            if job.status not in {"queued", "running"}:
+                return job.snapshot()
+            job.cancel_requested = True
+            if job.future is not None and job.future.cancel():
+                job.status = "cancelled"
+                job.stage = "cancelled"
+                job.updated_at = _utc_now()
+            return job.snapshot()
+
+    def _set_stage(self, job: _JobRecord, stage: GenerationStage) -> None:
+        job.stage = stage
+        job.updated_at = _utc_now()
+
+    def _run(self, job_id: str) -> RecipeServiceResponse:
+        with self._lock:
+            job = self._jobs[job_id]
+            if job.cancel_requested:
+                job.status = "cancelled"
+                job.stage = "cancelled"
+                job.updated_at = _utc_now()
+                raise RuntimeError("Job cancelled before start")
+            job.status = "running"
+            self._set_stage(job, "validating request")
+        try:
+            backend = _backend()
+            with self._lock:
+                if job.cancel_requested:
+                    job.status = "cancelled"
+                    self._set_stage(job, "cancelled")
+                    raise RuntimeError("Job cancelled")
+                self._set_stage(job, "matching ingredients")
+            validation = backend.validate(job.request)
+            if not validation.is_valid:
+                response = RecipeServiceResponse(
+                    status=validation.status,
+                    mode=job.request.mode,
+                    validation_issues=validation.validation_issues,
+                    external_service_failures=validation.external_service_failures,
+                    storage_result=StorageResult(
+                        attempted=job.request.configuration.persist,
+                        saved=False,
+                    ),
+                    validation_result=validation.to_ui_dict(),
+                )
+            else:
+                with self._lock:
+                    self._set_stage(job, "generating recipe")
+                response = backend.generate(job.request)
+            with self._lock:
+                if job.cancel_requested:
+                    job.status = "cancelled"
+                    job.result = None
+                    self._set_stage(job, "cancelled")
+                    raise RuntimeError("Job cancelled")
+                self._set_stage(job, "reviewing recipe")
+                self._set_stage(job, "processing nutrition")
+                self._set_stage(job, "formatting result")
+                job.result = response
+                job.status = "succeeded" if response.successful else "failed"
+                self._set_stage(job, "completed" if response.successful else "failed")
+            return response
+        except Exception as exc:
+            with self._lock:
+                job = self._jobs[job_id]
+                if job.status != "cancelled":
+                    job.status = "failed"
+                    job.error = ApiError(
+                        code="generation_job_failure",
+                        message="Recipe generation failed without exposing internal details.",
+                        details={"type": exc.__class__.__name__},
+                    )
+                    self._set_stage(job, "failed")
+            raise
+
+
+job_manager = _JobManager()
+
+
+def create_app() -> FastAPI:
+    _assert_production_runtime_configuration()
+    app = FastAPI(
+        title="NutriWell Kitchen API",
+        version="0.2.0",
+        description="Local API wrapper around the typed recipe service.",
+    )
+    origins = tuple(
+        origin.strip()
+        for origin in os.getenv("RECIPE_APPP_CORS_ORIGINS", "").split(",")
+        if origin.strip()
+    ) or DEFAULT_ALLOWED_ORIGINS
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(origins),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["content-type", "x-request-id"],
+        expose_headers=["x-request-id"],
+    )
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next: Any) -> Response:
+        request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
+        request.state.request_id = request_id
+        length = request.headers.get("content-length")
+        if length is not None and int(length) > MAX_PAYLOAD_BYTES:
+            return JSONResponse(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                content={
+                    "request_id": request_id,
+                    "error": {
+                        "code": "payload_too_large",
+                        "message": "Request payload exceeds the local API limit.",
+                        "details": {"maxBytes": MAX_PAYLOAD_BYTES},
+                    },
+                },
+                headers={"x-request-id": request_id},
+            )
+        response = await call_next(request)
+        response.headers["x-request-id"] = request_id
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={
+                "request_id": _request_id(request),
+                "error": {
+                    "code": "request_validation_error",
+                    "message": "Request validation failed.",
+                    "details": {"errors": _json_safe_detail(exc.errors())},
+                },
+            },
+        )
+
+    @app.exception_handler(HTTPException)
+    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        detail: dict[str, Any] = exc.detail if isinstance(exc.detail, dict) else {}
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "request_id": _request_id(request),
+                "error": {
+                    "code": str(detail.get("code", "http_error")),
+                    "message": str(detail.get("message", "The request could not be completed.")),
+                    "details": {
+                        key: value
+                        for key, value in detail.items()
+                        if key not in {"code", "message"}
+                    },
+                },
+            },
+        )
+
+    @app.get("/api/health", response_model=HealthResponse)
+    def health(request: Request) -> HealthResponse:
+        return HealthResponse(
+            status="ok",
+            request_id=_request_id(request),
+            service="recipe_appp",
+            version="0.2.0",
+        )
+
+    @app.get("/api/v1/system/status", response_model=SystemStatusResponse)
+    def system_status(request: Request) -> SystemStatusResponse:
+        warnings: list[str] = []
+        try:
+            crew: RecipeAppCrewProtocol = RecipeAppCrew()
+            nutrition = crew.get_nutrition_database_info()
+            nutrition.pop("data_path", None)
+            allergen = crew.get_allergen_info()
+        except Exception:
+            nutrition = {}
+            allergen = {}
+            warnings.append("Backend status was partially unavailable.")
+        openai_configured = bool(os.getenv("OPENAI_API_KEY", "").strip())
+        local_provider = _mock_provider_enabled()
+        local_backend = _mock_backend_enabled()
+        return SystemStatusResponse(
+            request_id=_request_id(request),
+            status="ready" if openai_configured or local_backend or local_provider else "degraded",
+            openai_configured=openai_configured,
+            mock_backend_enabled=local_backend,
+            mock_provider_enabled=local_provider,
+            nutrition=nutrition,
+            allergen=allergen,
+            warnings=warnings,
+        )
+
+    @app.get("/api/v1/data-sources", response_model=DataSourcesResponse)
+    def data_sources(request: Request) -> DataSourcesResponse:
+        summary = get_authoritative_nutrition_index().source_summary()
+        return DataSourcesResponse(
+            request_id=_request_id(request),
+            sources=summary["sources"],
+            mapping_counts=summary["mappingCounts"],
+            nutrient_mapping_count=int(summary["nutrientMappingCount"]),
+            validation_issue_count=int(summary["validationIssueCount"]),
+            warnings=[
+                "Authoritative fixtures are curated; unmapped and ambiguous foods remain explicit.",
+                "No bulk import or uncontrolled fuzzy mapping is enabled.",
+            ],
+        )
+
+    @app.post("/api/v1/recipes/validate", response_model=ValidationApiResponse)
+    def validate_recipe(request: Request, payload: RecipeServiceRequest) -> ValidationApiResponse:
+        response = _backend().validate(payload)
+        return ValidationApiResponse(request_id=_request_id(request), response=response)
+
+    @app.post(
+        "/api/v1/recipes/generate",
+        response_model=GenerationJobResponse,
+        status_code=status.HTTP_202_ACCEPTED,
+    )
+    def generate_recipe(request: Request, payload: RecipeServiceRequest) -> GenerationJobResponse:
+        return job_manager.create(_request_id(request), payload)
+
+    @app.get("/api/v1/jobs/{job_id}", response_model=GenerationJobResponse)
+    def get_job(job_id: str) -> GenerationJobResponse:
+        snapshot = job_manager.get(job_id)
+        if snapshot is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "job_not_found", "message": "Generation job was not found."},
+            )
+        return snapshot
+
+    @app.post("/api/v1/jobs/{job_id}/cancel", response_model=GenerationJobResponse)
+    def cancel_job(job_id: str) -> GenerationJobResponse:
+        snapshot = job_manager.cancel(job_id)
+        if snapshot is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "job_not_found", "message": "Generation job was not found."},
+            )
+        return snapshot
+
+    @app.get("/api/v1/recipes", response_model=SavedRecipesResponse)
+    def recipes(request: Request) -> SavedRecipesResponse:
+        try:
+            items = RecipeRepository().list_recipes()
+        except RecipeStorageError:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail={
+                    "code": "recipe_store_unavailable",
+                    "message": "Saved recipes are unavailable or corrupt.",
+                },
+            ) from None
+        return SavedRecipesResponse(
+            request_id=_request_id(request),
+            items=items,
+            count=len(items),
+            pagination={"limit": None, "offset": 0, "has_more": False},
+        )
+
+    @app.get("/api/v1/recipes/{recipe_id}", response_model=SavedRecipeResponse)
+    def recipe_detail(request: Request, recipe_id: int) -> SavedRecipeResponse:
+        try:
+            repository = RecipeRepository()
+            item = repository.get_recipe(recipe_id)
+        except RecipeStorageError:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail={
+                    "code": "recipe_store_unavailable",
+                    "message": "Saved recipes are unavailable or corrupt.",
+                },
+            ) from None
+        if item is not None:
+            return SavedRecipeResponse(request_id=_request_id(request), item=item)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "recipe_not_found", "message": "Saved recipe was not found."},
+        )
+
+    return app
+
+
+app = create_app()
+
+
+def mocked_recipe_request(
+    *,
+    ingredients: list[str] | None = None,
+    mode: ValidationMode = ValidationMode.STRICT,
+    persist: bool = False,
+) -> RecipeServiceRequest:
+    return RecipeServiceRequest(
+        ingredients=ingredients or ["apple"],
+        mode=mode,
+        cuisine="WORLD",
+        meal_type="DINNER",
+        servings="4",
+        configuration=ServiceConfiguration(persist=persist),
+    )

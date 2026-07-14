@@ -1,6 +1,8 @@
 # --- Environment / secrets ---
 .env
 .env.*
+.claude/
+.codex/
 *.json.lock
 
 # --- Byte-compiled / cache ---
@@ -9,6 +11,9 @@ __pycache__/
 *.pyo
 *.pyd
 .pytest_cache
+.mypy_cache/
+.ruff_cache/
+.pyright/
 .Python
 
 # --- macOS / OS ---
@@ -28,6 +33,12 @@ dist/
 # --- Testing / coverage ---
 .coverage
 htmlcov/
+coverage/
+playwright-report/
+test-results/
+screenshots/
+videos/
+traces/
 
 # --- Logs ---
 *.log
@@ -35,8 +46,30 @@ chromadb-*.lock
 
 # --- Project-specific data ---
 knowledge/recipes/generated_recipes.json
+generated_recipes/
+archive/
+batch_log.txt
+recipe_generation_report.md
+recipe_comparison_summary_report.md
+recipe_nutrient_comparison_report_*.json
+recipe_nutrient_comparison_report_*.txt
+outputs/
+*.tmp
+*.bak
 
 # --- Optional but useful ---
 .ipynb_checkpoints/
 *.sqlite3
 *.db
+
+# --- Frontend ---
+node_modules/
+.next/
+frontend/node_modules/
+frontend/.next/
+frontend/coverage/
+frontend/lighthouse-report.json
+frontend/playwright-report/
+frontend/test-results/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo

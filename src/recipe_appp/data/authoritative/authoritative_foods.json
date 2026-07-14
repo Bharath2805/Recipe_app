@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "retrievalDate": "2026-07-14",
+  "sources": [
+    {
+      "name": "FoodData Central",
+      "authority": "U.S. Department of Agriculture, Agricultural Research Service",
+      "version": "FoodData Central Version 15.2; selected records published 2019-04-01 to 2020-10-30",
+      "access": "REST API and downloadable CSV/JSON",
+      "licence": "CC0 1.0 Universal; source attribution requested by USDA",
+      "updateDate": "2026-06-25"
+    }
+  ],
+  "records": [
+    {
+      "sourceName": "FoodData Central",
+      "sourceVersion": "FoodData Central Version 15.2; API record retrieved 2026-07-14",
+      "sourceFoodId": "1750340",
+      "originalFoodName": "Apples, fuji, with skin, raw",
+      "normalisedFoodName": "apples fuji with skin raw",
+      "foodCategory": "Fruits and Fruit Juices",
+      "preparationState": "raw, with skin",
+      "valueBasis": "per 100 g edible portion",
+      "retrievalDate": "2026-07-14",
+      "licence": "USDA FoodData Central CC0 1.0 Universal; attribution requested",
+      "mappingConfidence": 0.98,
+      "validationStatus": "verified_source_record",
+      "sourceWarning": "Curated fixture includes only nutrient concepts with reviewed internal mappings; missing fixture nutrients must remain missing, not zero.",
+      "nutrients": [
+        {
+          "sourceNutrientId": "1003",
+          "sourceNutrientName": "Protein",
+          "sourceNutrientUnit": "g",
+          "amount": 0.1484375,
+          "internalCode": "NW-PROT-101",
+          "internalName": "Protein"
+        },
+        {
+          "sourceNutrientId": "1004",
+          "sourceNutrientName": "Total lipid (fat)",
+          "sourceNutrientUnit": "g",
+          "amount": 0.1625,
+          "internalCode": "NW-FATS-101",
+          "internalName": "Fats (Total Lipid, Fat)"
+        },
+        {
+          "sourceNutrientId": "1005",
+          "sourceNutrientName": "Carbohydrate, by difference",
+          "sourceNutrientUnit": "g",
+          "amount": 15.6511625,
+          "internalCode": "NW-CARB-101",
+          "internalName": "Carbohydrate (By Difference)"
+        },
+        {
+          "sourceNutrientId": "1079",
+          "sourceNutrientName": "Fiber, total dietary",
+          "sourceNutrientUnit": "g",
+          "amount": 2.075,
+          "internalCode": "NW-CARB-106",
+          "internalName": "Fiber (Total, Dietary)"
+        },
+        {
+          "sourceNutrientId": "2000",
+          "sourceNutrientName": "Total Sugars",
+          "sourceNutrientUnit": "g",
+          "amount": 13.33,
+          "internalCode": "NW-CARB-103",
+          "internalName": "Sugars (Total)"
+        },
+        {
+          "sourceNutrientId": "1093",
+          "sourceNutrientName": "Sodium, Na",
+          "sourceNutrientUnit": "mg",
+          "amount": 1.013,
+          "internalCode": "NW-MIN-106",
+          "internalName": "Sodium (Na)"
+        }
+      ]
+    },
+    {
+      "sourceName": "FoodData Central",
+      "sourceVersion": "FoodData Central Version 15.2; API record retrieved 2026-07-14",
+      "sourceFoodId": "168878",
+      "originalFoodName": "Rice, white, long-grain, regular, enriched, cooked",
+      "normalisedFoodName": "rice white long grain regular enriched cooked",
+      "foodCategory": "Cereal Grains and Pasta",
+      "preparationState": "cooked, enriched",
+      "valueBasis": "per 100 g edible portion",
+      "retrievalDate": "2026-07-14",
+      "licence": "USDA FoodData Central CC0 1.0 Universal; attribution requested",
+      "mappingConfidence": 0.99,
+      "validationStatus": "verified_source_record",
+      "sourceWarning": "Cooked rice must not be used for dry-rice quantities without explicit user confirmation.",
+      "nutrients": [
+        {
+          "sourceNutrientId": "1008",
+          "sourceNutrientName": "Energy",
+          "sourceNutrientUnit": "kcal",
+          "amount": 130.0,
+          "internalCode": "NW-EN-301",
+          "internalName": "Energy (Atwater General Factors)"
+        },
+        {
+          "sourceNutrientId": "1003",
+          "sourceNutrientName": "Protein",
+          "sourceNutrientUnit": "g",
+          "amount": 2.69,
+          "internalCode": "NW-PROT-101",
+          "internalName": "Protein"
+        },
+        {
+          "sourceNutrientId": "1004",
+          "sourceNutrientName": "Total lipid (fat)",
+          "sourceNutrientUnit": "g",
+          "amount": 0.28,
+          "internalCode": "NW-FATS-101",
+          "internalName": "Fats (Total Lipid, Fat)"
+        },
+        {
+          "sourceNutrientId": "1005",
+          "sourceNutrientName": "Carbohydrate, by difference",
+          "sourceNutrientUnit": "g",
+          "amount": 28.17,
+          "internalCode": "NW-CARB-101",
+          "internalName": "Carbohydrate (By Difference)"
+        },
+        {
+          "sourceNutrientId": "1079",
+          "sourceNutrientName": "Fiber, total dietary",
+          "sourceNutrientUnit": "g",
+          "amount": 0.4,
+          "internalCode": "NW-CARB-106",
+          "internalName": "Fiber (Total, Dietary)"
+        },
+        {
+          "sourceNutrientId": "2000",
+          "sourceNutrientName": "Total Sugars",
+          "sourceNutrientUnit": "g",
+          "amount": 0.05,
+          "internalCode": "NW-CARB-103",
+          "internalName": "Sugars (Total)"
+        },
+        {
+          "sourceNutrientId": "1093",
+          "sourceNutrientName": "Sodium, Na",
+          "sourceNutrientUnit": "mg",
+          "amount": 1.0,
+          "internalCode": "NW-MIN-106",
+          "internalName": "Sodium (Na)"
+        }
+      ]
+    },
+    {
+      "sourceName": "FoodData Central",
+      "sourceVersion": "FoodData Central Version 15.2; API record retrieved 2026-07-14",
+      "sourceFoodId": "171077",
+      "originalFoodName": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+      "normalisedFoodName": "chicken broiler or fryers breast skinless boneless meat only raw",
+      "foodCategory": "Poultry Products",
+      "preparationState": "raw, skinless, boneless breast meat",
+      "valueBasis": "per 100 g edible portion",
+      "retrievalDate": "2026-07-14",
+      "licence": "USDA FoodData Central CC0 1.0 Universal; attribution requested",
+      "mappingConfidence": 0.99,
+      "validationStatus": "verified_source_record",
+      "sourceWarning": "Raw chicken breast must remain separate from cooked chicken, skin, stock, and mixed chicken products.",
+      "nutrients": [
+        {
+          "sourceNutrientId": "1008",
+          "sourceNutrientName": "Energy",
+          "sourceNutrientUnit": "kcal",
+          "amount": 120.0,
+          "internalCode": "NW-EN-301",
+          "internalName": "Energy (Atwater General Factors)"
+        },
+        {
+          "sourceNutrientId": "1003",
+          "sourceNutrientName": "Protein",
+          "sourceNutrientUnit": "g",
+          "amount": 22.5,
+          "internalCode": "NW-PROT-101",
+          "internalName": "Protein"
+        },
+        {
+          "sourceNutrientId": "1004",
+          "sourceNutrientName": "Total lipid (fat)",
+          "sourceNutrientUnit": "g",
+          "amount": 2.62,
+          "internalCode": "NW-FATS-101",
+          "internalName": "Fats (Total Lipid, Fat)"
+        },
+        {
+          "sourceNutrientId": "1005",
+          "sourceNutrientName": "Carbohydrate, by difference",
+          "sourceNutrientUnit": "g",
+          "amount": 0.0,
+          "internalCode": "NW-CARB-101",
+          "internalName": "Carbohydrate (By Difference)"
+        },
+        {
+          "sourceNutrientId": "1079",
+          "sourceNutrientName": "Fiber, total dietary",
+          "sourceNutrientUnit": "g",
+          "amount": 0.0,
+          "internalCode": "NW-CARB-106",
+          "internalName": "Fiber (Total, Dietary)"
+        },
+        {
+          "sourceNutrientId": "2000",
+          "sourceNutrientName": "Total Sugars",
+          "sourceNutrientUnit": "g",
+          "amount": 0.0,
+          "internalCode": "NW-CARB-103",
+          "internalName": "Sugars (Total)"
+        },
+        {
+          "sourceNutrientId": "1093",
+          "sourceNutrientName": "Sodium, Na",
+          "sourceNutrientUnit": "mg",
+          "amount": 45.0,
+          "internalCode": "NW-MIN-106",
+          "internalName": "Sodium (Na)"
+        }
+      ]
+    }
+  ]
+}

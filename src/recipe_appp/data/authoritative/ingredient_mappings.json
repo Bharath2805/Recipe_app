@@ -1,0 +1,93 @@
+[
+  {
+    "internalIngredientIdentity": "apple_raw_with_skin",
+    "canonicalDisplayName": "Apple, raw with skin",
+    "aliases": ["apple", "apples", "fuji apple", "raw apple"],
+    "source": "FoodData Central",
+    "sourceFoodId": "1750340",
+    "sourceFoodName": "Apples, fuji, with skin, raw",
+    "preparationState": "raw, with skin",
+    "mappingStatus": "verified_alias",
+    "mappingConfidence": 0.98,
+    "reviewerNote": "Generic apple is mapped only to a raw-with-skin apple record for deterministic development fixtures; apple juice, dried apple, and peeled apple remain separate.",
+    "lastValidationDate": "2026-07-14"
+  },
+  {
+    "internalIngredientIdentity": "rice_white_cooked",
+    "canonicalDisplayName": "White rice, cooked",
+    "aliases": ["cooked white rice", "white rice cooked", "rice, cooked"],
+    "source": "FoodData Central",
+    "sourceFoodId": "168878",
+    "sourceFoodName": "Rice, white, long-grain, regular, enriched, cooked",
+    "preparationState": "cooked, enriched",
+    "mappingStatus": "verified_exact",
+    "mappingConfidence": 0.99,
+    "reviewerNote": "Dry rice and cooked rice are intentionally separate; the alias set requires cooked wording.",
+    "lastValidationDate": "2026-07-14"
+  },
+  {
+    "internalIngredientIdentity": "chicken_breast_raw_skinless_boneless",
+    "canonicalDisplayName": "Chicken breast, raw, skinless and boneless",
+    "aliases": ["raw chicken breast", "chicken breast raw", "skinless boneless chicken breast"],
+    "source": "FoodData Central",
+    "sourceFoodId": "171077",
+    "sourceFoodName": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "preparationState": "raw, skinless, boneless breast meat",
+    "mappingStatus": "verified_exact",
+    "mappingConfidence": 0.99,
+    "reviewerNote": "Chicken skin, stock, cooked chicken, and mixed chicken products are not covered by this mapping.",
+    "lastValidationDate": "2026-07-14"
+  },
+  {
+    "internalIngredientIdentity": "milk",
+    "canonicalDisplayName": "Milk",
+    "aliases": ["milk"],
+    "source": null,
+    "sourceFoodId": null,
+    "sourceFoodName": null,
+    "preparationState": "unspecified",
+    "mappingStatus": "ambiguous",
+    "mappingConfidence": 0.0,
+    "reviewerNote": "Milk can mean whole, reduced-fat, skimmed, goat, sheep, evaporated, powdered, or plant-based products; user confirmation is required.",
+    "lastValidationDate": "2026-07-14"
+  },
+  {
+    "internalIngredientIdentity": "rice",
+    "canonicalDisplayName": "Rice",
+    "aliases": ["rice"],
+    "source": null,
+    "sourceFoodId": null,
+    "sourceFoodName": null,
+    "preparationState": "unspecified",
+    "mappingStatus": "ambiguous",
+    "mappingConfidence": 0.0,
+    "reviewerNote": "Rice without a dry/cooked and variety state is not safe for deterministic totals.",
+    "lastValidationDate": "2026-07-14"
+  },
+  {
+    "internalIngredientIdentity": "butter",
+    "canonicalDisplayName": "Butter",
+    "aliases": ["butter"],
+    "source": null,
+    "sourceFoodId": null,
+    "sourceFoodName": null,
+    "preparationState": "unspecified",
+    "mappingStatus": "unmapped",
+    "mappingConfidence": 0.0,
+    "reviewerNote": "Salted and unsalted butter must remain distinct; no reviewed mapping was added in this phase.",
+    "lastValidationDate": "2026-07-14"
+  },
+  {
+    "internalIngredientIdentity": "berries",
+    "canonicalDisplayName": "Berries",
+    "aliases": ["berries", "mixed berries"],
+    "source": null,
+    "sourceFoodId": null,
+    "sourceFoodName": null,
+    "preparationState": "unspecified",
+    "mappingStatus": "rejected",
+    "mappingConfidence": 0.0,
+    "reviewerNote": "A generic berry term must not be mapped to one arbitrary berry.",
+    "lastValidationDate": "2026-07-14"
+  }
+]

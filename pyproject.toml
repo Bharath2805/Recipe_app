@@ -1,23 +1,66 @@
 [project]
 name = "recipe_appp"
 version = "0.1.0"
-description = "recipe_appp using crewAI"
-authors = [{ name = "Your Name", email = "you@example.com" }]
+description = "NutriWell Kitchen FastAPI backend with CrewAI recipe orchestration"
+authors = [{ name = "NutriWell Kitchen" }]
 requires-python = ">=3.10,<3.14"
 dependencies = [
-    "crewai[tools]>=0.126.0,<1.0.0"
+    "crewai[tools]==0.157.0",
+    "fastapi==0.116.1",
+    "pandas==2.3.1",
+    "pydantic==2.11.7",
+    "python-dotenv==1.1.1",
+    "requests==2.32.4",
+    "uvicorn[standard]==0.35.0",
 ]
 
 [project.scripts]
 recipe_appp = "recipe_appp.main:run"
-run_crew = "recipe_appp.main:run"
-train = "recipe_appp.main:train"
-replay = "recipe_appp.main:replay"
-test = "recipe_appp.main:test"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[dependency-groups]
+dev = [
+    "httpx==0.28.1",
+    "hypothesis==6.156.6",
+    "mypy==1.14.1",
+    "pyright==1.1.403",
+    "pytest==8.4.1",
+    "pytest-randomly==4.1.0",
+    "ruff==0.12.12",
+]
+
 [tool.crewai]
 type = "crew"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-p no:langsmith_plugin"
+markers = [
+    "contract: typed input/output and external boundary contracts",
+    "concurrency: concurrent state or storage behavior",
+    "integration: collaboration across backend modules",
+    "mocked_external: external-service behavior exercised without network calls",
+    "live_external: opt-in live external-service behavior",
+    "performance: bounded offline performance smoke checks",
+    "property: property-based randomized invariants",
+    "regression: reproduced defect coverage",
+    "security: untrusted-input and data-exposure checks",
+]
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_configs = true
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["archive", "generated_recipes", "outputs"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

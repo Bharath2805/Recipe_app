@@ -1,185 +1,165 @@
-# RecipeAppp Crew
+# NutriWell Kitchen
 
-Welcome to the RecipeAppp Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+NutriWell Kitchen is a local recipe-generation application with ingredient validation, mode-specific policy checks, nutrition provenance, potential allergen observations, and saved recipes. The product uses a FastAPI backend, a CrewAI recipe workflow, and a Next.js frontend. It is intended for software review and experimentation, not for medical, dietary, or allergen-safety decisions.
+
+## Main Features
+
+- Ingredient rows with quantity, unit, cuisine, meal type, servings, and dietary preferences.
+- STRICT, FLEXIBLE, and FUSION recipe-generation modes.
+- Ingredient validation before generation.
+- Recipe generation through the backend service boundary.
+- Nutrition processing with source and completeness labels.
+- Warnings when nutrition is incomplete or estimated.
+- Potential allergen observations that require manual verification.
+- Local saved-recipes list and saved-recipe detail view.
+- Typed FastAPI contract and generated TypeScript API types.
+
+## Technology Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js App Router, React, TypeScript |
+| Backend API | FastAPI, Pydantic, Uvicorn |
+| Recipe workflow | CrewAI with five recipe stages |
+| Data and nutrition | Curated local mappings, local dataset loaders, nutrition normalization |
+| Storage | Local JSON repository with file locking and atomic writes |
+| Tests | Pytest, Hypothesis, Ruff, mypy, Pyright, Vitest, Playwright |
+
+## Architecture Summary
+
+The browser sends a typed request to the FastAPI API. FastAPI validates the request, creates a generation job, and calls the Python service layer. The service layer runs validation, the CrewAI recipe workflow, nutrition normalization, warning collection, allergen observations, and optional local persistence. The frontend polls the job endpoint and renders a recipe result with readable provenance labels.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system description.
+
+## Recipe Modes
+
+| Mode | Behaviour |
+| --- | --- |
+| STRICT | Uses validated ingredient matches and dataset nutrition only. Unknown or ambiguous ingredients are rejected. Nutrition may remain incomplete when reliable source data is unavailable. |
+| FLEXIBLE | Allows ingredients outside the validated dataset. Recipe and nutrition details may contain estimates. Estimated values are approximate. |
+| FUSION | Uses validated data where it is safely available. Uses an explicitly labelled estimate when complete deterministic nutrition is unavailable. Dataset values and estimates are not added together. |
+
+## Prerequisites
+
+- Python `>=3.10,<3.14`
+- `uv`
+- Node.js `>=22.10.0`
+- npm `>=10`
+- An `OPENAI_API_KEY` for live recipe generation
 
 ## Installation
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
-
-First, if you haven't already, install uv:
+Install Python dependencies:
 
 ```bash
-pip install uv
+uv sync --frozen
 ```
 
-Next, navigate to your project directory and install the dependencies:
-
-(Optional) Lock the dependencies and install them by using the CLI command:
-```bash
-crewai install
-```
-### Customizing
-
-**Add your `OPENAI_API_KEY` into the `.env` file**
-
-- Modify `src/recipe_appp/config/agents.yaml` to define your agents
-- Modify `src/recipe_appp/config/tasks.yaml` to define your tasks
-- Modify `src/recipe_appp/crew.py` to add your own logic, tools and specific args
-- Modify `src/recipe_appp/main.py` to add custom inputs for your agents and tasks
-
-## Running the Project
-
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
+Install frontend dependencies:
 
 ```bash
-$ crewai run
+cd frontend
+npm ci
 ```
 
-This command initializes the recipe_appp Crew, assembling the agents and assigning them tasks as defined in your configuration.
-
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
-
-## Understanding Your Crew
-
-The recipe_appp Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
-
-## Support
-
-For support, questions, or feedback regarding the RecipeAppp Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
-
-Let's create wonders together with the power and simplicity of crewAI.
-
-
-Here’s your **complete `README.md`** with everything we discussed, formatted cleanly for GitHub:
-
----
-
-# 🍲 NutriWell Kitchen – AI Recipe Generator
-
-AI-powered recipe generator with nutrition insights, built using **CrewAI** and **Streamlit**.
-Generates custom recipes based on your preferences and available ingredients.
-
----
-
-## 📦 Prerequisites
-
-* **Python 3.12** (recommended)
-  ❌ Avoid Python 3.13 — some dependencies like `tiktoken` fail to build.
-* **pip** (comes with Python)
-* **Serper API Key** – [Get one here](https://serper.dev)
-* **OpenAI API Key** – [Get one here](https://platform.openai.com)
-
----
-
-## 🚀 Setup Guide
-
-### 1️⃣ Clone the Repository
+Regenerate frontend API types after backend schema changes:
 
 ```bash
-git clone https://github.com/yourusername/your-repo-name.git
-cd your-repo-name
+cd frontend
+npm run generate:api
 ```
 
----
+## Environment Variables
 
-### 2️⃣ Create & Activate a Virtual Environment
-
-```bash
-# Create venv with Python 3.12
-python3.12 -m venv .venv
-
-# Activate (Mac/Linux)
-source .venv/bin/activate
-
-# Activate (Windows PowerShell)
-.venv\Scripts\Activate
-```
-
----
-
-### 3️⃣ Install Dependencies
-
-```bash
-pip install --upgrade pip
-pip install -r requirements.txt
-```
-
----
-
-### 4️⃣ Set Environment Variables
-
-Create a file named `.env` in the project root:
+Backend variables:
 
 ```env
-OPENAI_API_KEY=your_openai_api_key_here
-SERPER_API_KEY=your_serper_api_key_here
+OPENAI_API_KEY=your_openai_key
+SERPER_API_KEY=your_optional_serper_key
+RECIPE_APPP_CORS_ORIGINS=http://127.0.0.1:3000,http://localhost:3000
+RECIPE_APPP_ENV=development
 ```
 
----
+Frontend variable:
 
-### 5️⃣ Run the Application
+```env
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Do not put provider secrets in `NEXT_PUBLIC_*` variables or frontend files. In production, set `RECIPE_APPP_ENV=production` or `ENVIRONMENT=production`.
+
+## Run Locally
+
+Start the backend:
 
 ```bash
-python -m streamlit run app.py
+PYTHONPATH=src uv run uvicorn recipe_appp.api:app --host 127.0.0.1 --port 8000
 ```
 
-Streamlit will display:
-
-```
-Local URL: http://localhost:8501
-Network URL: http://<your-ip>:8501
-```
-
-Open the **Local URL** in your browser.
-
----
-
-## 🛠 Useful Commands
+Start the frontend:
 
 ```bash
-# Deactivate venv
-deactivate
-
-# Clear Streamlit cache
-streamlit cache clear
-
-# Check Python version
-python --version
-
-# Check which Python you’re using
-which python
+cd frontend
+npm run dev
 ```
 
----
+Open `http://127.0.0.1:3000`.
 
-## 🐞 Troubleshooting
+## Production Build Commands
 
-| Issue                                             | Cause                     | Solution                                         |
-| ------------------------------------------------- | ------------------------- | ------------------------------------------------ |
-| `ImportError: cannot import name 'SerperDevTool'` | Wrong Python environment  | Activate `.venv` and reinstall dependencies      |
-| `ModuleNotFoundError`                             | Dependencies missing      | `pip install -r requirements.txt` inside `.venv` |
-| `tiktoken` build errors                           | Python 3.13               | Use Python 3.12                                  |
-| API key errors                                    | Invalid or missing `.env` | Check `.env` file                                |
-
----
-
-## 📜 License
-
-MIT License – free to use, modify, and distribute.
-
----
-
-If you want, I can **also** make a `setup.sh` so all you’d need to do in future is:
+Backend container image:
 
 ```bash
-./setup.sh
+docker build -t nutriwell-kitchen-api .
+docker run --env-file .env -p 8000:8000 nutriwell-kitchen-api
 ```
 
-and it will install Python venv, dependencies, and prepare `.env`.
+Frontend production build:
 
-Do you want me to add that script into this README?
+```bash
+cd frontend
+npm run build
+npm run start
+```
 
+## Running Tests
+
+Backend checks:
+
+```bash
+uv run pytest -q
+uv run ruff check .
+uv run python -m mypy src
+uv run pyright src
+uv run python -m compileall -q -x '^./.venv/' .
+uv lock --check
+git diff --check
+```
+
+Frontend checks:
+
+```bash
+cd frontend
+npm run lint
+npm run typecheck
+npm run test
+npm run test:coverage
+npm run build
+npm run test:e2e
+```
+
+## Data And Nutrition Sources
+
+The application uses a small curated authoritative fixture set plus local dataset loaders. Verified exact and alias mappings can contribute deterministic nutrition. Ambiguous, rejected, or unmapped ingredients remain explicit and cannot be silently treated as reliable nutrition data.
+
+Current curated examples include raw Fuji apple, cooked enriched long-grain white rice, and raw skinless boneless chicken breast. The nutrient mapping covers selected internal `NW-...` codes such as energy, protein, fat, carbohydrate, fibre, sugars, and sodium.
+
+## Accuracy Limitations
+
+Nutrition coverage is limited by available source data and validated mappings. Estimated nutrition is approximate and should not be used for precise dietary planning. Missing nutrients are not filled with zero or hidden estimates.
+
+Potential allergen observations are advisory. Always check product labels, preparation conditions, cross-contact risk, and individual medical requirements before preparing or eating a recipe.
+
+## Local Storage Note
+
+Saved recipes are stored in local server-side JSON storage. This is not authenticated user storage and should not be treated as private account history. The repository layer uses file locking and atomic writes to reduce corruption risk during local use.
