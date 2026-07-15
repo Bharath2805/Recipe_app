@@ -1549,7 +1549,11 @@ class RecipeAppCrew:
             expected_weight = item.get("requested_weight_grams")
             if isinstance(expected_weight, (int, float)):
                 actual_weight = parse_weight_grams(generated_ingredient.get("weight"))
-                tolerance = max(0.001, float(expected_weight) * 0.000001)
+                # 1% relative tolerance with a 0.5 g absolute floor, matching the
+                # STRICT mass check (_strict_generation_issues) and the FUSION
+                # declared-volume check below. This absorbs benign rounding while
+                # still rejecting real amount changes.
+                tolerance = max(0.5, float(expected_weight) * 0.01)
                 if (
                     actual_weight.value is None
                     or abs(actual_weight.value - float(expected_weight)) > tolerance

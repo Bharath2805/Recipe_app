@@ -989,3 +989,54 @@ def test_dietary_tag_checks_remove_clear_named_contradictions(mode_app):
 
     assert cleaned == []
     assert len(warnings) == 2
+
+
+def _fusion_audit(evidence, generated, recipe=None):
+    crew = RecipeAppCrew({"validation_mode": "fusion", "servings": "2", "meal_type": "DINNER"})
+    crew.user_inputs = {"fusion_ingredient_evidence": evidence}
+    return crew._audit_fusion_output(generated, recipe or {})
+
+
+def _verified_mass_evidence(grams, name="chicken"):
+    return [
+        {
+            "requested_name": name,
+            "dataset_identity": None,
+            "requested_weight_grams": float(grams),
+            "match_status": "verified",
+            "amount_status": "verified_mass",
+            "requested_amount": f"{grams:g} g",
+        }
+    ]
+
+
+def _generated_mass(grams, name="chicken"):
+    return [{"food": name, "weight": grams, "quantity": grams, "measure": "g"}]
+
+
+def test_fusion_mass_tolerance_accepts_small_rounding():
+    # 200 g requested, 200.3 g generated (0.15%) is within the 1% / 0.5 g tolerance.
+    audit = _fusion_audit(_verified_mass_evidence(200), _generated_mass(200.3))
+    assert audit["issues"] == []
+    assert audit["datasetEligible"] is True
+
+
+def test_fusion_mass_tolerance_accepts_exact_value():
+    audit = _fusion_audit(_verified_mass_evidence(200), _generated_mass(200))
+    assert audit["issues"] == []
+    assert audit["datasetEligible"] is True
+
+
+def test_fusion_mass_tolerance_rejects_out_of_tolerance():
+    # 210 g vs 200 g requested (5%) exceeds tolerance and must be rejected.
+    audit = _fusion_audit(_verified_mass_evidence(200), _generated_mass(210))
+    assert any(item["code"] == "fusion_requested_weight_mismatch" for item in audit["issues"])
+    assert audit["datasetEligible"] is False
+
+
+def test_fusion_mass_tolerance_handles_very_small_quantities():
+    # For tiny amounts the 0.5 g absolute floor governs.
+    within = _fusion_audit(_verified_mass_evidence(2), _generated_mass(2.4))
+    assert within["issues"] == []
+    beyond = _fusion_audit(_verified_mass_evidence(2), _generated_mass(3))
+    assert any(item["code"] == "fusion_requested_weight_mismatch" for item in beyond["issues"])
