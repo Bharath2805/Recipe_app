@@ -8,9 +8,11 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
+import recipe_appp.api as api_module
 import recipe_appp.service as service_module
 from recipe_appp.api import (
     MAX_PAYLOAD_BYTES,
+    MAX_RECIPES_PAGE_SIZE,
     _BodySizeLimitMiddleware,
     _JobManager,
     app,
@@ -481,3 +483,96 @@ def test_normal_post_is_not_blocked_by_the_limit():
     client = TestClient(app)
     response = client.post("/api/v1/recipes/validate", json={"ingredients": ["apple"]})
     assert response.status_code != 413
+
+
+# --------------------------------------------------------------------------- #
+# Recipe pagination                                                            #
+# --------------------------------------------------------------------------- #
+def _client_with_recipes(monkeypatch, items):
+    class _FakeRepo:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def list_recipes(self):
+            return [dict(item) for item in items]
+
+    monkeypatch.setattr(api_module, "RecipeRepository", _FakeRepo)
+    return TestClient(app)
+
+
+def test_recipes_default_returns_all_backward_compatible(monkeypatch):
+    items = [{"id": i, "title": f"R{i}"} for i in range(1, 6)]
+    client = _client_with_recipes(monkeypatch, items)
+    body = client.get("/api/v1/recipes").json()
+    assert body["count"] == 5
+    assert [item["id"] for item in body["items"]] == [1, 2, 3, 4, 5]
+    assert body["pagination"]["total"] == 5
+    assert body["pagination"]["has_more"] is False
+
+
+def test_recipes_first_page(monkeypatch):
+    items = [{"id": i} for i in range(1, 6)]
+    client = _client_with_recipes(monkeypatch, items)
+    body = client.get("/api/v1/recipes?limit=2&offset=0").json()
+    assert [item["id"] for item in body["items"]] == [1, 2]
+    assert body["count"] == 5  # total is preserved for the "N saved" display
+    assert body["pagination"] == {
+        "limit": 2,
+        "offset": 0,
+        "count": 2,
+        "total": 5,
+        "has_more": True,
+    }
+
+
+def test_recipes_middle_and_last_pages(monkeypatch):
+    items = [{"id": i} for i in range(1, 6)]
+    client = _client_with_recipes(monkeypatch, items)
+    middle = client.get("/api/v1/recipes?limit=2&offset=2").json()
+    assert [item["id"] for item in middle["items"]] == [3, 4]
+    assert middle["pagination"]["has_more"] is True
+
+    last = client.get("/api/v1/recipes?limit=2&offset=4").json()
+    assert [item["id"] for item in last["items"]] == [5]
+    assert last["pagination"]["has_more"] is False
+
+
+def test_recipes_empty_collection(monkeypatch):
+    client = _client_with_recipes(monkeypatch, [])
+    body = client.get("/api/v1/recipes?limit=10").json()
+    assert body["items"] == []
+    assert body["count"] == 0
+    assert body["pagination"]["has_more"] is False
+
+
+def test_recipes_offset_beyond_end_is_empty(monkeypatch):
+    items = [{"id": i} for i in range(1, 4)]
+    client = _client_with_recipes(monkeypatch, items)
+    body = client.get("/api/v1/recipes?limit=2&offset=10").json()
+    assert body["items"] == []
+    assert body["pagination"]["has_more"] is False
+
+
+def test_recipes_invalid_pagination_values_are_rejected(monkeypatch):
+    client = _client_with_recipes(monkeypatch, [{"id": 1}])
+    assert client.get("/api/v1/recipes?limit=0").status_code == 422
+    assert client.get(f"/api/v1/recipes?limit={MAX_RECIPES_PAGE_SIZE + 1}").status_code == 422
+    assert client.get("/api/v1/recipes?offset=-1").status_code == 422
+
+
+def test_recipes_max_page_size_is_enforced(monkeypatch):
+    items = [{"id": i} for i in range(1, 130)]
+    client = _client_with_recipes(monkeypatch, items)
+    body = client.get(f"/api/v1/recipes?limit={MAX_RECIPES_PAGE_SIZE}").json()
+    assert len(body["items"]) == MAX_RECIPES_PAGE_SIZE
+    assert body["pagination"]["has_more"] is True
+
+
+def test_recipes_pagination_is_deterministic_without_gaps_or_dupes(monkeypatch):
+    items = [{"id": i} for i in [5, 3, 1, 4, 2]]  # deliberately unordered
+    client = _client_with_recipes(monkeypatch, items)
+    collected = []
+    for offset in (0, 2, 4):
+        page = client.get(f"/api/v1/recipes?limit=2&offset={offset}").json()
+        collected.extend(item["id"] for item in page["items"])
+    assert collected == [1, 2, 3, 4, 5]  # sorted, no gaps, no duplicates

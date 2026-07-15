@@ -41,6 +41,7 @@ DEFAULT_ALLOWED_ORIGINS = (
     "http://127.0.0.1:3000",
 )
 MAX_PAYLOAD_BYTES = 128 * 1024
+MAX_RECIPES_PAGE_SIZE = 100
 
 GenerationStage = Literal[
     "queued",
@@ -1435,7 +1436,11 @@ def create_app() -> FastAPI:
         return snapshot
 
     @app.get("/api/v1/recipes", response_model=SavedRecipesResponse)
-    def recipes(request: Request) -> SavedRecipesResponse:
+    def recipes(
+        request: Request,
+        limit: int | None = Query(default=None, ge=1, le=MAX_RECIPES_PAGE_SIZE),
+        offset: int = Query(default=0, ge=0),
+    ) -> SavedRecipesResponse:
         try:
             items = RecipeRepository().list_recipes()
         except RecipeStorageError:
@@ -1446,11 +1451,32 @@ def create_app() -> FastAPI:
                     "message": "Saved recipes are unavailable or corrupt.",
                 },
             ) from None
+        # Deterministic ordering by ascending numeric id (insertion order), so
+        # pages are stable and never drop or duplicate entries across requests.
+        ordered = sorted(
+            items,
+            key=lambda item: (
+                item["id"]
+                if isinstance(item.get("id"), int) and not isinstance(item.get("id"), bool)
+                else -1
+            ),
+        )
+        total = len(ordered)
+        # limit is None -> return the full remainder (backward compatible); when a
+        # limit is supplied it is capped by the Query ``le`` bound above.
+        page = ordered[offset : offset + limit] if limit is not None else ordered[offset:]
+        has_more = offset + len(page) < total
         return SavedRecipesResponse(
             request_id=_request_id(request),
-            items=items,
-            count=len(items),
-            pagination={"limit": None, "offset": 0, "has_more": False},
+            items=page,
+            count=total,
+            pagination={
+                "limit": limit,
+                "offset": offset,
+                "count": len(page),
+                "total": total,
+                "has_more": has_more,
+            },
         )
 
     @app.get("/api/v1/recipes/{recipe_id}", response_model=SavedRecipeResponse)
