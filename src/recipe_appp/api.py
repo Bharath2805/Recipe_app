@@ -5,7 +5,7 @@ import math
 import os
 import threading
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, MutableMapping
 from concurrent.futures import Future, ThreadPoolExecutor
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -1105,6 +1105,130 @@ class _JobManager:
 job_manager = _JobManager()
 
 
+class _BodySizeLimitMiddleware:
+    """Reject over-limit request bodies based on the actual bytes received.
+
+    A ``Content-Length`` header alone is advisory: it can be missing (chunked
+    transfer encoding), malformed, or dishonest. This middleware first rejects an
+    obviously over-limit or malformed declared length, then enforces the same cap
+    against the streamed bytes, buffering them so the endpoint can still read the
+    body afterwards.
+    """
+
+    def __init__(self, app: Any, *, max_bytes: int) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope: MutableMapping[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") != "http":
+            await self.app(scope, receive, send)
+            return
+
+        headers = {
+            key.decode("latin-1").lower(): value.decode("latin-1")
+            for key, value in scope.get("headers", [])
+        }
+        request_id = headers.get("x-request-id") or uuid.uuid4().hex
+
+        declared = headers.get("content-length")
+        if declared is not None:
+            try:
+                declared_length = int(declared)
+            except ValueError:
+                await self._reject(
+                    send,
+                    request_id,
+                    status.HTTP_400_BAD_REQUEST,
+                    "invalid_content_length",
+                    "The Content-Length header is not a valid integer.",
+                )
+                return
+            if declared_length < 0:
+                await self._reject(
+                    send,
+                    request_id,
+                    status.HTTP_400_BAD_REQUEST,
+                    "invalid_content_length",
+                    "The Content-Length header must not be negative.",
+                )
+                return
+            if declared_length > self.max_bytes:
+                await self._reject(
+                    send,
+                    request_id,
+                    status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    "payload_too_large",
+                    "Request payload exceeds the local API limit.",
+                )
+                return
+
+        body_chunks: list[bytes] = []
+        total = 0
+        pending: dict[str, Any] | None = None
+        while True:
+            message = await receive()
+            if message["type"] != "http.request":
+                pending = message
+                break
+            chunk = message.get("body", b"")
+            total += len(chunk)
+            if total > self.max_bytes:
+                await self._reject(
+                    send,
+                    request_id,
+                    status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    "payload_too_large",
+                    "Request payload exceeds the local API limit.",
+                )
+                return
+            body_chunks.append(chunk)
+            if not message.get("more_body", False):
+                break
+
+        buffered = b"".join(body_chunks)
+        replay_state = {"sent": False}
+
+        async def replay_receive() -> dict[str, Any]:
+            if not replay_state["sent"]:
+                replay_state["sent"] = True
+                return {"type": "http.request", "body": buffered, "more_body": False}
+            if pending is not None:
+                return pending
+            return {"type": "http.disconnect"}
+
+        await self.app(scope, replay_receive, send)
+
+    async def _reject(
+        self,
+        send: Any,
+        request_id: str,
+        status_code: int,
+        code: str,
+        message: str,
+    ) -> None:
+        details: dict[str, Any] = {}
+        if status_code == status.HTTP_413_REQUEST_ENTITY_TOO_LARGE:
+            details = {"maxBytes": self.max_bytes}
+        body = json.dumps(
+            {
+                "request_id": request_id,
+                "error": {"code": code, "message": message, "details": details},
+            }
+        ).encode("utf-8")
+        await send(
+            {
+                "type": "http.response.start",
+                "status": status_code,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(body)).encode("latin-1")),
+                    (b"x-request-id", request_id.encode("latin-1")),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": body})
+
+
 def create_app() -> FastAPI:
     _assert_production_runtime_configuration()
     app = FastAPI(
@@ -1112,11 +1236,31 @@ def create_app() -> FastAPI:
         version="0.2.0",
         description="Local API wrapper around the typed recipe service.",
     )
-    origins = tuple(
-        origin.strip()
-        for origin in os.getenv("RECIPE_APPP_CORS_ORIGINS", "").split(",")
-        if origin.strip()
-    ) or DEFAULT_ALLOWED_ORIGINS
+    origins = (
+        tuple(
+            origin.strip()
+            for origin in os.getenv("RECIPE_APPP_CORS_ORIGINS", "").split(",")
+            if origin.strip()
+        )
+        or DEFAULT_ALLOWED_ORIGINS
+    )
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next: Any) -> Response:
+        request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
+        request.state.request_id = request_id
+        response = await call_next(request)
+        response.headers["x-request-id"] = request_id
+        return response
+
+    # Enforce the request-size cap before any body parsing runs (rejects over-limit
+    # bodies up front). Registered before CORS below so CORS wraps *outside* it and
+    # the 413/400 rejections still carry Access-Control-Allow-Origin — browsers
+    # discard a cross-origin error response that lacks it.
+    app.add_middleware(_BodySizeLimitMiddleware, max_bytes=MAX_PAYLOAD_BYTES)
+
+    # Registered last so it is the outermost layer: every response, including the
+    # size-limit rejections above, flows back out through the CORS send-wrapper.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(origins),
@@ -1125,28 +1269,6 @@ def create_app() -> FastAPI:
         allow_headers=["content-type", "x-request-id"],
         expose_headers=["x-request-id"],
     )
-
-    @app.middleware("http")
-    async def request_context(request: Request, call_next: Any) -> Response:
-        request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
-        request.state.request_id = request_id
-        length = request.headers.get("content-length")
-        if length is not None and int(length) > MAX_PAYLOAD_BYTES:
-            return JSONResponse(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                content={
-                    "request_id": request_id,
-                    "error": {
-                        "code": "payload_too_large",
-                        "message": "Request payload exceeds the local API limit.",
-                        "details": {"maxBytes": MAX_PAYLOAD_BYTES},
-                    },
-                },
-                headers={"x-request-id": request_id},
-            )
-        response = await call_next(request)
-        response.headers["x-request-id"] = request_id
-        return response
 
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(

@@ -1,12 +1,21 @@
 from __future__ import annotations
 
+import asyncio
+import json
 import threading
 import time
 
 import pytest
+from fastapi.testclient import TestClient
 
 import recipe_appp.service as service_module
-from recipe_appp.api import _JobManager, mocked_recipe_request
+from recipe_appp.api import (
+    MAX_PAYLOAD_BYTES,
+    _BodySizeLimitMiddleware,
+    _JobManager,
+    app,
+    mocked_recipe_request,
+)
 from recipe_appp.models import ValidationMode
 from recipe_appp.service import RecipeBackend, RecipeServiceResponse, StorageResult
 
@@ -321,3 +330,154 @@ def test_persist_is_a_noop_when_not_requested():
     out = backend.persist(request, response)
     assert out.storage_result.attempted is False
     assert out.storage_result.saved is False
+
+
+# --------------------------------------------------------------------------- #
+# Request body-size enforcement (ASGI middleware)                              #
+# --------------------------------------------------------------------------- #
+class _EchoApp:
+    def __init__(self) -> None:
+        self.received: bytes | None = None
+
+    async def __call__(self, scope, receive, send) -> None:
+        body = b""
+        while True:
+            message = await receive()
+            if message["type"] != "http.request":
+                break
+            body += message.get("body", b"")
+            if not message.get("more_body", False):
+                break
+        self.received = body
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+
+def _run_middleware(headers, body_messages):
+    app_stub = _EchoApp()
+    middleware = _BodySizeLimitMiddleware(app_stub, max_bytes=MAX_PAYLOAD_BYTES)
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "headers": [(key.encode("latin-1"), value.encode("latin-1")) for key, value in headers],
+    }
+    sent: list[dict] = []
+
+    async def main() -> None:
+        pending = list(body_messages)
+
+        async def receive():
+            if pending:
+                return pending.pop(0)
+            return {"type": "http.disconnect"}
+
+        async def send(message):
+            sent.append(message)
+
+        await middleware(scope, receive, send)
+
+    asyncio.run(main())
+    status_code = next((m["status"] for m in sent if m["type"] == "http.response.start"), None)
+    return status_code, sent, app_stub
+
+
+def _error_body(sent):
+    raw = b"".join(m.get("body", b"") for m in sent if m["type"] == "http.response.body")
+    return json.loads(raw)
+
+
+def test_body_within_limit_passes_through():
+    body = b"x" * 100
+    status_code, _sent, app_stub = _run_middleware(
+        [("content-length", "100")],
+        [{"type": "http.request", "body": body, "more_body": False}],
+    )
+    assert status_code == 200
+    assert app_stub.received == body
+
+
+def test_body_exactly_at_limit_is_allowed():
+    body = b"x" * MAX_PAYLOAD_BYTES
+    status_code, _sent, app_stub = _run_middleware(
+        [("content-length", str(MAX_PAYLOAD_BYTES))],
+        [{"type": "http.request", "body": body, "more_body": False}],
+    )
+    assert status_code == 200
+    assert app_stub.received == body
+
+
+def test_oversized_declared_content_length_is_rejected():
+    status_code, sent, app_stub = _run_middleware(
+        [("content-length", str(MAX_PAYLOAD_BYTES + 1))],
+        [{"type": "http.request", "body": b"x", "more_body": False}],
+    )
+    assert status_code == 413
+    assert app_stub.received is None
+    assert _error_body(sent)["error"]["code"] == "payload_too_large"
+
+
+def test_missing_content_length_streamed_body_over_limit_is_rejected():
+    half = MAX_PAYLOAD_BYTES // 2 + 1
+    status_code, _sent, app_stub = _run_middleware(
+        [],  # no content-length: only actual bytes can catch this
+        [
+            {"type": "http.request", "body": b"x" * half, "more_body": True},
+            {"type": "http.request", "body": b"x" * half, "more_body": False},
+        ],
+    )
+    assert status_code == 413
+    assert app_stub.received is None
+
+
+def test_malformed_content_length_is_400_not_500():
+    status_code, sent, app_stub = _run_middleware(
+        [("content-length", "not-a-number")],
+        [{"type": "http.request", "body": b"x", "more_body": False}],
+    )
+    assert status_code == 400
+    assert app_stub.received is None
+    assert _error_body(sent)["error"]["code"] == "invalid_content_length"
+
+
+def test_streamed_body_within_limit_is_reassembled():
+    status_code, _sent, app_stub = _run_middleware(
+        [],
+        [
+            {"type": "http.request", "body": b"a" * 10, "more_body": True},
+            {"type": "http.request", "body": b"b" * 10, "more_body": False},
+        ],
+    )
+    assert status_code == 200
+    assert app_stub.received == b"a" * 10 + b"b" * 10
+
+
+def test_oversized_post_is_rejected_end_to_end():
+    client = TestClient(app)
+    oversized = "x" * (MAX_PAYLOAD_BYTES + 1024)
+    response = client.post(
+        "/api/v1/recipes/validate",
+        content=oversized,
+        headers={"content-type": "application/json"},
+    )
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "payload_too_large"
+
+
+def test_oversized_post_reject_carries_cors_header():
+    # The size-limit rejection must still flow through CORS so a browser can read
+    # the structured 413 for a cross-origin request.
+    client = TestClient(app)
+    oversized = "x" * (MAX_PAYLOAD_BYTES + 1024)
+    response = client.post(
+        "/api/v1/recipes/validate",
+        content=oversized,
+        headers={"content-type": "application/json", "origin": "http://localhost:3000"},
+    )
+    assert response.status_code == 413
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:3000"
+
+
+def test_normal_post_is_not_blocked_by_the_limit():
+    client = TestClient(app)
+    response = client.post("/api/v1/recipes/validate", json={"ingredients": ["apple"]})
+    assert response.status_code != 413
