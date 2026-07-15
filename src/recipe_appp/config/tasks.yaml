@@ -7,9 +7,10 @@ validate_ingredients:
     Validate those ingredients under {validation_mode} mode. STRICT inputs have
     already passed deterministic dataset matching;
     assess culinary coherence without adding or substituting ingredients.
-    FLEXIBLE may recommend a best-fit cuisine. FUSION is permissive: approve
-    unusual pairings, dataset gaps, and cuisine mismatches unless there is a clear
-    non-food or safety problem, then name a model-chosen fusion concept.
+    FLEXIBLE may recommend a best-fit cuisine. FUSION is permissive only about
+    culinary novelty: approve unusual pairings, dataset gaps, and cuisine
+    mismatches, but reject clear non-food, safety, dietary-preference, allergen,
+    intolerance, or medical conflicts. Then name a model-chosen fusion concept.
     Return JSON with exactly these keys: is_valid (boolean),
     validation_message (string), suggested_cuisine (string or null), and
     fusion_type (string or null). Mention only allergen observations directly
@@ -26,7 +27,8 @@ generate_recipe:
     ingredient_amounts_json='{ingredient_amounts_json}' cuisine='{cuisine}'
     dietary_preferences_json='{dietary_preferences_json}'
     validation_context_json='{validation_context_json}'
-    strict_allowed_ingredients_json='{strict_allowed_ingredients_json}' />
+    strict_allowed_ingredients_json='{strict_allowed_ingredients_json}'
+    fusion_required_ingredients_json='{fusion_required_ingredients_json}' />
     Create a complete recipe from the validated ingredients and validation result.
     Operating mode is {validation_mode}; meal type is {meal_type}; requested
     servings are {servings}. Use practical numeric quantities and numeric gram
@@ -35,6 +37,11 @@ generate_recipe:
     total gram amount, and do not add any food, including water, oil, salt, pepper,
     garnish, or seasoning, unless it appears in that approved array. In
     FLEXIBLE and FUSION, any added ingredient must be explicitly listed and used.
+    In FUSION, compare against fusion_required_ingredients_json: emit every
+    requested entry exactly once; use canonical_name when it is present;
+    otherwise preserve requested_name verbatim so an ambiguous input is not
+    silently narrowed. Preserve every verified gram mass and declared volume
+    amount. Added ingredients are permitted but make nutrition estimate-only.
     Use approved cooking-method tokens only: BAKED, ROASTED, BOILED, BRAISED,
     BROILED, GRILLED, FRIED, GRIDDLED, MICROWAVE, OWN_FAT, POPPING, BREADED,
     SIMMERED, POACHED, STEWED, STEAMED, STEEPED, TOASTED, SMOKED, or PANNED.
@@ -54,7 +61,12 @@ quality_assurance_check:
     strict_allowed_ingredients_json='{strict_allowed_ingredients_json}': every
     approved ingredient must appear exactly once, each `food` value must retain
     its full canonical_name verbatim, every requested gram amount must be
-    preserved, and no other food may appear. Remove unsupported factual, medical,
+    preserved, and no other food may appear. In FUSION, compare the draft with
+    fusion_required_ingredients_json='{fusion_required_ingredients_json}': every
+    requested entry must appear exactly once, verified canonical identities and
+    gram masses must be preserved, and unmatched or ambiguous requested names
+    must remain unchanged. List any added ingredient explicitly and note that it
+    requires estimate-only nutrition. Remove unsupported factual, medical,
     allergen-free, facility, cross-contact, citation, and image claims. State
     concrete corrections for the formatter; do not silently redesign the dish.
   expected_output: >
@@ -68,9 +80,12 @@ analyze_nutrition:
     `label`, a non-negative numeric `quantity`, and one supported unit. STRICT
     values are placeholders only because the application replaces them with
     deterministic local-dataset totals; do not rename or shorten ingredient
-    `food` values while passing the reviewed recipe onward. FLEXIBLE and
-    incomplete-match FUSION
-    values are AI estimates and must not be called measured or verified. Do not
+    `food` values while passing the reviewed recipe onward. FLEXIBLE values are
+    AI estimates. FUSION values are deterministic only when request identities
+    and user-supplied gram masses are verified, all requested ingredients are
+    preserved, and nothing is added; otherwise return one whole-recipe AI
+    estimate and never combine it with partial dataset totals. Estimates must not
+    be called measured or verified. Do not
     force a fixed number of nutrients or dietary labels. Do not invent missing
     values, source records, confidence intervals, or database cross-validation.
   expected_output: >
@@ -86,8 +101,16 @@ format_recipe_json:
     '{strict_allowed_ingredients_json}' as the final ingredient allowlist. Emit
     exactly one ingredient object per allowlist item, copy each canonical_name
     verbatim into `food`, preserve its requested total gram amount in `weight`,
-    and do not shorten, rename, omit, split, or add foods. Include every required
-    key and exact types:
+    and do not shorten, rename, omit, split, or add foods. In FUSION, use
+    fusion_required_ingredients_json='{fusion_required_ingredients_json}' as a
+    preservation contract: emit each requested ingredient exactly once, retain
+    verified canonical identities and requested gram or volume amounts, and keep
+    unmatched or ambiguous requested_name values unchanged. This contract is not
+    an allowlist: retain every explicitly added food from the reviewed draft, and
+    ensure every food named in preparationDesc appears exactly once in the
+    ingredient array. Never remove an addition to make nutrition look dataset
+    eligible. If an addition is used, state that nutrition is estimate-only in
+    otherInfo. Include every required key and exact types:
 
     title: string
     subtitle: string

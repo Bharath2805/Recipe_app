@@ -249,7 +249,86 @@ def test_local_provider_fusion_allows_ambiguous_match_as_estimate(monkeypatch):
     assert snapshot["status"] == "succeeded"
     assert result["nutrition_complete"] is False
     assert result["nutrition_provenance"]["source"] == "ai_estimate"
-    assert result["nutrition_provenance"]["issues"][0]["code"] == "fusion_partial_dataset_estimate"
+    assert {issue["code"] for issue in result["nutrition_provenance"]["issues"]} >= {
+        "fusion_estimate_required",
+        "fusion_partial_dataset_estimate",
+    }
+
+
+def test_local_provider_fusion_rejects_duplicate_verified_identity(monkeypatch):
+    client = _provider_client(monkeypatch)
+
+    response = client.post(
+        "/api/v1/recipes/validate",
+        json=_recipe_payload(
+            mode="fusion",
+            ingredients=["apple", "fuji apple"],
+        ),
+    )
+    payload = response.json()["response"]
+
+    assert response.status_code == 200
+    assert payload["is_valid"] is False
+    assert payload["status"] == "input_validation_failure"
+    assert "fuji apple duplicates apple" in payload["message"]
+
+
+def test_local_provider_fusion_uses_dataset_only_for_verified_request_mass(monkeypatch):
+    client = _provider_client(monkeypatch)
+
+    generation = client.post(
+        "/api/v1/recipes/generate",
+        json=_recipe_payload(
+            mode="fusion",
+            ingredients=["apple"],
+            ingredient_amounts=["100 g"],
+        ),
+    )
+    snapshot = _wait_for_job(client, generation.json()["job_id"])
+    result = snapshot["result"]
+
+    assert snapshot["status"] == "succeeded"
+    assert result["nutrition_complete"] is True
+    assert result["nutrition_provenance"]["source"] == "dataset_derived"
+    assert result["nutrition_provenance"]["strategy"] == ("request_verified_dataset_aggregation")
+
+
+def test_local_provider_fusion_known_food_without_amount_is_estimate(monkeypatch):
+    client = _provider_client(monkeypatch)
+
+    generation = client.post(
+        "/api/v1/recipes/generate",
+        json=_recipe_payload(mode="fusion", ingredients=["apple"]),
+    )
+    snapshot = _wait_for_job(client, generation.json()["job_id"])
+    result = snapshot["result"]
+
+    assert snapshot["status"] == "succeeded"
+    assert result["nutrition_complete"] is False
+    assert result["nutrition_provenance"]["source"] == "ai_estimate"
+    assert "request_amount_missing" in result["nutrition_provenance"]["estimateReasons"]
+
+
+def test_local_provider_fusion_source_invalid_food_is_estimate(monkeypatch):
+    client = _provider_client(monkeypatch)
+
+    generation = client.post(
+        "/api/v1/recipes/generate",
+        json=_recipe_payload(
+            mode="fusion",
+            ingredients=["Rolled oats"],
+            ingredient_amounts=["100 g"],
+        ),
+    )
+    snapshot = _wait_for_job(client, generation.json()["job_id"])
+    result = snapshot["result"]
+
+    assert snapshot["status"] == "succeeded"
+    assert result["nutrition_complete"] is False
+    assert result["nutrition_provenance"]["source"] == "ai_estimate"
+    assert (
+        "request_identity_source_ineligible" in (result["nutrition_provenance"]["estimateReasons"])
+    )
 
 
 def test_generation_job_completes_with_request_id_and_provenance(monkeypatch):
@@ -347,6 +426,22 @@ def test_strict_request_rejects_misaligned_or_non_mass_amounts(monkeypatch, over
     response = client.post(
         "/api/v1/recipes/validate",
         json=_recipe_payload(**overrides),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "request_validation_error"
+
+
+@pytest.mark.parametrize("amount", ["0 g", "-1 g", "many cups", "1000001 cup"])
+def test_fusion_request_rejects_invalid_supplied_amount(monkeypatch, amount):
+    client = _provider_client(monkeypatch)
+
+    response = client.post(
+        "/api/v1/recipes/validate",
+        json=_recipe_payload(
+            mode="fusion",
+            ingredient_amounts=[amount],
+        ),
     )
 
     assert response.status_code == 422

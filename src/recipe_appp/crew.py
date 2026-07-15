@@ -67,6 +67,69 @@ _FUSION_VALIDATION_BLOCKERS = (
     "chemical",
     "drug",
     "medication",
+    "allerg",
+    "intoleran",
+    "dietary restriction",
+    "dietary preference",
+    "medical",
+)
+
+_FUSION_RELAXABLE_REJECTION_CUES = (
+    "unusual",
+    "unconventional",
+    "nontraditional",
+    "not traditional",
+    "not a standard",
+    "cuisine mismatch",
+    "does not fit",
+    "culinary coherence",
+    "flavor profile",
+    "flavour profile",
+    "pairing",
+    "fusion",
+)
+
+_FUSION_ADDITION_DISCLOSURE_CUES = (
+    "additional ingredients not originally requested",
+    "added ingredients introduced",
+    "because additional ingredients",
+    "due to additional ingredients",
+    "incorporation of additional ingredients",
+    "ingredients have been added",
+    "ingredients were added",
+    "with added ingredients",
+)
+
+_FUSION_ESTIMATE_DISCLOSURE_CUES = (
+    "ai estimate",
+    "estimated nutrition",
+    "nutrition estimate",
+    "nutrition is estimated",
+    "nutritional analysis includes estimates",
+    "not dataset verified",
+    "not verified against",
+)
+
+_OBVIOUS_NON_FOOD_INPUTS = (
+    "ammonia",
+    "antifreeze",
+    "bleach",
+    "dish soap",
+    "disinfectant",
+    "gasoline",
+    "hand sanitizer",
+    "insecticide",
+    "kerosene",
+    "laundry detergent",
+    "motor oil",
+    "paint thinner",
+    "pesticide",
+    "rat poison",
+)
+
+_DATASET_COOKING_LIMITATION = (
+    "Dataset nutrition is scaled from per-100-g source values. Cooking yield and "
+    "nutrient-retention adjustments are not applied, so the prepared dish can differ."
 )
 
 _COOKING_METHOD_ALIASES = {
@@ -170,10 +233,7 @@ class CSVDataManager:
         return nutrient_code in {item["code"] for item in self.get_allowed_nutrients()}
 
     def get_allowed_nutrient_map(self) -> dict[str, str]:
-        return {
-            item["code"]: item["description"]
-            for item in self.get_allowed_nutrients()
-        }
+        return {item["code"]: item["description"] for item in self.get_allowed_nutrients()}
 
     def get_sample_nutrients_for_ai(self, limit: int = 20) -> str:
         nutrients = self.get_allowed_nutrients()[:limit]
@@ -387,7 +447,11 @@ class CSVDataManager:
         cleaned = list(dict.fromkeys(tag for tag in tags if isinstance(tag, str)))
         warnings: list[str] = []
         ingredient_token_sets = [
-            set(normalize_ingredient_name(f"{item.get('food', '')} {item.get('text', '')}").replace("-", " ").split())
+            set(
+                normalize_ingredient_name(f"{item.get('food', '')} {item.get('text', '')}")
+                .replace("-", " ")
+                .split()
+            )
             for item in ingredients
             if isinstance(item, dict)
         ]
@@ -416,16 +480,35 @@ class CSVDataManager:
         warnings.extend(dairy_warnings)
 
         carbs = next(
-            (parse_number(item.get("quantity")) for item in nutrients if item.get("label") == "NW-CARB-101"),
+            (
+                parse_number(item.get("quantity"))
+                for item in nutrients
+                if item.get("label") == "NW-CARB-101"
+            ),
             None,
         )
         fiber = next(
-            (parse_number(item.get("quantity")) for item in nutrients if item.get("label") == "NW-CARB-106"),
+            (
+                parse_number(item.get("quantity"))
+                for item in nutrients
+                if item.get("label") == "NW-CARB-106"
+            ),
             None,
         )
         keto_blockers = {
-            "bean", "beans", "bread", "corn", "flour", "honey", "lentil", "lentils",
-            "pasta", "potato", "potatoes", "rice", "sugar",
+            "bean",
+            "beans",
+            "bread",
+            "corn",
+            "flour",
+            "honey",
+            "lentil",
+            "lentils",
+            "pasta",
+            "potato",
+            "potatoes",
+            "rice",
+            "sugar",
         }
         if "KETO_FRIENDLY" in cleaned:
             high_carbohydrate = carbs is not None and (
@@ -433,7 +516,9 @@ class CSVDataManager:
             )
             if high_carbohydrate or any(has_blocker(item) for item in keto_blockers):
                 cleaned.remove("KETO_FRIENDLY")
-                warnings.append("Removed KETO_FRIENDLY: named ingredients or per-serving carbohydrates contradict it")
+                warnings.append(
+                    "Removed KETO_FRIENDLY: named ingredients or per-serving carbohydrates contradict it"
+                )
         return cleaned, warnings
 
     def get_ingredient_allergen_labels(self, ingredient_name: str) -> list[str] | None:
@@ -449,7 +534,9 @@ class CSVDataManager:
     def get_available_ingredients_sample(self, limit: int = 50) -> list[str]:
         return [str(item["name"]) for item in self.ingredients_list[:limit] if item.get("name")]
 
-    def find_similar_ingredients(self, ingredient_name: str, limit: int = 5) -> list[dict[str, Any]]:
+    def find_similar_ingredients(
+        self, ingredient_name: str, limit: int = 5
+    ) -> list[dict[str, Any]]:
         query = normalize_ingredient_name(ingredient_name)
         scored = [
             (SequenceMatcher(None, query, normalized).ratio(), normalized, item)
@@ -534,9 +621,9 @@ class RecipeAppCrew:
         else:
             parts.extend(
                 [
-                    "FUSION is intentionally loose: the model may choose the fusion direction and combine cuisines freely.",
-                    "Dataset gaps, ambiguous matches, or unusual pairings should not block generation in FUSION.",
-                    "Nutrition uses dataset aggregation only when every generated ingredient matches; otherwise it uses labelled model estimates.",
+                    "FUSION may choose cuisine, seasoning, and technique freely, but it must preserve each requested ingredient and amount.",
+                    "Dataset gaps, ambiguous matches, or unusual pairings do not block generation, but gaps and ambiguity are not verified evidence.",
+                    "Dataset nutrition is allowed only when request identities and user-supplied gram masses are verified, the output preserves them, and no ingredients are added; otherwise use a labelled whole-recipe estimate.",
                 ]
             )
         return "\n".join(parts)
@@ -673,13 +760,14 @@ class RecipeAppCrew:
         )
 
     def validate_basic_ingredient_safety(self, ingredients: list[str]) -> dict[str, Any]:
-        normalized_tokens = {
-            token
-            for ingredient in ingredients
-            for token in normalize_ingredient_name(ingredient).split()
-        }
-        non_food_chemicals = {"bleach", "ammonia"}
-        found = sorted(normalized_tokens & non_food_chemicals)
+        found = sorted(
+            {
+                blocked
+                for ingredient in ingredients
+                for blocked in _OBVIOUS_NON_FOOD_INPUTS
+                if f" {blocked} " in f" {normalize_ingredient_name(ingredient)} "
+            }
+        )
         return {
             "is_safe": not found,
             "issues": [f"Non-food chemical input: {item}" for item in found],
@@ -712,12 +800,16 @@ class RecipeAppCrew:
             }
 
         ingredients = inputs.get("ingredients")
-        if not isinstance(ingredients, list) or not ingredients or not all(
-            isinstance(item, str)
-            and item.strip()
-            and len(item.strip()) <= 200
-            and not re.search(r"[\x00-\x1f\x7f]", item)
-            for item in ingredients
+        if (
+            not isinstance(ingredients, list)
+            or not ingredients
+            or not all(
+                isinstance(item, str)
+                and item.strip()
+                and len(item.strip()) <= 200
+                and not re.search(r"[\x00-\x1f\x7f]", item)
+                for item in ingredients
+            )
         ):
             return {
                 "is_valid": False,
@@ -749,22 +841,39 @@ class RecipeAppCrew:
                 "validation_mode": mode,
                 "status": "input_validation_failure",
             }
-        if mode == ValidationMode.STRICT.value and raw_amounts:
+        if mode in {ValidationMode.STRICT.value, ValidationMode.FUSION.value} and raw_amounts:
             invalid_amounts: list[str] = []
             for amount in raw_amounts:
                 parsed_amount = parse_ingredient_quantity(amount)
-                if not (
+                strict_amount_is_valid = bool(
                     parsed_amount.valid
                     and parsed_amount.grams is not None
                     and 0 < parsed_amount.grams <= MAX_INGREDIENT_QUANTITY
+                )
+                fusion_amount_is_valid = bool(
+                    parsed_amount.valid
+                    and parsed_amount.value is not None
+                    and 0 < parsed_amount.value <= MAX_INGREDIENT_QUANTITY
+                    and (
+                        parsed_amount.grams is None
+                        or parsed_amount.grams <= MAX_INGREDIENT_QUANTITY
+                    )
+                )
+                if (mode == ValidationMode.STRICT.value and not strict_amount_is_valid) or (
+                    mode == ValidationMode.FUSION.value and not fusion_amount_is_valid
                 ):
                     invalid_amounts.append(str(amount))
             if invalid_amounts:
+                amount_policy = (
+                    "positive g, kg, or mg values"
+                    if mode == ValidationMode.STRICT.value
+                    else "positive supported mass or volume values"
+                )
                 return {
                     "is_valid": False,
                     "proceed_to_generation": False,
                     "validation_message": (
-                        "STRICT ingredient amounts must be positive g, kg, or mg values."
+                        f"{mode.upper()} ingredient amounts must be {amount_policy}."
                     ),
                     "validation_mode": mode,
                     "status": "input_validation_failure",
@@ -790,12 +899,12 @@ class RecipeAppCrew:
             }
 
         dataset_validation = None
-        if mode == ValidationMode.STRICT.value:
+        if mode in {ValidationMode.STRICT.value, ValidationMode.FUSION.value}:
             dataset_validation = self.csv_manager.validate_ingredients(
                 ingredients,
                 require_clean_nutrition=True,
             )
-            if not dataset_validation["all_valid"]:
+            if mode == ValidationMode.STRICT.value and not dataset_validation["all_valid"]:
                 missing = ", ".join(dataset_validation["invalid_ingredients"])
                 validation_kind = (
                     "nutrition source validation"
@@ -808,6 +917,23 @@ class RecipeAppCrew:
                     "validation_message": f"STRICT {validation_kind} failed for: {missing}",
                     "validation_mode": mode,
                     "status": "dataset_validation_failure",
+                    "dataset_validation": dataset_validation,
+                }
+            duplicate_identities = dataset_validation["duplicate_mapped_ingredients"]
+            if mode == ValidationMode.FUSION.value and duplicate_identities:
+                duplicate_summary = "; ".join(
+                    f"{item['input']} duplicates {item['duplicatesInput']}"
+                    for item in duplicate_identities
+                )
+                return {
+                    "is_valid": False,
+                    "proceed_to_generation": False,
+                    "validation_message": (
+                        "FUSION duplicate ingredient identities are not supported: "
+                        f"{duplicate_summary}"
+                    ),
+                    "validation_mode": mode,
+                    "status": "input_validation_failure",
                     "dataset_validation": dataset_validation,
                 }
 
@@ -890,6 +1016,14 @@ class RecipeAppCrew:
             or len(message) > 4000
             or (suggested is not None and not isinstance(suggested, str))
             or (fusion is not None and not isinstance(fusion, str))
+            or (
+                isinstance(suggested, str)
+                and (len(suggested.strip()) > 120 or re.search(r"[\x00-\x1f\x7f]", suggested))
+            )
+            or (
+                isinstance(fusion, str)
+                and (len(fusion.strip()) > 120 or re.search(r"[\x00-\x1f\x7f]", fusion))
+            )
         ):
             return {
                 "is_valid": False,
@@ -925,11 +1059,18 @@ class RecipeAppCrew:
         lowered = message.casefold()
         return any(term in lowered for term in _FUSION_VALIDATION_BLOCKERS)
 
+    @classmethod
+    def _fusion_rejection_is_relaxable(cls, message: str) -> bool:
+        lowered = message.casefold()
+        return not cls._fusion_rejection_should_block(message) and any(
+            cue in lowered for cue in _FUSION_RELAXABLE_REJECTION_CUES
+        )
+
     def _relax_fusion_validation_result(self, parsed: dict[str, Any]) -> dict[str, Any]:
         if parsed.get("is_valid") or parsed.get("status") != "validation_failure":
             return parsed
         message = str(parsed.get("validation_message", "")).strip()
-        if self._fusion_rejection_should_block(message):
+        if not self._fusion_rejection_is_relaxable(message):
             return parsed
 
         relaxed = dict(parsed)
@@ -939,10 +1080,10 @@ class RecipeAppCrew:
         relaxed["validation_relaxed"] = True
         relaxed["original_validation_status"] = "validation_failure"
         if not relaxed.get("fusion_type"):
-            relaxed["fusion_type"] = "model-selected fusion"
+            relaxed["fusion_type"] = "Open cross-cuisine fusion"
         note = (
-            "FUSION validation relaxed: the model may choose the fusion direction; "
-            "incomplete nutrition remains labelled as an estimate."
+            "FUSION validation relaxed only for culinary novelty; requested ingredients "
+            "and amounts must still be preserved, and unverified nutrition remains an estimate."
         )
         relaxed["validation_message"] = f"{note} Original validator note: {message}"[:4000]
         return relaxed
@@ -968,7 +1109,10 @@ class RecipeAppCrew:
                 if number is not None:
                     ingredient["quantity"] = number
                     transformations.append(
-                        {"field": f"ingredients.{index}.quantity", "action": "parsed numeric string"}
+                        {
+                            "field": f"ingredients.{index}.quantity",
+                            "action": "parsed numeric string",
+                        }
                     )
                 elif quantity_text:
                     ingredient["quantity"] = 0
@@ -997,7 +1141,10 @@ class RecipeAppCrew:
                 if normalized_weight.value is not None:
                     ingredient["weight"] = normalized_weight.value
                     transformations.append(
-                        {"field": f"ingredients.{index}.weight", "action": "converted explicit mass to grams"}
+                        {
+                            "field": f"ingredients.{index}.weight",
+                            "action": "converted explicit mass to grams",
+                        }
                     )
             elif weight is None and ingredient.get("quantity") == 0:
                 ingredient["weight"] = 0
@@ -1190,7 +1337,9 @@ class RecipeAppCrew:
                     continue
                 weight = parse_weight_grams(ingredient.get("weight"))
                 if weight.value is not None:
-                    generated_weights[identity] = generated_weights.get(identity, 0.0) + weight.value
+                    generated_weights[identity] = (
+                        generated_weights.get(identity, 0.0) + weight.value
+                    )
 
         for identity, details in allowed.items():
             if identity not in generated_identities:
@@ -1230,6 +1379,342 @@ class RecipeAppCrew:
                 )
         return issues
 
+    def _build_fusion_ingredient_evidence(
+        self,
+        ingredients: Any,
+        amounts: Any,
+        dataset_validation: Any,
+    ) -> list[dict[str, Any]]:
+        requested = ingredients if isinstance(ingredients, list) else []
+        raw_amounts = amounts if isinstance(amounts, list) else []
+        amounts_align = len(raw_amounts) == len(requested)
+        validation = dataset_validation if isinstance(dataset_validation, dict) else {}
+        valid_inputs = validation.get("valid_ingredients")
+        matched_records = validation.get("matched_ingredients")
+        matched_by_input: dict[str, dict[str, Any]] = {}
+        if isinstance(valid_inputs, list) and isinstance(matched_records, list):
+            for raw_name, record in zip(valid_inputs, matched_records):
+                if isinstance(raw_name, str) and isinstance(record, dict):
+                    matched_by_input[normalize_ingredient_name(raw_name)] = record
+
+        ambiguous_inputs = {
+            normalize_ingredient_name(item.get("input"))
+            for item in validation.get("ambiguous_ingredients", [])
+            if isinstance(item, dict)
+        }
+        source_ineligible_inputs = {
+            normalize_ingredient_name(item.get("input"))
+            for item in validation.get("nutrition_issues", [])
+            if isinstance(item, dict)
+        }
+
+        evidence: list[dict[str, Any]] = []
+        for index, raw_name in enumerate(requested):
+            if not isinstance(raw_name, str):
+                continue
+            normalized_name = normalize_ingredient_name(raw_name)
+            record = matched_by_input.get(normalized_name)
+            raw_amount = raw_amounts[index] if amounts_align else None
+            parsed_amount = (
+                parse_ingredient_quantity(raw_amount) if isinstance(raw_amount, str) else None
+            )
+            if parsed_amount is None:
+                amount_status = "missing"
+            elif not parsed_amount.valid or parsed_amount.value is None or parsed_amount.value <= 0:
+                amount_status = "invalid"
+            elif parsed_amount.grams is None:
+                amount_status = "declared_volume"
+            else:
+                amount_status = "verified_mass"
+
+            if record is not None:
+                match_status = "verified"
+            elif normalized_name in ambiguous_inputs:
+                match_status = "ambiguous"
+            elif normalized_name in source_ineligible_inputs:
+                match_status = "source_ineligible"
+            else:
+                match_status = "unmatched"
+
+            item: dict[str, Any] = {
+                "requested_name": raw_name.strip(),
+                "requested_amount": raw_amount,
+                "requested_quantity": parsed_amount.value if parsed_amount else None,
+                "requested_unit": parsed_amount.unit if parsed_amount else None,
+                "requested_weight_grams": parsed_amount.grams if parsed_amount else None,
+                "amount_status": amount_status,
+                "match_status": match_status,
+                "dataset_eligible": record is not None,
+                "canonical_name": None,
+                "dataset_identity": None,
+            }
+            if record is not None:
+                item["canonical_name"] = str(record.get("name", raw_name)).strip()
+                item["dataset_identity"] = self.csv_manager.ingredient_identity(record)
+            evidence.append(item)
+        return evidence
+
+    def _audit_fusion_output(
+        self,
+        ingredients: Any,
+        recipe: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        raw_evidence = self.user_inputs.get("fusion_ingredient_evidence")
+        evidence = raw_evidence if isinstance(raw_evidence, list) else []
+        generated = ingredients if isinstance(ingredients, list) else []
+        generated_details: list[dict[str, Any]] = []
+        for index, ingredient in enumerate(generated):
+            if not isinstance(ingredient, dict):
+                continue
+            food = str(ingredient.get("food", "")).strip()
+            record = self.csv_manager.find_ingredient(food)
+            generated_details.append(
+                {
+                    "index": index,
+                    "ingredient": ingredient,
+                    "food": food,
+                    "normalized_food": normalize_ingredient_name(food),
+                    "dataset_identity": (
+                        self.csv_manager.ingredient_identity(record) if record is not None else None
+                    ),
+                }
+            )
+
+        issues: list[dict[str, Any]] = []
+        reasons: list[str] = []
+        assignments: dict[int, int] = {}
+        assigned_generated_indexes: set[int] = set()
+
+        generated_foods = [
+            str(detail["food"]) for detail in generated_details if str(detail["food"]).strip()
+        ]
+        generated_safety = self.validate_basic_ingredient_safety(generated_foods)
+        for safety_issue in generated_safety["issues"]:
+            issues.append(
+                {
+                    "severity": "error",
+                    "code": "fusion_unsafe_generated_ingredient",
+                    "message": f"FUSION output contains unsafe ingredient text: {safety_issue}",
+                }
+            )
+
+        if not evidence:
+            reasons.append("request_evidence_missing")
+
+        for request_index, item in enumerate(evidence):
+            if not isinstance(item, dict):
+                continue
+            requested_name = str(item.get("requested_name", "")).strip()
+            identity = item.get("dataset_identity")
+            if isinstance(identity, str) and identity:
+                candidates = [
+                    detail
+                    for detail in generated_details
+                    if detail.get("dataset_identity") == identity
+                ]
+            else:
+                requested_key = normalize_ingredient_name(requested_name)
+                candidates = [
+                    detail
+                    for detail in generated_details
+                    if detail.get("normalized_food") == requested_key
+                ]
+
+            if not candidates:
+                issues.append(
+                    {
+                        "severity": "error",
+                        "code": "fusion_missing_requested_ingredient",
+                        "ingredient": requested_name,
+                        "message": f"FUSION output omitted requested ingredient {requested_name!r}",
+                    }
+                )
+                continue
+            if len(candidates) > 1:
+                issues.append(
+                    {
+                        "severity": "error",
+                        "code": "fusion_duplicate_requested_ingredient",
+                        "ingredient": requested_name,
+                        "message": f"FUSION output listed requested ingredient {requested_name!r} more than once",
+                    }
+                )
+                continue
+
+            detail = candidates[0]
+            generated_index = int(detail["index"])
+            assignments[request_index] = generated_index
+            assigned_generated_indexes.add(generated_index)
+            generated_ingredient = detail["ingredient"]
+            expected_weight = item.get("requested_weight_grams")
+            if isinstance(expected_weight, (int, float)):
+                actual_weight = parse_weight_grams(generated_ingredient.get("weight"))
+                tolerance = max(0.001, float(expected_weight) * 0.000001)
+                if (
+                    actual_weight.value is None
+                    or abs(actual_weight.value - float(expected_weight)) > tolerance
+                ):
+                    issues.append(
+                        {
+                            "severity": "error",
+                            "code": "fusion_requested_weight_mismatch",
+                            "ingredient": requested_name,
+                            "expectedWeightGrams": expected_weight,
+                            "actualWeightGrams": actual_weight.value,
+                            "message": (
+                                f"FUSION output changed {requested_name!r} from {float(expected_weight):g} g"
+                            ),
+                        }
+                    )
+                declared_amount = parse_ingredient_quantity(
+                    f"{generated_ingredient.get('quantity', '')} "
+                    f"{generated_ingredient.get('measure', '')}"
+                )
+                if (
+                    declared_amount.grams is None
+                    or abs(declared_amount.grams - float(expected_weight)) > tolerance
+                ):
+                    issues.append(
+                        {
+                            "severity": "error",
+                            "code": "fusion_requested_amount_mismatch",
+                            "ingredient": requested_name,
+                            "requestedAmount": item.get("requested_amount"),
+                            "message": (
+                                "FUSION output changed the displayed amount for "
+                                f"{requested_name!r} from {item.get('requested_amount')!r}"
+                            ),
+                        }
+                    )
+            elif item.get("amount_status") == "declared_volume":
+                actual_amount = parse_ingredient_quantity(
+                    f"{generated_ingredient.get('quantity', '')} {generated_ingredient.get('measure', '')}"
+                )
+                expected_quantity = item.get("requested_quantity")
+                expected_unit = item.get("requested_unit")
+                if (
+                    not actual_amount.valid
+                    or actual_amount.value is None
+                    or actual_amount.unit != expected_unit
+                    or not isinstance(expected_quantity, (int, float))
+                    or abs(actual_amount.value - float(expected_quantity))
+                    > max(0.001, float(expected_quantity) * 0.01)
+                ):
+                    issues.append(
+                        {
+                            "severity": "error",
+                            "code": "fusion_requested_amount_mismatch",
+                            "ingredient": requested_name,
+                            "requestedAmount": item.get("requested_amount"),
+                            "message": (
+                                f"FUSION output changed requested amount {item.get('requested_amount')!r} "
+                                f"for {requested_name!r}"
+                            ),
+                        }
+                    )
+
+            match_status = str(item.get("match_status", "unmatched"))
+            amount_status = str(item.get("amount_status", "missing"))
+            if match_status != "verified":
+                reasons.append(f"request_identity_{match_status}")
+            if amount_status != "verified_mass":
+                reasons.append(f"request_amount_{amount_status}")
+
+        added_indexes = {
+            int(detail["index"])
+            for detail in generated_details
+            if int(detail["index"]) not in assigned_generated_indexes
+        }
+        if added_indexes:
+            reasons.append("generated_ingredient_added")
+
+        recipe_data = recipe if isinstance(recipe, dict) else {}
+        disclosure_values: list[str] = []
+        other_info = recipe_data.get("otherInfo")
+        if isinstance(other_info, str):
+            disclosure_values.append(other_info)
+        validation_warnings = recipe_data.get("validationWarnings")
+        if isinstance(validation_warnings, list):
+            disclosure_values.extend(item for item in validation_warnings if isinstance(item, str))
+        disclosure_text = " ".join(disclosure_values).casefold()
+        addition_disclosed = any(cue in disclosure_text for cue in _FUSION_ADDITION_DISCLOSURE_CUES)
+        estimate_disclosed = any(cue in disclosure_text for cue in _FUSION_ESTIMATE_DISCLOSURE_CUES)
+        if addition_disclosed:
+            reasons.append("generated_output_discloses_additions")
+            if not added_indexes:
+                issues.append(
+                    {
+                        "severity": "error",
+                        "code": "fusion_unlisted_generated_ingredient",
+                        "message": (
+                            "FUSION output says additional ingredients were used, but "
+                            "they are missing from the ingredient array."
+                        ),
+                    }
+                )
+        if estimate_disclosed:
+            reasons.append("generated_output_declares_estimate")
+        if issues:
+            reasons.append("generated_output_consistency_failure")
+
+        provenance: list[dict[str, Any]] = []
+        request_by_generated = {
+            generated_index: request_index for request_index, generated_index in assignments.items()
+        }
+        for detail in generated_details:
+            generated_index = int(detail["index"])
+            matched_request_index = request_by_generated.get(generated_index)
+            request_item = (
+                evidence[matched_request_index]
+                if matched_request_index is not None
+                and matched_request_index < len(evidence)
+                and isinstance(evidence[matched_request_index], dict)
+                else None
+            )
+            request_verified = bool(
+                request_item
+                and request_item.get("match_status") == "verified"
+                and request_item.get("amount_status") == "verified_mass"
+                and not any(
+                    issue.get("ingredient") == request_item.get("requested_name")
+                    for issue in issues
+                )
+            )
+            provenance.append(
+                {
+                    "ingredient": detail["food"],
+                    "requestedIngredient": (
+                        request_item.get("requested_name") if request_item else None
+                    ),
+                    "source": "dataset_derived" if request_verified else "ai_estimate_required",
+                    "matchType": (
+                        request_item.get("match_status") if request_item else "generated_addition"
+                    ),
+                    "requestVerified": request_verified,
+                }
+            )
+
+        dataset_eligible = bool(
+            evidence
+            and len(assignments) == len(evidence)
+            and not issues
+            and not added_indexes
+            and not addition_disclosed
+            and not estimate_disclosed
+            and all(
+                isinstance(item, dict)
+                and item.get("match_status") == "verified"
+                and item.get("amount_status") == "verified_mass"
+                for item in evidence
+            )
+        )
+        return {
+            "issues": issues,
+            "estimateReasons": list(dict.fromkeys(reasons)),
+            "ingredientProvenance": provenance,
+            "datasetEligible": dataset_eligible,
+        }
+
     def _apply_nutrition_policy(
         self,
         parsed: dict[str, Any],
@@ -1245,7 +1730,9 @@ class RecipeAppCrew:
                 raise RuntimeError("Nutrition aggregation did not produce metadata")
             nutrition_result.issues.extend(self._strict_generation_issues(ingredients))
             parsed["nutrients"] = nutrients
-            parsed["nutritionMetadata"] = nutrition_result.metadata()
+            metadata = nutrition_result.metadata()
+            metadata["calculationLimitations"] = [_DATASET_COOKING_LIMITATION]
+            parsed["nutritionMetadata"] = metadata
             return
 
         if validation_mode == ValidationMode.FLEXIBLE.value:
@@ -1264,42 +1751,13 @@ class RecipeAppCrew:
         dataset_result = self.csv_manager.last_nutrition_result
         if dataset_result is None:
             raise RuntimeError("Nutrition aggregation did not produce metadata")
+
+        audit = self._audit_fusion_output(ingredients, parsed)
         ingredient_count = len(ingredients) if isinstance(ingredients, list) else 0
-        ingredient_provenance: list[dict[str, Any]] = []
-        if isinstance(ingredients, list):
-            dataset = self.csv_manager._dataset
-            for ingredient in ingredients:
-                food = str(ingredient.get("food", "")) if isinstance(ingredient, dict) else ""
-                match = dataset.match(food) if dataset is not None else None
-                if match is not None and match.safe_for_nutrition:
-                    ingredient_provenance.append(
-                        {
-                            "ingredient": food,
-                            "source": "dataset_derived",
-                            "matchType": match.match_type,
-                            "sourceFile": match.source_file,
-                        }
-                    )
-                elif match is not None and (match.ambiguous or match.record is not None):
-                    ingredient_provenance.append(
-                        {
-                            "ingredient": food,
-                            "source": "ai_estimate_required",
-                            "matchType": match.match_type,
-                            "alternatives": list(match.alternatives),
-                        }
-                    )
-                else:
-                    ingredient_provenance.append(
-                        {
-                            "ingredient": food,
-                            "source": "ai_estimate_required",
-                            "matchType": "unmatched",
-                        }
-                    )
         dataset_covers_recipe = bool(
             dataset_nutrients
             and ingredient_count
+            and audit["datasetEligible"]
             and dataset_result.complete
             and dataset_result.matched_ingredients == ingredient_count
             and not dataset_result.missing_ingredients
@@ -1308,11 +1766,14 @@ class RecipeAppCrew:
         if dataset_covers_recipe:
             parsed["nutrients"] = dataset_nutrients
             metadata = dataset_result.metadata()
-            metadata["strategy"] = "dataset_used_for_complete_ingredient_match"
-            metadata["ingredientProvenance"] = ingredient_provenance
+            metadata["strategy"] = "request_verified_dataset_aggregation"
+            metadata["verificationScope"] = "request identity and user-supplied mass"
+            metadata["weightBasis"] = "user_supplied_mass"
+            metadata["ingredientProvenance"] = audit["ingredientProvenance"]
             metadata["nutrientProvenance"] = {
                 item["label"]: "dataset_derived" for item in dataset_nutrients
             }
+            metadata["calculationLimitations"] = [_DATASET_COOKING_LIMITATION]
         else:
             nutrients, metadata = normalize_recipe_nutrients(
                 parsed.get("nutrients"),
@@ -1320,18 +1781,49 @@ class RecipeAppCrew:
                 approved_nutrients=self.csv_manager.get_allowed_nutrient_map(),
             )
             parsed["nutrients"] = nutrients
-            metadata["strategy"] = "full_recipe_ai_estimate_with_partial_dataset_evidence"
+            structurally_complete = bool(metadata.get("complete"))
+            estimate_reasons = list(audit["estimateReasons"])
+            if not dataset_result.complete:
+                estimate_reasons.append("dataset_aggregation_incomplete")
+            metadata["structurallyComplete"] = structurally_complete
+            metadata["complete"] = False
+            metadata["strategy"] = "full_recipe_ai_estimate_with_request_evidence"
             metadata["mode"] = "fusion"
-            metadata["ingredientProvenance"] = ingredient_provenance
-            metadata["nutrientProvenance"] = {
-                item["label"]: "ai_estimate" for item in nutrients
-            }
+            metadata["verified"] = False
+            metadata["estimateReasons"] = list(dict.fromkeys(estimate_reasons))
+            metadata["ingredientProvenance"] = audit["ingredientProvenance"]
+            metadata["nutrientProvenance"] = {item["label"]: "ai_estimate" for item in nutrients}
             metadata["datasetCandidate"] = dataset_result.metadata()
+            metadata["calculationLimitations"] = [
+                "Nutrition is a whole-recipe model estimate and is not dataset verified.",
+                _DATASET_COOKING_LIMITATION,
+            ]
             metadata["mixingLimitation"] = (
                 "The formatter supplies whole-recipe AI estimates, not per-ingredient "
                 "contributions; dataset and AI quantities were not added because that "
                 "would double count matched ingredients."
             )
+            issues = metadata.get("issues")
+            if isinstance(issues, list) and not any(
+                isinstance(issue, dict) and issue.get("code") == "fusion_estimate_required"
+                for issue in issues
+            ):
+                issues.append(
+                    {
+                        "severity": "warning",
+                        "code": "fusion_estimate_required",
+                        "message": (
+                            "FUSION nutrition is estimate-only because the final output "
+                            "did not meet every dataset-verification condition or explicitly "
+                            "declared an estimate."
+                        ),
+                    }
+                )
+
+        raw_request_evidence = self.user_inputs.get("fusion_ingredient_evidence")
+        metadata["requestEvidence"] = (
+            raw_request_evidence if isinstance(raw_request_evidence, list) else []
+        )
         parsed["nutritionMetadata"] = metadata
 
     def _parse_recipe_result(self, result: Any, validation_mode: str = "strict") -> dict[str, Any]:
@@ -1362,8 +1854,7 @@ class RecipeAppCrew:
         if unexpected_fields:
             return {
                 "_parse_error": (
-                    "Recipe formatter returned unexpected fields: "
-                    + ", ".join(unexpected_fields)
+                    "Recipe formatter returned unexpected fields: " + ", ".join(unexpected_fields)
                 ),
                 "_parse_error_code": "unexpected_recipe_fields",
             }
@@ -1373,9 +1864,7 @@ class RecipeAppCrew:
             for index, raw_nutrient in enumerate(raw_nutrients):
                 if not isinstance(raw_nutrient, dict):
                     continue
-                unexpected_nutrient_fields = sorted(
-                    set(raw_nutrient) - allowed_nutrient_fields
-                )
+                unexpected_nutrient_fields = sorted(set(raw_nutrient) - allowed_nutrient_fields)
                 if unexpected_nutrient_fields:
                     return {
                         "_parse_error": (
@@ -1387,8 +1876,7 @@ class RecipeAppCrew:
 
         parsed = deepcopy(value)
         transformations: list[dict[str, Any]] = [
-            {"field": "externalResponse", "action": action}
-            for action in parsing_transformations
+            {"field": "externalResponse", "action": action} for action in parsing_transformations
         ]
         for field, expected in (
             ("author", "InnovaLIving"),
@@ -1408,11 +1896,15 @@ class RecipeAppCrew:
         requested_meal = self.user_inputs.get("meal_type")
         if isinstance(requested_meal, str) and requested_meal in {item.value for item in MealType}:
             if parsed.get("mealType") != requested_meal:
-                transformations.append({"field": "mealType", "action": "used validated request value"})
+                transformations.append(
+                    {"field": "mealType", "action": "used validated request value"}
+                )
             parsed["mealType"] = requested_meal
 
         for field in ("preparationTimeMin", "cookingTimeMin"):
-            if isinstance(parsed.get(field), (int, float)) and not isinstance(parsed.get(field), bool):
+            if isinstance(parsed.get(field), (int, float)) and not isinstance(
+                parsed.get(field), bool
+            ):
                 parsed[field] = f"{parsed[field]:g}"
                 transformations.append({"field": field, "action": "serialized numeric minutes"})
 
@@ -1439,12 +1931,17 @@ class RecipeAppCrew:
             ]
             if filtered != warnings:
                 transformations.append(
-                    {"field": "allergenWarnings", "action": "removed unsupported cross-contamination claims"}
+                    {
+                        "field": "allergenWarnings",
+                        "action": "removed unsupported cross-contamination claims",
+                    }
                 )
             parsed["allergenWarnings"] = filtered
 
         self._apply_nutrition_policy(parsed, mode)
-        if isinstance(parsed.get("ingredients"), list) and isinstance(parsed.get("nutritionLabels"), list):
+        if isinstance(parsed.get("ingredients"), list) and isinstance(
+            parsed.get("nutritionLabels"), list
+        ):
             cleaned, tag_warnings = self.csv_manager.validate_dietary_tags(
                 parsed["ingredients"], parsed["nutritionLabels"], parsed.get("nutrients", [])
             )
@@ -1458,15 +1955,12 @@ class RecipeAppCrew:
                 validation_warnings = []
             parsed["validationWarnings"] = list(
                 dict.fromkeys(
-                    [item for item in validation_warnings if isinstance(item, str)]
-                    + tag_warnings
+                    [item for item in validation_warnings if isinstance(item, str)] + tag_warnings
                 )
             )
 
         if requested_servings.warning:
-            transformations.append(
-                {"field": "servings", "action": requested_servings.warning}
-            )
+            transformations.append({"field": "servings", "action": requested_servings.warning})
         parsed["normalizationMetadata"] = {"transformations": transformations}
         return parsed
 
@@ -1539,6 +2033,13 @@ class RecipeAppCrew:
             ensure_ascii=False,
         )
         dataset_validation = validation.get("dataset_validation") or {}
+        if mode == ValidationMode.FUSION.value and (
+            not isinstance(dataset_validation, dict) or not dataset_validation
+        ):
+            dataset_validation = self.csv_manager.validate_ingredients(
+                ingredients if isinstance(ingredients, list) else [],
+                require_clean_nutrition=True,
+            )
         matched_ingredients = dataset_validation.get("matched_ingredients", [])
         final_inputs["matched_ingredients_data"] = matched_ingredients
         strict_choices: list[dict[str, Any]] = []
@@ -1555,6 +2056,18 @@ class RecipeAppCrew:
                 strict_choices.append(choice)
         final_inputs["strict_allowed_ingredients_json"] = json.dumps(
             strict_choices,
+            ensure_ascii=False,
+        )
+        fusion_evidence: list[dict[str, Any]] = []
+        if mode == ValidationMode.FUSION.value:
+            fusion_evidence = self._build_fusion_ingredient_evidence(
+                ingredients,
+                amounts,
+                dataset_validation,
+            )
+        final_inputs["fusion_ingredient_evidence"] = fusion_evidence
+        final_inputs["fusion_required_ingredients_json"] = json.dumps(
+            fusion_evidence,
             ensure_ascii=False,
         )
         self.user_inputs = final_inputs
@@ -1584,6 +2097,30 @@ class RecipeAppCrew:
                 "validation_mode": mode,
                 "validation_result": validation,
             }
+
+        if mode == ValidationMode.FUSION.value:
+            fusion_audit = self._audit_fusion_output(
+                parsed.get("ingredients"),
+                parsed,
+            )
+            fusion_issues = fusion_audit["issues"]
+            if fusion_issues:
+                return {
+                    "success": False,
+                    "status": "fusion_input_consistency_failure",
+                    "error": (
+                        "FUSION output did not preserve the requested ingredients and amounts."
+                    ),
+                    "contract_errors": [
+                        str(issue.get("message", "Invalid FUSION ingredient output."))
+                        for issue in fusion_issues
+                        if isinstance(issue, dict)
+                    ],
+                    "partial_recipe": parsed,
+                    "validation_mode": mode,
+                    "validation_result": validation,
+                    "nutrition_metadata": parsed.get("nutritionMetadata") or {},
+                }
 
         nutrition_metadata = parsed.get("nutritionMetadata") or {}
         partial = not bool(nutrition_metadata.get("complete", False))
@@ -1710,7 +2247,11 @@ class RecipeAppCrew:
             "authoritative_sources": authoritative_summary,
             "strict": "Per-100-g local dataset values scaled by recipe weight and servings",
             "flexible": "Estimated nutrition is labelled as approximate",
-            "fusion": "Per-ingredient match provenance plus dataset evidence; whole-recipe estimates remain labelled when matching is incomplete",
+            "fusion": (
+                "Dataset nutrition requires verified request identities, user-supplied "
+                "gram masses, preserved output, and no additions; otherwise one "
+                "whole-recipe estimate remains labelled"
+            ),
         }
 
 

@@ -8,11 +8,13 @@ ingredient_validator:
     the application has already performed authoritative local-dataset matching;
     do not override a failed match or add ingredients outside that dataset. In
     FLEXIBLE mode, assess basic culinary compatibility and suggest a best-fit
-    cuisine. In FUSION mode, be permissive after basic safety checks: do not
-    reject unusual pairings, dataset gaps, or cuisine mismatches; pick or name a
-    reasonable fusion direction for generation. Discuss only evidence visible in
-    named ingredients or returned public web sources. Do not claim allergen safety,
-    medical authority, manufacturing knowledge, or cultural certainty.
+    cuisine. In FUSION mode, reject non-food, unsafe, dietary-conflicting, or
+    medically risky inputs, but do not reject a request merely because its
+    pairing is unusual or crosses cuisines. Creative freedom applies to cuisine,
+    seasoning, and technique, never to silently replacing an ingredient or
+    changing its amount. Discuss only evidence visible in named ingredients or
+    returned public web sources. Do not claim allergen safety, medical authority,
+    manufacturing knowledge, or cultural certainty.
   llm: "openai/gpt-4o-mini"
   verbose: true
   allow_delegation: false
@@ -29,10 +31,12 @@ recipe_generator:
     use realistic quantities and gram weights, and write actionable preparation
     steps. STRICT must not introduce ingredients outside the approved names
     supplied in context. FLEXIBLE may follow the suggested cuisine. FUSION may
-    freely choose and combine culinary influences while keeping the supplied
-    ingredients central. Cite only URLs actually returned by the search
-    tool. Do not invent images, source links, nutrition evidence, credentials,
-    dietary classifications, or cross-contamination statements.
+    freely choose and combine culinary influences, but it must use every
+    requested ingredient exactly once, preserve requested amounts, and keep an
+    ambiguous or unmatched ingredient name unchanged rather than silently
+    narrowing it to a convenient dataset food. Cite only URLs actually returned
+    by the search tool. Do not invent images, source links, nutrition evidence,
+    credentials, dietary classifications, or cross-contamination statements.
   llm: "openai/gpt-4o"
   verbose: true
   allow_delegation: false
@@ -47,9 +51,11 @@ recipe_quality_assurance:
   backstory: >
     You perform the third logical stage. Check that every listed ingredient is
     used, timings and cooking methods are plausible, instructions are ordered,
-    and requested servings are respected. Flag uncertainty instead of inventing
-    a correction. Review named allergen statements for contradictions, but do
-    not infer facility practices or certify a recipe as allergen-safe.
+    and requested servings are respected. In FUSION, compare the draft with the
+    supplied request evidence and flag any omitted, duplicated, substituted, or
+    amount-changed ingredient. Flag uncertainty instead of inventing a
+    correction. Review named allergen statements for contradictions, but do not
+    infer facility practices or certify a recipe as allergen-safe.
   llm: "openai/gpt-4o-mini"
   verbose: true
   allow_delegation: false
@@ -65,10 +71,13 @@ nutritionist:
     You perform the fourth logical stage. Nutrient `name` is the human-readable
     description and `label` is the stable NW code. STRICT nutrition will be
     replaced by deterministic local-dataset aggregation after the crew returns.
-    FLEXIBLE nutrition is an AI estimate. FUSION uses an AI estimate unless all
-    generated ingredients can be deterministically matched by the application.
-    Use only supported units: g, mg, micrograms, kg, kcal, or kJ. Never describe
-    an estimate as measured, verified, medically suitable, or cross-validated.
+    FLEXIBLE nutrition is an AI estimate. FUSION uses dataset aggregation only
+    when request-time identities and user-supplied gram masses are verified, the
+    recipe preserves them, and no ingredient is added. Every other FUSION result
+    uses one whole-recipe AI estimate so partial dataset totals are never added
+    to overlapping estimates. Use only supported units: g, mg, micrograms, kg,
+    kcal, or kJ. Never describe an estimate as measured, verified, medically
+    suitable, or cross-validated.
   llm: "openai/gpt-4o"
   verbose: true
   allow_delegation: false
@@ -87,7 +96,10 @@ recipe_formatter:
     return empty URL and image arrays. Use only observations supported by named
     ingredients for allergen text. The application validates and normalizes the
     final object, so malformed or missing values must remain visible rather than
-    being hidden by plausible-looking filler.
+    being hidden by plausible-looking filler. In FUSION, the request evidence is
+    a preservation contract, not an ingredient allowlist: retain every added food
+    that the reviewed method uses. Never remove additions merely to make dataset
+    nutrition appear eligible.
   llm: "openai/gpt-4o-mini"
   verbose: true
   allow_delegation: false

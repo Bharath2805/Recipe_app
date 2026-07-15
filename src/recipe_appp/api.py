@@ -168,7 +168,12 @@ class _MockWorkflow:
     def run_validation_only(self, inputs: dict[str, Any]) -> dict[str, Any]:
         _apply_mock_delay("validation")
         failure = _mock_failure_mode()
-        if failure in {"provider_timeout", "provider_refusal", "invalid_provider_json", "rate_limit"}:
+        if failure in {
+            "provider_timeout",
+            "provider_refusal",
+            "invalid_provider_json",
+            "rate_limit",
+        }:
             return _mock_external_failure_response(failure)
         ingredients = [str(item).casefold() for item in inputs.get("ingredients", [])]
         mode = str(inputs.get("validation_mode", "strict"))
@@ -176,8 +181,7 @@ class _MockWorkflow:
         unknown = [
             item
             for item in ingredients
-            if item in {"unknown", "dragonfruit", "mystery ingredient"}
-            or "unknown" in item
+            if item in {"unknown", "dragonfruit", "mystery ingredient"} or "unknown" in item
         ]
         if mode == ValidationMode.STRICT.value and (ambiguous or unknown):
             missing = ambiguous + unknown
@@ -195,14 +199,23 @@ class _MockWorkflow:
             "status": "validated",
             "validation_message": f"{mode.upper()} validation passed for this local run.",
             "suggested_cuisine": "WORLD" if mode == ValidationMode.FLEXIBLE.value else None,
-            "fusion_type": "controlled test fusion" if mode == ValidationMode.FUSION.value else None,
+            "fusion_type": "controlled test fusion"
+            if mode == ValidationMode.FUSION.value
+            else None,
             "dataset_validation": {"invalid_ingredients": [], "ambiguous_ingredients": []},
         }
 
-    def run_recipe_generation(self, inputs: dict[str, Any], *, persist: bool = True) -> dict[str, Any]:
+    def run_recipe_generation(
+        self, inputs: dict[str, Any], *, persist: bool = True
+    ) -> dict[str, Any]:
         _apply_mock_delay("generation")
         failure = _mock_failure_mode()
-        if failure in {"provider_timeout", "provider_refusal", "invalid_provider_json", "rate_limit"}:
+        if failure in {
+            "provider_timeout",
+            "provider_refusal",
+            "invalid_provider_json",
+            "rate_limit",
+        }:
             external_failure = _mock_external_failure(failure)
             return {
                 "success": False,
@@ -213,7 +226,10 @@ class _MockWorkflow:
                 "saved": False,
                 "saved_id": None,
                 "storage_error": None,
-                "validation_result": {"is_valid": False, "validation_message": external_failure["message"]},
+                "validation_result": {
+                    "is_valid": False,
+                    "validation_message": external_failure["message"],
+                },
                 "external_service_failure": external_failure,
             }
         validation = self.run_validation_only(inputs)
@@ -259,7 +275,9 @@ class _MockWorkflow:
             cookingTimeMin="20",
             nutritionLabels=[],
             allergenWarnings=(
-                ["Potential allergen: milk"] if any("milk" in str(item).casefold() for item in inputs.get("ingredients", [])) else []
+                ["Potential allergen: milk"]
+                if any("milk" in str(item).casefold() for item in inputs.get("ingredients", []))
+                else []
             ),
             nutrients=[
                 Nutrient("Energy (Atwater General Factors)", "NW-EN-301", 130, "kcal", source),
@@ -350,12 +368,16 @@ class _LocalProviderWorkflow:
             }
 
         ingredients = inputs.get("ingredients")
-        if not isinstance(ingredients, list) or not ingredients or not all(
-            isinstance(item, str)
-            and item.strip()
-            and len(item.strip()) <= 200
-            and not any(ord(char) < 32 or ord(char) == 127 for char in item)
-            for item in ingredients
+        if (
+            not isinstance(ingredients, list)
+            or not ingredients
+            or not all(
+                isinstance(item, str)
+                and item.strip()
+                and len(item.strip()) <= 200
+                and not any(ord(char) < 32 or ord(char) == 127 for char in item)
+                for item in ingredients
+            )
         ):
             return {
                 "is_valid": False,
@@ -388,20 +410,33 @@ class _LocalProviderWorkflow:
                 "validation_mode": mode,
                 "status": "input_validation_failure",
             }
-        if mode == ValidationMode.STRICT.value and raw_amounts:
+        if mode in {ValidationMode.STRICT.value, ValidationMode.FUSION.value} and raw_amounts:
             parsed_amounts = [parse_ingredient_quantity(amount) for amount in raw_amounts]
-            if any(
-                not parsed.valid
-                or parsed.grams is None
-                or parsed.grams <= 0
-                or parsed.grams > MAX_INGREDIENT_QUANTITY
-                for parsed in parsed_amounts
-            ):
+            if mode == ValidationMode.STRICT.value:
+                invalid_amount = any(
+                    not parsed.valid
+                    or parsed.grams is None
+                    or parsed.grams <= 0
+                    or parsed.grams > MAX_INGREDIENT_QUANTITY
+                    for parsed in parsed_amounts
+                )
+                amount_policy = "positive g, kg, or mg values"
+            else:
+                invalid_amount = any(
+                    not parsed.valid
+                    or parsed.value is None
+                    or parsed.value <= 0
+                    or parsed.value > MAX_INGREDIENT_QUANTITY
+                    or (parsed.grams is not None and parsed.grams > MAX_INGREDIENT_QUANTITY)
+                    for parsed in parsed_amounts
+                )
+                amount_policy = "positive supported mass or volume values"
+            if invalid_amount:
                 return {
                     "is_valid": False,
                     "proceed_to_generation": False,
                     "validation_message": (
-                        "STRICT ingredient amounts must be positive g, kg, or mg values."
+                        f"{mode.upper()} ingredient amounts must be {amount_policy}."
                     ),
                     "validation_mode": mode,
                     "status": "input_validation_failure",
@@ -429,7 +464,8 @@ class _LocalProviderWorkflow:
 
         dataset_validation = self._crew.csv_manager.validate_ingredients(
             ingredients,
-            require_clean_nutrition=mode == ValidationMode.STRICT.value,
+            require_clean_nutrition=mode
+            in {ValidationMode.STRICT.value, ValidationMode.FUSION.value},
         )
         if mode == ValidationMode.STRICT.value and not dataset_validation["all_valid"]:
             missing = ", ".join(dataset_validation["invalid_ingredients"])
@@ -446,6 +482,22 @@ class _LocalProviderWorkflow:
                 "status": "dataset_validation_failure",
                 "dataset_validation": dataset_validation,
             }
+        duplicate_identities = dataset_validation["duplicate_mapped_ingredients"]
+        if mode == ValidationMode.FUSION.value and duplicate_identities:
+            duplicate_summary = "; ".join(
+                f"{item['input']} duplicates {item['duplicatesInput']}"
+                for item in duplicate_identities
+            )
+            return {
+                "is_valid": False,
+                "proceed_to_generation": False,
+                "validation_message": (
+                    f"FUSION duplicate ingredient identities are not supported: {duplicate_summary}"
+                ),
+                "validation_mode": mode,
+                "status": "input_validation_failure",
+                "dataset_validation": dataset_validation,
+            }
 
         return {
             "is_valid": True,
@@ -453,12 +505,16 @@ class _LocalProviderWorkflow:
             "validation_message": f"{mode.upper()} local deterministic validation passed.",
             "validation_mode": mode,
             "suggested_cuisine": "WORLD" if mode == ValidationMode.FLEXIBLE.value else None,
-            "fusion_type": "controlled local fusion" if mode == ValidationMode.FUSION.value else None,
+            "fusion_type": "controlled local fusion"
+            if mode == ValidationMode.FUSION.value
+            else None,
             "status": "validated",
             "dataset_validation": dataset_validation,
         }
 
-    def run_recipe_generation(self, inputs: dict[str, Any], *, persist: bool = True) -> dict[str, Any]:
+    def run_recipe_generation(
+        self, inputs: dict[str, Any], *, persist: bool = True
+    ) -> dict[str, Any]:
         _apply_mock_delay("generation")
         mode = RecipeAppCrew._validated_mode(inputs.get("validation_mode"))
         if mode is None:
@@ -484,7 +540,12 @@ class _LocalProviderWorkflow:
             }
 
         failure = _mock_failure_mode()
-        if failure in {"provider_timeout", "provider_refusal", "invalid_provider_json", "rate_limit"}:
+        if failure in {
+            "provider_timeout",
+            "provider_refusal",
+            "invalid_provider_json",
+            "rate_limit",
+        }:
             external_failure = _mock_external_failure(failure)
             return {
                 "success": False,
@@ -502,7 +563,9 @@ class _LocalProviderWorkflow:
         final_inputs = dict(inputs)
         final_inputs["validation_mode"] = mode
         final_inputs["ingredients_json"] = json.dumps(
-            final_inputs.get("ingredients") if isinstance(final_inputs.get("ingredients"), list) else [],
+            final_inputs.get("ingredients")
+            if isinstance(final_inputs.get("ingredients"), list)
+            else [],
             ensure_ascii=False,
         )
         preferences = final_inputs.get("dietary_preferences")
@@ -544,6 +607,18 @@ class _LocalProviderWorkflow:
             strict_choices,
             ensure_ascii=False,
         )
+        fusion_evidence: list[dict[str, Any]] = []
+        if mode == ValidationMode.FUSION.value:
+            fusion_evidence = self._crew._build_fusion_ingredient_evidence(
+                final_inputs.get("ingredients"),
+                amounts,
+                dataset_validation,
+            )
+        final_inputs["fusion_ingredient_evidence"] = fusion_evidence
+        final_inputs["fusion_required_ingredients_json"] = json.dumps(
+            fusion_evidence,
+            ensure_ascii=False,
+        )
         self._crew.user_inputs = final_inputs
 
         draft = _local_provider_recipe(final_inputs)
@@ -557,6 +632,30 @@ class _LocalProviderWorkflow:
                 "validation_mode": mode,
                 "validation_result": validation,
             }
+
+        if mode == ValidationMode.FUSION.value:
+            fusion_audit = self._crew._audit_fusion_output(
+                parsed.get("ingredients"),
+                parsed,
+            )
+            fusion_issues = fusion_audit["issues"]
+            if fusion_issues:
+                return {
+                    "success": False,
+                    "status": "fusion_input_consistency_failure",
+                    "error": (
+                        "FUSION output did not preserve the requested ingredients and amounts."
+                    ),
+                    "contract_errors": [
+                        str(issue.get("message", "Invalid FUSION ingredient output."))
+                        for issue in fusion_issues
+                        if isinstance(issue, dict)
+                    ],
+                    "partial_recipe": parsed,
+                    "validation_mode": mode,
+                    "validation_result": validation,
+                    "nutrition_metadata": parsed.get("nutritionMetadata") or {},
+                }
 
         metadata = parsed.get("nutritionMetadata") or {}
         if mode == ValidationMode.FLEXIBLE.value:
@@ -641,7 +740,9 @@ class _LocalProviderWorkflow:
 
 def _local_provider_recipe(inputs: dict[str, Any]) -> dict[str, Any]:
     raw_ingredients = inputs.get("ingredients")
-    ingredients = raw_ingredients if isinstance(raw_ingredients, list) and raw_ingredients else ["apple"]
+    ingredients = (
+        raw_ingredients if isinstance(raw_ingredients, list) and raw_ingredients else ["apple"]
+    )
     raw_amounts = inputs.get("ingredient_amounts")
     amounts = raw_amounts if isinstance(raw_amounts, list) else []
     ingredient_rows: list[Ingredient] = []
@@ -739,10 +840,16 @@ def _mock_external_failure(mode: str) -> dict[str, Any]:
     messages = {
         "provider_timeout": ("provider_timeout", "The recipe provider timed out.", True),
         "provider_refusal": ("provider_refusal", "The recipe provider refused the request.", False),
-        "invalid_provider_json": ("invalid_provider_json", "The recipe provider returned invalid JSON.", True),
+        "invalid_provider_json": (
+            "invalid_provider_json",
+            "The recipe provider returned invalid JSON.",
+            True,
+        ),
         "rate_limit": ("rate_limited", "The recipe provider rate limit was reached.", True),
     }
-    code, message, retryable = messages.get(mode, ("provider_failure", "The recipe provider failed.", True))
+    code, message, retryable = messages.get(
+        mode, ("provider_failure", "The recipe provider failed.", True)
+    )
     return {
         "component": "RecipeProvider",
         "code": code,
@@ -972,7 +1079,9 @@ def create_app() -> FastAPI:
         return response
 
     @app.exception_handler(RequestValidationError)
-    async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             content={
@@ -1083,8 +1192,7 @@ def create_app() -> FastAPI:
     ) -> StrictIngredientLookupResponse:
         catalog = get_strict_ingredient_catalog()
         items = [
-            StrictIngredientOption.model_validate(item)
-            for item in catalog.search(q, limit=limit)
+            StrictIngredientOption.model_validate(item) for item in catalog.search(q, limit=limit)
         ]
         exact_payload = catalog.exact_match(q) if q.strip() else None
         exact_match = (

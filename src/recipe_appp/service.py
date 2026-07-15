@@ -132,19 +132,35 @@ class RecipeServiceRequest(BaseModel):
             return self
         if len(self.ingredient_amounts) != len(self.ingredients):
             raise ValueError("ingredient_amounts must align one-to-one with ingredients")
-        if self.mode is not ValidationMode.STRICT:
-            return self
         for amount in self.ingredient_amounts:
             parsed = parse_ingredient_quantity(amount)
-            if (
-                not parsed.valid
-                or parsed.grams is None
-                or parsed.grams <= 0
-                or parsed.grams > MAX_INGREDIENT_QUANTITY
-            ):
-                raise ValueError(
-                    "STRICT ingredient amounts must be positive g, kg, or mg values within the recipe limit"
+            if self.mode is ValidationMode.STRICT:
+                invalid_amount = (
+                    not parsed.valid
+                    or parsed.grams is None
+                    or parsed.grams <= 0
+                    or parsed.grams > MAX_INGREDIENT_QUANTITY
                 )
+                message = (
+                    "STRICT ingredient amounts must be positive g, kg, or mg values "
+                    "within the recipe limit"
+                )
+            elif self.mode is ValidationMode.FUSION:
+                invalid_amount = (
+                    not parsed.valid
+                    or parsed.value is None
+                    or parsed.value <= 0
+                    or parsed.value > MAX_INGREDIENT_QUANTITY
+                    or (parsed.grams is not None and parsed.grams > MAX_INGREDIENT_QUANTITY)
+                )
+                message = (
+                    "FUSION ingredient amounts must be positive supported mass or "
+                    "volume values within the recipe limit"
+                )
+            else:
+                continue
+            if invalid_amount:
+                raise ValueError(message)
         return self
 
     @property
@@ -428,9 +444,7 @@ class RecipeBackend:
         for raw_issue in metadata.get("issues", []):
             if not isinstance(raw_issue, dict):
                 continue
-            severity: IssueSeverity = (
-                "error" if raw_issue.get("severity") == "error" else "warning"
-            )
+            severity: IssueSeverity = "error" if raw_issue.get("severity") == "error" else "warning"
             issues.append(
                 ValidationIssue(
                     severity=severity,
@@ -450,8 +464,7 @@ class RecipeBackend:
             for message in messages:
                 issue_message = str(message)
                 if any(
-                    issue.severity == "error" and issue.message == issue_message
-                    for issue in issues
+                    issue.severity == "error" and issue.message == issue_message for issue in issues
                 ):
                     continue
                 issues.append(
@@ -469,18 +482,12 @@ class RecipeBackend:
         )
         if result.get("success") and recipe is not None:
             nutrient_sources = {
-                str(item.get("source", "unknown"))
-                for item in nutrition
-                if isinstance(item, dict)
+                str(item.get("source", "unknown")) for item in nutrition if isinstance(item, dict)
             }
             provenance_error: str | None = None
-            if request.mode is ValidationMode.STRICT and nutrient_sources != {
-                "dataset_derived"
-            }:
+            if request.mode is ValidationMode.STRICT and nutrient_sources != {"dataset_derived"}:
                 provenance_error = "STRICT output must contain only dataset-derived nutrition."
-            elif request.mode is ValidationMode.FLEXIBLE and nutrient_sources != {
-                "ai_estimate"
-            }:
+            elif request.mode is ValidationMode.FLEXIBLE and nutrient_sources != {"ai_estimate"}:
                 provenance_error = "FLEXIBLE output must contain only AI-estimated nutrition."
             elif request.mode is ValidationMode.FUSION and len(nutrient_sources) > 1:
                 provenance_error = "FUSION output cannot mix whole-recipe nutrient sources."
@@ -516,9 +523,7 @@ class RecipeBackend:
                 values = recipe.get(field_name)
                 if isinstance(values, list):
                     observations.extend(
-                        {"kind": kind, "text": item}
-                        for item in values
-                        if isinstance(item, str)
+                        {"kind": kind, "text": item} for item in values if isinstance(item, str)
                     )
 
         storage_error = result.get("storage_error")

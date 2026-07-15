@@ -78,9 +78,7 @@ def _run_inputs(mode):
 def test_strict_unknown_ingredient_is_blocked_before_ai(mode_app, monkeypatch):
     monkeypatch.setattr(mode_app, "validation_crew", lambda: pytest.fail("AI must not be called"))
 
-    result = mode_app.run_validation_only(
-        {**_run_inputs("strict"), "ingredients": ["Unobtainium"]}
-    )
+    result = mode_app.run_validation_only({**_run_inputs("strict"), "ingredients": ["Unobtainium"]})
 
     assert result["is_valid"] is False
     assert result["status"] == "dataset_validation_failure"
@@ -118,9 +116,7 @@ def test_strict_source_nutrition_error_is_blocked_before_ai(tmp_path, monkeypatc
     )
     monkeypatch.setattr(app, "validation_crew", lambda: pytest.fail("AI must not be called"))
 
-    result = app.run_validation_only(
-        {**_run_inputs("strict"), "ingredients": ["Rolled oats"]}
-    )
+    result = app.run_validation_only({**_run_inputs("strict"), "ingredients": ["Rolled oats"]})
 
     assert result["is_valid"] is False
     assert result["status"] == "dataset_validation_failure"
@@ -153,6 +149,22 @@ def test_strict_duplicate_aliases_for_one_food_are_blocked_before_ai(monkeypatch
     ]
 
 
+def test_fusion_duplicate_aliases_for_one_food_are_blocked_before_ai(monkeypatch):
+    app = RecipeAppCrew()
+    monkeypatch.setattr(app, "validation_crew", lambda: pytest.fail("AI must not be called"))
+
+    result = app.run_validation_only(
+        {
+            **_run_inputs("fusion"),
+            "ingredients": ["apple", "fuji apple"],
+        }
+    )
+
+    assert result["is_valid"] is False
+    assert result["status"] == "input_validation_failure"
+    assert "fuji apple duplicates apple" in result["validation_message"]
+
+
 def test_fusion_relaxes_non_safety_validator_rejection(mode_app, monkeypatch):
     monkeypatch.setattr(
         mode_app,
@@ -175,7 +187,7 @@ def test_fusion_relaxes_non_safety_validator_rejection(mode_app, monkeypatch):
     assert result["status"] == "validated"
     assert result["validation_relaxed"] is True
     assert result["original_validation_status"] == "validation_failure"
-    assert result["fusion_type"] == "model-selected fusion"
+    assert result["fusion_type"] == "Open cross-cuisine fusion"
 
 
 def test_fusion_keeps_safety_validator_rejection(mode_app, monkeypatch):
@@ -198,6 +210,40 @@ def test_fusion_keeps_safety_validator_rejection(mode_app, monkeypatch):
     assert result["is_valid"] is False
     assert result["proceed_to_generation"] is False
     assert result["status"] == "validation_failure"
+    assert "validation_relaxed" not in result
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "This request cannot be approved.",
+        "The recipe conflicts with the requested dietary preference.",
+        "The ingredients conflict with the user's allergy.",
+    ],
+)
+def test_fusion_only_relaxes_explicit_culinary_rejections(
+    mode_app,
+    monkeypatch,
+    message,
+):
+    monkeypatch.setattr(
+        mode_app,
+        "validation_crew",
+        lambda: FakeCrew(
+            {
+                "is_valid": False,
+                "validation_message": message,
+                "suggested_cuisine": None,
+                "fusion_type": None,
+            },
+            {},
+        ),
+    )
+
+    result = mode_app.run_validation_only(_run_inputs("fusion"))
+
+    assert result["is_valid"] is False
+    assert result["proceed_to_generation"] is False
     assert "validation_relaxed" not in result
 
 
@@ -254,7 +300,7 @@ def test_strict_canonicalizes_bounded_formatter_food_shortening(
                 "food": "Chicken breast",
                 "weight": 200,
             }
-        ]
+        ],
     )
     monkeypatch.setattr(
         app,
@@ -488,9 +534,18 @@ def test_invalid_servings_fail_before_ai_without_hidden_fallback(mode_app, monke
     assert result["status"] == "input_validation_failure"
 
 
-def test_strict_uses_dataset_nutrition_and_requested_mode(
-    mode_app, recipe_factory, monkeypatch
-):
+@pytest.mark.parametrize("amount", ["0 g", "-1 g", "many cups", "1000001 cup"])
+def test_invalid_fusion_amount_fails_before_ai(mode_app, monkeypatch, amount):
+    monkeypatch.setattr(mode_app, "validation_crew", lambda: pytest.fail("AI must not be called"))
+
+    result = mode_app.run_validation_only({**_run_inputs("fusion"), "ingredient_amounts": [amount]})
+
+    assert result["is_valid"] is False
+    assert result["status"] == "input_validation_failure"
+    assert "FUSION ingredient amounts" in result["validation_message"]
+
+
+def test_strict_uses_dataset_nutrition_and_requested_mode(mode_app, recipe_factory, monkeypatch):
     captured = {}
     recipe = recipe_factory()
     validation = _approved_validation(
@@ -511,6 +566,7 @@ def test_strict_uses_dataset_nutrition_and_requested_mode(
     assert captured["matched_ingredients_data"] == [{"name": "Flour"}]
     assert result["recipe_data"]["nutrients"][0]["source"] == "dataset_derived"
     assert result["nutrition_metadata"]["source"] == "dataset_derived"
+    assert "Cooking yield" in result["nutrition_metadata"]["calculationLimitations"][0]
 
 
 def test_flexible_uses_suggested_cuisine_and_labels_ai_estimates(
@@ -535,23 +591,37 @@ def test_fusion_uses_ai_estimate_when_dataset_match_is_incomplete(
     captured = {}
     recipe = recipe_factory(
         ingredients=[
-            {"text": "100 g dragonfruit", "quantity": 100, "measure": "g", "food": "Dragonfruit", "weight": 100}
+            {
+                "text": "100 g dragonfruit",
+                "quantity": 100,
+                "measure": "g",
+                "food": "Dragonfruit",
+                "weight": 100,
+            }
         ]
     )
     validation = _approved_validation("fusion", fusion_type="World Fusion")
     monkeypatch.setattr(mode_app, "run_validation_only", lambda _inputs: validation)
     monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, captured))
 
-    result = mode_app.run_recipe_generation(_run_inputs("fusion"), persist=False)
+    result = mode_app.run_recipe_generation(
+        {
+            **_run_inputs("fusion"),
+            "ingredients": ["Dragonfruit"],
+            "ingredient_amounts": ["100 g"],
+        },
+        persist=False,
+    )
 
     assert result["success"] is True
     assert captured["fusion_type"] == "World Fusion"
     assert result["nutrition_metadata"]["source"] == "ai_estimate"
     assert "datasetCandidate" in result["nutrition_metadata"]
-    assert result["nutrition_metadata"]["nutrientProvenance"] == {
-        "NW-EN-302": "ai_estimate"
-    }
-    assert result["nutrition_metadata"]["ingredientProvenance"][0]["source"] == "ai_estimate_required"
+    assert result["nutrition_metadata"]["nutrientProvenance"] == {"NW-EN-302": "ai_estimate"}
+    assert (
+        result["nutrition_metadata"]["ingredientProvenance"][0]["source"] == "ai_estimate_required"
+    )
+    assert result["nutrition_metadata"]["complete"] is False
 
 
 def test_fusion_uses_dataset_only_when_every_ingredient_matches(
@@ -561,7 +631,10 @@ def test_fusion_uses_dataset_only_when_every_ingredient_matches(
     monkeypatch.setattr(mode_app, "run_validation_only", lambda _inputs: validation)
     monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe_factory(), {}))
 
-    result = mode_app.run_recipe_generation(_run_inputs("fusion"), persist=False)
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("fusion"), "ingredient_amounts": ["200 g"]},
+        persist=False,
+    )
 
     assert result["success"] is True
     assert result["nutrition_metadata"]["source"] == "dataset_derived"
@@ -573,7 +646,13 @@ def test_fusion_tracks_mixed_ingredient_provenance_without_double_counting_full_
 ):
     recipe = recipe_factory(
         ingredients=[
-            {"text": "100 g flour", "quantity": 100, "measure": "g", "food": "Flour", "weight": 100},
+            {
+                "text": "100 g flour",
+                "quantity": 100,
+                "measure": "g",
+                "food": "Flour",
+                "weight": 100,
+            },
             {
                 "text": "100 g dragonfruit",
                 "quantity": 100,
@@ -587,7 +666,14 @@ def test_fusion_tracks_mixed_ingredient_provenance_without_double_counting_full_
     monkeypatch.setattr(mode_app, "run_validation_only", lambda _inputs: validation)
     monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
 
-    result = mode_app.run_recipe_generation(_run_inputs("fusion"), persist=False)
+    result = mode_app.run_recipe_generation(
+        {
+            **_run_inputs("fusion"),
+            "ingredients": ["Flour", "Dragonfruit"],
+            "ingredient_amounts": ["100 g", "100 g"],
+        },
+        persist=False,
+    )
     metadata = result["nutrition_metadata"]
 
     assert result["success"] is True
@@ -597,8 +683,249 @@ def test_fusion_tracks_mixed_ingredient_provenance_without_double_counting_full_
     }
     assert {item["source"] for item in result["recipe_data"]["nutrients"]} == {"ai_estimate"}
     assert result["recipe_data"]["nutrients"][0]["quantity"] == 100
-    assert metadata["strategy"] == "full_recipe_ai_estimate_with_partial_dataset_evidence"
+    assert metadata["strategy"] == "full_recipe_ai_estimate_with_request_evidence"
     assert "double count" in metadata["mixingLimitation"]
+
+
+@pytest.mark.regression
+def test_fusion_does_not_silently_narrow_an_ambiguous_request(
+    tmp_path,
+    recipe_factory,
+    monkeypatch,
+):
+    app = RecipeAppCrew(repository=RecipeRepository(tmp_path / "recipes.json"))
+    recipe = recipe_factory(
+        ingredients=[
+            {
+                "text": "100 g cooked white rice",
+                "quantity": 100,
+                "measure": "g",
+                "food": "White rice, cooked",
+                "weight": 100,
+            }
+        ]
+    )
+    monkeypatch.setattr(
+        app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("fusion", fusion_type="World Fusion"),
+    )
+    monkeypatch.setattr(app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = app.run_recipe_generation(
+        {
+            **_run_inputs("fusion"),
+            "ingredients": ["rice"],
+            "ingredient_amounts": ["100 g"],
+        },
+        persist=False,
+    )
+
+    assert result["success"] is False
+    assert result["status"] == "fusion_input_consistency_failure"
+    assert any("omitted requested ingredient 'rice'" in item for item in result["contract_errors"])
+
+
+@pytest.mark.regression
+def test_fusion_rejects_changed_requested_mass(mode_app, recipe_factory, monkeypatch):
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("fusion", fusion_type="World Fusion"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe_factory(), {}))
+
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("fusion"), "ingredient_amounts": ["100 g"]},
+        persist=False,
+    )
+
+    assert result["success"] is False
+    assert result["status"] == "fusion_input_consistency_failure"
+    assert any("changed 'Flour' from 100 g" in item for item in result["contract_errors"])
+
+
+@pytest.mark.regression
+def test_fusion_rejects_displayed_amount_that_conflicts_with_verified_mass(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    recipe = recipe_factory()
+    recipe["ingredients"][0].update({"quantity": 1, "measure": "cup", "weight": 100})
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("fusion", fusion_type="World Fusion"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("fusion"), "ingredient_amounts": ["100 g"]},
+        persist=False,
+    )
+
+    assert result["success"] is False
+    assert result["status"] == "fusion_input_consistency_failure"
+    assert any("changed the displayed amount" in item for item in result["contract_errors"])
+
+
+@pytest.mark.regression
+def test_fusion_rejects_unsafe_generated_addition(mode_app, recipe_factory, monkeypatch):
+    recipe = recipe_factory(
+        ingredients=[
+            {
+                "text": "100 g flour",
+                "quantity": 100,
+                "measure": "g",
+                "food": "Flour",
+                "weight": 100,
+            },
+            {
+                "text": "1 g bleach",
+                "quantity": 1,
+                "measure": "g",
+                "food": "Bleach",
+                "weight": 1,
+            },
+        ]
+    )
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("fusion", fusion_type="World Fusion"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("fusion"), "ingredient_amounts": ["100 g"]},
+        persist=False,
+    )
+
+    assert result["success"] is False
+    assert result["status"] == "fusion_input_consistency_failure"
+    assert any("unsafe ingredient text" in item for item in result["contract_errors"])
+
+
+@pytest.mark.regression
+def test_fusion_rejects_disclosed_additions_missing_from_ingredient_array(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    recipe = recipe_factory(
+        preparationDesc=("Cook the flour with onion and garlic, then season and serve."),
+        otherInfo=(
+            "Nutritional analysis includes estimates due to additional ingredients "
+            "not originally requested."
+        ),
+    )
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("fusion", fusion_type="World Fusion"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("fusion"), "ingredient_amounts": ["200 g"]},
+        persist=False,
+    )
+
+    assert result["success"] is False
+    assert result["status"] == "fusion_input_consistency_failure"
+    assert any("missing from the ingredient array" in item for item in result["contract_errors"])
+
+
+def test_fusion_never_upgrades_formatter_estimate_disclosure_to_dataset_verified(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    recipe = recipe_factory(otherInfo="Nutrition is an AI estimate and is not dataset verified.")
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("fusion", fusion_type="World Fusion"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("fusion"), "ingredient_amounts": ["200 g"]},
+        persist=False,
+    )
+
+    assert result["success"] is True
+    assert result["partial"] is True
+    assert result["nutrition_metadata"]["source"] == "ai_estimate"
+    assert "generated_output_declares_estimate" in (result["nutrition_metadata"]["estimateReasons"])
+
+
+def test_fusion_added_ingredient_forces_one_whole_recipe_estimate(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    recipe = recipe_factory(
+        ingredients=[
+            {
+                "text": "100 g flour",
+                "quantity": 100,
+                "measure": "g",
+                "food": "Flour",
+                "weight": 100,
+            },
+            {
+                "text": "10 g sugar",
+                "quantity": 10,
+                "measure": "g",
+                "food": "Sugar",
+                "weight": 10,
+            },
+        ]
+    )
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("fusion", fusion_type="World Fusion"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("fusion"), "ingredient_amounts": ["100 g"]},
+        persist=False,
+    )
+
+    assert result["success"] is True
+    assert result["partial"] is True
+    assert result["nutrition_metadata"]["source"] == "ai_estimate"
+    assert "generated_ingredient_added" in result["nutrition_metadata"]["estimateReasons"]
+
+
+def test_fusion_volume_amount_is_preserved_but_remains_estimate_only(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    recipe = recipe_factory()
+    recipe["ingredients"][0].update(
+        {"text": "1 cup flour", "quantity": 1, "measure": "cup", "weight": 120}
+    )
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("fusion", fusion_type="World Fusion"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("fusion"), "ingredient_amounts": ["1 cup"]},
+        persist=False,
+    )
+
+    assert result["success"] is True
+    assert result["partial"] is True
+    assert "request_amount_declared_volume" in result["nutrition_metadata"]["estimateReasons"]
 
 
 def test_mode_specific_contexts_do_not_overlap(mode_app):
@@ -608,8 +935,9 @@ def test_mode_specific_contexts_do_not_overlap(mode_app):
 
     assert "request-specific choices" in strict
     assert "may select the cuisine" in flexible
-    assert "choose the fusion direction" in fusion
-    assert "should not block generation in FUSION" in fusion
+    assert "choose cuisine, seasoning, and technique freely" in fusion
+    assert "do not block generation" in fusion
+    assert "preserve each requested ingredient and amount" in fusion
     assert "AI estimate" in flexible
 
 
