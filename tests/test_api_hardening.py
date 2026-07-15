@@ -5,8 +5,10 @@ import time
 
 import pytest
 
+import recipe_appp.service as service_module
 from recipe_appp.api import _JobManager, mocked_recipe_request
-from recipe_appp.service import RecipeServiceResponse, StorageResult
+from recipe_appp.models import ValidationMode
+from recipe_appp.service import RecipeBackend, RecipeServiceResponse, StorageResult
 
 TERMINAL = {"succeeded", "failed", "cancelled"}
 
@@ -182,3 +184,140 @@ def test_job_manager_is_thread_safe_under_concurrent_access():
     with manager._lock:
         terminal = [job for job in manager._jobs.values() if job.status in TERMINAL]
     assert len(terminal) <= 8
+
+
+# --------------------------------------------------------------------------- #
+# Persistence-safe cancellation                                                #
+# --------------------------------------------------------------------------- #
+def test_cancel_during_generation_leaves_no_saved_recipe():
+    gate = threading.Event()
+    backend = _ControlledBackend(gate=gate)
+    manager = _JobManager(backend_factory=lambda: backend, max_workers=1)
+    snapshot = manager.create("rid", mocked_recipe_request(persist=True))
+    assert backend.entered.wait(timeout=5), "generation never started"
+
+    # Cancel while generation is in flight, then let generation finish.
+    manager.cancel(snapshot.job_id)
+    gate.set()
+
+    final = _wait_terminal(manager, snapshot.job_id)
+    assert final.status == "cancelled"
+    assert final.result is None
+    # Persistence is the only writer in the async flow; it must not have run.
+    assert backend.persist_calls == 0
+
+
+def test_cancel_before_execution_never_generates():
+    gate = threading.Event()
+    backend = _ControlledBackend(gate=gate)
+    manager = _JobManager(backend_factory=lambda: backend, max_workers=1)
+    try:
+        running = manager.create("rid-a", mocked_recipe_request(persist=False))
+        assert backend.entered.wait(timeout=5)  # worker is occupied by job A
+
+        queued = manager.create("rid-b", mocked_recipe_request(persist=False))
+        cancelled = manager.cancel(queued.job_id)
+        assert cancelled is not None and cancelled.status == "cancelled"
+
+        gate.set()
+        _wait_terminal(manager, running.job_id)
+        # Only job A ever generated; the queued job was cancelled before starting.
+        assert backend.generate_calls == 1
+    finally:
+        gate.set()
+        manager._executor.shutdown(wait=True)
+
+
+def test_successful_job_persists_when_requested():
+    backend = _ControlledBackend()
+    manager = _JobManager(backend_factory=lambda: backend, max_workers=1)
+    snapshot = manager.create("rid", mocked_recipe_request(persist=True))
+    final = _wait_terminal(manager, snapshot.job_id)
+    assert final.status == "succeeded"
+    assert backend.persist_calls == 1
+    assert final.result is not None and final.result.storage_result.saved is True
+
+
+def test_successful_job_without_persist_does_not_persist():
+    backend = _ControlledBackend()
+    manager = _JobManager(backend_factory=lambda: backend, max_workers=1)
+    snapshot = manager.create("rid", mocked_recipe_request(persist=False))
+    final = _wait_terminal(manager, snapshot.job_id)
+    assert final.status == "succeeded"
+    assert backend.persist_calls == 0
+
+
+def _capture_repo(monkeypatch):
+    captured: dict = {}
+
+    class _CaptureRepo:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def save_recipe(self, entry):
+            captured["entry"] = entry
+            return {**entry, "id": 1}
+
+    monkeypatch.setattr(service_module, "RecipeRepository", _CaptureRepo)
+    return captured
+
+
+def test_persist_records_flexible_suggested_cuisine(monkeypatch):
+    captured = _capture_repo(monkeypatch)
+    backend = RecipeBackend(require_openai_key=False)
+    request = mocked_recipe_request(mode=ValidationMode.FLEXIBLE, persist=True)  # cuisine WORLD
+    response = RecipeServiceResponse(
+        status="complete",
+        mode=ValidationMode.FLEXIBLE,
+        recipe={"title": "Suggested"},
+        validation_result={"suggested_cuisine": "ITALIAN"},
+        storage_result=StorageResult(attempted=False, saved=False),
+    )
+    out = backend.persist(request, response)
+    assert out.storage_result.saved is True
+    # The persisted record reflects the cuisine the recipe was generated for.
+    assert captured["entry"]["inputs"]["cuisine"] == "ITALIAN"
+
+
+def test_persist_keeps_request_cuisine_for_non_flexible(monkeypatch):
+    captured = _capture_repo(monkeypatch)
+    backend = RecipeBackend(require_openai_key=False)
+    request = mocked_recipe_request(mode=ValidationMode.STRICT, persist=True)  # cuisine WORLD
+    response = RecipeServiceResponse(
+        status="complete",
+        mode=ValidationMode.STRICT,
+        recipe={"title": "Strict"},
+        validation_result={"suggested_cuisine": "ITALIAN"},
+        storage_result=StorageResult(attempted=False, saved=False),
+    )
+    backend.persist(request, response)
+    # STRICT does not override the cuisine (matches the crew's own persistence).
+    assert captured["entry"]["inputs"]["cuisine"] == "WORLD"
+
+
+def test_persist_reports_attempted_for_failed_persist_requested_response():
+    backend = RecipeBackend(require_openai_key=False)
+    request = mocked_recipe_request(persist=True)
+    failed = RecipeServiceResponse(
+        status="workflow_failure",
+        mode=request.mode,
+        storage_result=StorageResult(attempted=False, saved=False),
+    )
+    out = backend.persist(request, failed)
+    # Consistent with the synchronous generate() path: attempted reflects intent.
+    assert out.storage_result.attempted is True
+    assert out.storage_result.saved is False
+
+
+def test_persist_is_a_noop_when_not_requested():
+    backend = RecipeBackend(require_openai_key=False)
+    request = mocked_recipe_request(persist=False)
+    response = RecipeServiceResponse(
+        status="complete",
+        mode=request.mode,
+        recipe={"title": "X"},
+        storage_result=StorageResult(attempted=False, saved=False),
+    )
+    out = backend.persist(request, response)
+    assert out.storage_result.attempted is False
+    assert out.storage_result.saved is False

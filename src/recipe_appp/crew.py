@@ -201,6 +201,40 @@ def _strip_dietary_negations(text: str, term: str) -> str:
     return stripped
 
 
+def build_recipe_storage_entry(
+    inputs: dict[str, Any],
+    parsed: dict[str, Any],
+    validation_result: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build the canonical persisted-recipe entry.
+
+    Shared by the crew's own persistence and by deferred persistence in the API
+    job flow so both write identical records.
+    """
+    metadata = parsed.get("nutritionMetadata") or {}
+    return {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "inputs": {
+            "ingredients": list(inputs.get("ingredients", [])),
+            "cuisine": inputs.get("cuisine"),
+            "validation_mode": inputs.get("validation_mode"),
+            "meal_type": inputs.get("meal_type"),
+            "servings": inputs.get("servings"),
+            "fusion_type": inputs.get("fusion_type")
+            or (validation_result or {}).get("fusion_type"),
+        },
+        "validation_result": {
+            "mode": inputs.get("validation_mode"),
+            "message": (validation_result or {}).get("validation_message"),
+            "suggested_cuisine": (validation_result or {}).get("suggested_cuisine"),
+            "fusion_type": (validation_result or {}).get("fusion_type"),
+        },
+        "status": "partial" if not metadata.get("complete", False) else "complete",
+        "nutrition_metadata": metadata,
+        "result": parsed,
+    }
+
+
 class CSVDataManager:
     """Load approved nutrient codes and the deterministic ingredient dataset."""
 
@@ -2238,27 +2272,7 @@ class RecipeAppCrew:
         inputs: dict[str, Any],
         validation_result: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        metadata = parsed.get("nutritionMetadata") or {}
-        entry = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "inputs": {
-                "ingredients": list(inputs.get("ingredients", [])),
-                "cuisine": inputs.get("cuisine"),
-                "validation_mode": inputs.get("validation_mode"),
-                "meal_type": inputs.get("meal_type"),
-                "servings": inputs.get("servings"),
-                "fusion_type": inputs.get("fusion_type"),
-            },
-            "validation_result": {
-                "mode": inputs.get("validation_mode"),
-                "message": (validation_result or {}).get("validation_message"),
-                "suggested_cuisine": (validation_result or {}).get("suggested_cuisine"),
-                "fusion_type": (validation_result or {}).get("fusion_type"),
-            },
-            "status": "partial" if not metadata.get("complete", False) else "complete",
-            "nutrition_metadata": metadata,
-            "result": parsed,
-        }
+        entry = build_recipe_storage_entry(inputs, parsed, validation_result)
         return self.repository.append(entry)
 
     def get_saved_recipes(self) -> list[dict[str, Any]]:

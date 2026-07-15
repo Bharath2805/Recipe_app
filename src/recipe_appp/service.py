@@ -15,10 +15,11 @@ from pydantic import (
     model_validator,
 )
 
-from .crew import RecipeAppCrewProtocol, create_recipe_crew
+from .crew import RecipeAppCrewProtocol, build_recipe_storage_entry, create_recipe_crew
 from .errors import ExternalServiceFailure
 from .models import CuisineType, MealType, ValidationMode
 from .parsing import MAX_INGREDIENT_QUANTITY, parse_ingredient_quantity, parse_serving_count
+from .storage import RecipeRepository, RecipeStorageError
 
 IssueSeverity = Literal["warning", "error"]
 
@@ -575,6 +576,72 @@ class RecipeBackend:
             external_service_failures=failures,
             storage_result=storage,
             validation_result=validation_result,
+        )
+
+    def persist(
+        self,
+        request: RecipeServiceRequest,
+        response: RecipeServiceResponse,
+    ) -> RecipeServiceResponse:
+        """Persist an already-generated response and return it with storage state.
+
+        Intended for asynchronous callers that generate with persistence disabled
+        and must defer the write until after a final cancellation check, so a
+        cancelled job never leaves a saved recipe behind. Persistence is skipped
+        when the request did not request it or when there is no successful recipe.
+        """
+        if not request.configuration.persist:
+            return response
+        if not response.successful or response.recipe is None:
+            # Persistence was requested but there is nothing to save. Report the
+            # attempt so storage_result matches the synchronous generate() path,
+            # which sets attempted from the request regardless of success.
+            return response.model_copy(
+                update={"storage_result": StorageResult(attempted=True, saved=False)}
+            )
+        # Mirror the crew's own persistence: FLEXIBLE mode records the AI-suggested
+        # cuisine the recipe was actually generated for, not the original request.
+        inputs = self._inputs(request)
+        suggested_cuisine = (response.validation_result or {}).get("suggested_cuisine")
+        if request.mode is ValidationMode.FLEXIBLE and suggested_cuisine:
+            inputs = {**inputs, "cuisine": suggested_cuisine}
+        entry = build_recipe_storage_entry(
+            inputs,
+            response.recipe,
+            response.validation_result,
+        )
+        try:
+            saved = RecipeRepository().save_recipe(entry)
+        except RecipeStorageError as exc:
+            issues = list(response.validation_issues)
+            issues.append(
+                ValidationIssue(severity="error", code="storage_failure", message=str(exc))
+            )
+            return response.model_copy(
+                update={
+                    "status": "partial" if response.status == "complete" else response.status,
+                    "validation_issues": issues,
+                    "storage_result": StorageResult(
+                        attempted=True,
+                        saved=False,
+                        error_code="storage_failure",
+                        message=str(exc),
+                    ),
+                }
+            )
+        saved_id = saved.get("id")
+        return response.model_copy(
+            update={
+                "storage_result": StorageResult(
+                    attempted=True,
+                    saved=True,
+                    saved_id=(
+                        saved_id
+                        if isinstance(saved_id, int) and not isinstance(saved_id, bool)
+                        else None
+                    ),
+                )
+            }
         )
 
 

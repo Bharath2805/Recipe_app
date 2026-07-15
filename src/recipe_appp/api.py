@@ -1061,8 +1061,16 @@ class _JobManager:
                     raise RuntimeError("Job cancelled")
                 self._set_stage(job, "matching ingredients")
                 self._set_stage(job, "generating recipe")
-            response = backend.generate(job.request)
+            # Generate with persistence disabled; the recipe is written only after
+            # the final cancellation checkpoint below, so a cancelled job can never
+            # leave a saved recipe behind.
+            generation_request = job.request.model_copy(
+                update={"configuration": ServiceConfiguration(persist=False)}
+            )
+            response = backend.generate(generation_request)
             with self._lock:
+                # Final cancellation checkpoint / commit point. Nothing has been
+                # persisted yet, so discarding here leaves storage untouched.
                 if job.cancel_requested:
                     job.result = None
                     self._mark_terminal_locked(job, "cancelled", "cancelled")
@@ -1070,6 +1078,11 @@ class _JobManager:
                 self._set_stage(job, "reviewing recipe")
                 self._set_stage(job, "processing nutrition")
                 self._set_stage(job, "formatting result")
+            # Past the commit point: persist (if requested) then finalize. A cancel
+            # arriving now is a no-op because the result is already being committed.
+            if job.request.configuration.persist:
+                response = backend.persist(job.request, response)
+            with self._lock:
                 job.result = response
                 job.status = "succeeded" if response.successful else "failed"
                 job.finished_at = self._clock()
