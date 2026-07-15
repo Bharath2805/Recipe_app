@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from recipe_appp.crew import CSVDataManager, RecipeAppCrew
+from recipe_appp.crew import CSVDataManager, RecipeAppCrew, _strip_dietary_negations
 from recipe_appp.datasets import IngredientDataset
 from recipe_appp.storage import RecipeRepository
 
@@ -1040,3 +1040,50 @@ def test_fusion_mass_tolerance_handles_very_small_quantities():
     assert within["issues"] == []
     beyond = _fusion_audit(_verified_mass_evidence(2), _generated_mass(3))
     assert any(item["code"] == "fusion_requested_weight_mismatch" for item in beyond["issues"])
+
+
+def test_dietary_tag_negation_forms_preserve_labels(mode_app):
+    manager = mode_app.csv_manager
+
+    cleaned, warnings = manager.validate_dietary_tags(
+        [
+            {"food": "tamari", "text": "1 tbsp wheat-free tamari"},
+            {"food": "soy sauce", "text": "1 tbsp gluten free soy sauce"},
+            {"food": "syrup", "text": "50 ml sugar-free syrup"},
+            {"food": "cocoa", "text": "20 g no added sugar cocoa"},
+        ],
+        ["GLUTEN_FREE", "KETO_FRIENDLY"],
+        [],
+    )
+
+    assert cleaned == ["GLUTEN_FREE", "KETO_FRIENDLY"]
+    assert warnings == []
+
+
+def test_dietary_tag_negation_does_not_mask_a_real_blocker(mode_app):
+    manager = mode_app.csv_manager
+
+    cleaned, warnings = manager.validate_dietary_tags(
+        [
+            # A genuine blocker alongside a negated mention must still block.
+            {"food": "wheat flour", "text": "100 g wheat flour"},
+            {"food": "tamari", "text": "1 tbsp wheat-free tamari"},
+        ],
+        ["GLUTEN_FREE"],
+        [],
+    )
+
+    assert cleaned == []
+    assert len(warnings) == 1
+
+
+def test_strip_dietary_negations_covers_negation_and_ambiguity():
+    # Negated forms remove the bare blocker token...
+    assert "wheat" not in _strip_dietary_negations("wheat free tamari", "wheat").split()
+    assert "wheat" not in _strip_dietary_negations("without wheat bread base", "wheat").split()
+    assert "wheat" not in _strip_dietary_negations("free from wheat crackers", "wheat").split()
+    assert "sugar" not in _strip_dietary_negations("no added sugar cocoa", "sugar").split()
+    # ...a genuine mention survives...
+    assert "wheat" in _strip_dietary_negations("whole wheat flour", "wheat").split()
+    # ...and a bare mention survives even when a negated mention is also present.
+    assert "wheat" in _strip_dietary_negations("wheat flour and wheat free soy", "wheat").split()

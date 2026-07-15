@@ -172,6 +172,34 @@ _COOKING_METHOD_ALIASES = {
     "PANNING": "PANNED",
 }
 
+# Negation phrasings that mean a named blocker term is explicitly absent, e.g.
+# "wheat-free", "without wheat", "free from wheat", "no added sugar". Ordered so
+# longer phrases are stripped before their shorter prefixes ("no added" before "no").
+_DIETARY_NEGATION_TEMPLATES: tuple[str, ...] = (
+    "{term} free",
+    "free from {term}",
+    "free of {term}",
+    "without any {term}",
+    "without {term}",
+    "no added {term}",
+    "no {term}",
+)
+
+
+def _strip_dietary_negations(text: str, term: str) -> str:
+    """Remove negated mentions of ``term`` from already-normalized ingredient text.
+
+    ``text`` must be lower-cased with hyphens turned into spaces (so "wheat-free"
+    arrives as "wheat free"). Returns the text with negated occurrences blanked so
+    a residual bare ``term`` token indicates a genuine blocker.
+    """
+    stripped = text
+    escaped = re.escape(term)
+    for template in _DIETARY_NEGATION_TEMPLATES:
+        phrase = template.format(term=escaped)
+        stripped = re.sub(rf"\b{phrase}\b", " ", stripped)
+    return stripped
+
 
 class CSVDataManager:
     """Load approved nutrient codes and the deterministic ingredient dataset."""
@@ -446,24 +474,31 @@ class CSVDataManager:
         """Remove only deterministic contradictions; this is not a safety guarantee."""
         cleaned = list(dict.fromkeys(tag for tag in tags if isinstance(tag, str)))
         warnings: list[str] = []
-        ingredient_token_sets = [
-            set(
-                normalize_ingredient_name(f"{item.get('food', '')} {item.get('text', '')}")
-                .replace("-", " ")
-                .split()
-            )
+        ingredient_texts = [
+            re.sub(
+                r"\s+",
+                " ",
+                normalize_ingredient_name(f"{item.get('food', '')} {item.get('text', '')}").replace(
+                    "-", " "
+                ),
+            ).strip()
             for item in ingredients
             if isinstance(item, dict)
         ]
+        ingredient_token_sets = [set(text.split()) for text in ingredient_texts]
         non_blocking_qualifiers = {
             "flour": {"almond", "coconut"},
         }
 
         def has_blocker(blocker: str) -> bool:
-            for tokens in ingredient_token_sets:
+            for text, tokens in zip(ingredient_texts, ingredient_token_sets):
                 if blocker not in tokens:
                     continue
                 if non_blocking_qualifiers.get(blocker, set()) & tokens:
+                    continue
+                # Ignore negated forms ("wheat-free", "without wheat", "no added
+                # sugar"): only a residual bare token counts as a real blocker.
+                if blocker not in _strip_dietary_negations(text, blocker).split():
                     continue
                 return True
             return False
