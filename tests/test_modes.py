@@ -32,7 +32,13 @@ def mode_app(tmp_path):
                     "nutritionValue": [
                         {"name": "Energy", "label": "NW-EN-302", "value": 100, "unit": "kcal"}
                     ],
-                }
+                },
+                {
+                    "name": "Sugar",
+                    "nutritionValue": [
+                        {"name": "Energy", "label": "NW-EN-302", "value": 400, "unit": "kcal"}
+                    ],
+                },
             ]
         ),
         encoding="utf-8",
@@ -78,6 +84,73 @@ def test_strict_unknown_ingredient_is_blocked_before_ai(mode_app, monkeypatch):
 
     assert result["is_valid"] is False
     assert result["status"] == "dataset_validation_failure"
+
+
+def test_strict_source_nutrition_error_is_blocked_before_ai(tmp_path, monkeypatch):
+    ingredient_file = tmp_path / "ingredients.json"
+    ingredient_file.write_text(
+        json.dumps(
+            [
+                {
+                    "name": "Rolled oats",
+                    "nutritionValue": [
+                        {
+                            "name": "Energy",
+                            "label": "NW-EN-101",
+                            "value": 1533,
+                            "unit": "kcal",
+                        },
+                        {
+                            "name": "Protein",
+                            "label": "NW-PROT-101",
+                            "value": 13.2,
+                            "unit": "g",
+                        },
+                    ],
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    app = RecipeAppCrew(
+        csv_manager=CSVDataManager(IngredientDataset(tmp_path, ("ingredients.json",))),
+        repository=RecipeRepository(tmp_path / "recipes.json"),
+    )
+    monkeypatch.setattr(app, "validation_crew", lambda: pytest.fail("AI must not be called"))
+
+    result = app.run_validation_only(
+        {**_run_inputs("strict"), "ingredients": ["Rolled oats"]}
+    )
+
+    assert result["is_valid"] is False
+    assert result["status"] == "dataset_validation_failure"
+    assert result["validation_message"] == (
+        "STRICT nutrition source validation failed for: Rolled oats"
+    )
+    nutrition_issues = result["dataset_validation"]["nutrition_issues"]
+    assert nutrition_issues[0]["issues"][0]["code"] == "source_outlier"
+
+
+def test_strict_duplicate_aliases_for_one_food_are_blocked_before_ai(monkeypatch):
+    app = RecipeAppCrew()
+    monkeypatch.setattr(app, "validation_crew", lambda: pytest.fail("AI must not be called"))
+
+    result = app.run_validation_only(
+        {
+            **_run_inputs("strict"),
+            "ingredients": ["apple", "fuji apple"],
+        }
+    )
+
+    assert result["is_valid"] is False
+    duplicates = result["dataset_validation"]["duplicate_mapped_ingredients"]
+    assert duplicates == [
+        {
+            "input": "fuji apple",
+            "duplicatesInput": "apple",
+            "matchedName": "Apple, raw with skin",
+        }
+    ]
 
 
 def test_fusion_relaxes_non_safety_validator_rejection(mode_app, monkeypatch):
@@ -155,8 +228,246 @@ def test_strict_generated_unknown_ingredient_does_not_fall_through_to_flexible_o
     result = mode_app.run_recipe_generation(_run_inputs("strict"), persist=True)
 
     assert result["success"] is False
-    assert result["status"] in {"output_contract_failure", "nutrition_policy_failure"}
+    assert result["status"] == "nutrition_policy_failure"
+    assert any(
+        issue["code"] == "strict_unapproved_generated_ingredient"
+        for issue in result["nutrition_metadata"]["issues"]
+    )
     assert mode_app.repository.load() == []
+
+
+@pytest.mark.regression
+def test_strict_canonicalizes_bounded_formatter_food_shortening(
+    tmp_path,
+    recipe_factory,
+    monkeypatch,
+):
+    app = RecipeAppCrew(repository=RecipeRepository(tmp_path / "recipes.json"))
+    canonical = "Chicken breast, raw, skinless and boneless"
+    recipe = recipe_factory(
+        cookingMethod=["POACHING"],
+        ingredients=[
+            {
+                "text": canonical,
+                "quantity": 200,
+                "measure": "g",
+                "food": "Chicken breast",
+                "weight": 200,
+            }
+        ]
+    )
+    monkeypatch.setattr(
+        app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("strict"),
+    )
+    monkeypatch.setattr(app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = app.run_recipe_generation(
+        {
+            **_run_inputs("strict"),
+            "ingredients": [canonical],
+            "ingredient_amounts": ["200 g"],
+        },
+        persist=False,
+    )
+
+    assert result["success"] is True
+    assert result["recipe_data"]["ingredients"][0]["food"] == canonical
+    assert result["recipe_data"]["cookingMethod"] == ["POACHED"]
+    assert {
+        "field": "ingredients.0.food",
+        "action": "canonicalized to validated STRICT ingredient",
+    } in result["recipe_data"]["normalizationMetadata"]["transformations"]
+    assert {
+        "field": "cookingMethod",
+        "action": "normalized approved enum token spelling",
+    } in result["recipe_data"]["normalizationMetadata"]["transformations"]
+
+
+@pytest.mark.regression
+def test_unknown_cooking_method_is_not_normalized_into_an_approved_token(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    recipe = recipe_factory(cookingMethod=["MAGIC_COOKING"])
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("strict"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(_run_inputs("strict"), persist=False)
+
+    assert result["success"] is False
+    assert result["status"] == "output_contract_failure"
+    assert any("cookingMethod" in error for error in result["contract_errors"])
+
+
+@pytest.mark.regression
+def test_strict_rejects_duplicate_generated_rows_for_one_selected_food(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    recipe = recipe_factory()
+    recipe["ingredients"] = [
+        {
+            "text": "100 g flour",
+            "quantity": 100,
+            "measure": "g",
+            "food": "Flour",
+            "weight": 100,
+        },
+        {
+            "text": "100 g flour",
+            "quantity": 100,
+            "measure": "g",
+            "food": "Flour",
+            "weight": 100,
+        },
+    ]
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("strict"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("strict"), "ingredient_amounts": ["200 g"]},
+        persist=False,
+    )
+
+    assert result["success"] is False
+    assert result["status"] == "nutrition_policy_failure"
+    assert any(
+        issue["code"] == "strict_duplicate_generated_ingredient"
+        for issue in result["nutrition_metadata"]["issues"]
+    )
+
+
+@pytest.mark.regression
+def test_strict_generated_known_but_unselected_ingredient_is_rejected(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    recipe = recipe_factory(
+        ingredients=[
+            {
+                "text": "200 g flour",
+                "quantity": 200,
+                "measure": "g",
+                "food": "Flour",
+                "weight": 200,
+            },
+            {
+                "text": "10 g sugar",
+                "quantity": 10,
+                "measure": "g",
+                "food": "Sugar",
+                "weight": 10,
+            },
+        ]
+    )
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("strict"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(_run_inputs("strict"), persist=False)
+
+    assert result["success"] is False
+    assert result["status"] == "nutrition_policy_failure"
+    assert any(
+        issue["code"] == "strict_unapproved_generated_ingredient"
+        for issue in result["nutrition_metadata"]["issues"]
+    )
+
+
+@pytest.mark.regression
+def test_strict_generated_recipe_must_include_every_selected_ingredient(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("strict"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe_factory(), {}))
+
+    result = mode_app.run_recipe_generation(
+        {**_run_inputs("strict"), "ingredients": ["Flour", "Sugar"]},
+        persist=False,
+    )
+
+    assert result["success"] is False
+    assert result["status"] == "nutrition_policy_failure"
+    assert any(
+        issue["code"] == "strict_missing_requested_ingredient"
+        for issue in result["nutrition_metadata"]["issues"]
+    )
+
+
+@pytest.mark.regression
+def test_strict_generated_recipe_preserves_requested_gram_amounts(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("strict"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe_factory(), {}))
+
+    rejected = mode_app.run_recipe_generation(
+        {**_run_inputs("strict"), "ingredient_amounts": ["100 g"]},
+        persist=False,
+    )
+    accepted = mode_app.run_recipe_generation(
+        {**_run_inputs("strict"), "ingredient_amounts": ["200 g"]},
+        persist=False,
+    )
+
+    assert rejected["success"] is False
+    assert any(
+        issue["code"] == "strict_requested_weight_mismatch"
+        for issue in rejected["nutrition_metadata"]["issues"]
+    )
+    assert accepted["success"] is True
+
+
+@pytest.mark.regression
+def test_strict_generated_recipe_rejects_zero_quantity_even_with_a_weight(
+    mode_app,
+    recipe_factory,
+    monkeypatch,
+):
+    recipe = recipe_factory()
+    recipe["ingredients"][0]["quantity"] = 0
+    monkeypatch.setattr(
+        mode_app,
+        "run_validation_only",
+        lambda _inputs: _approved_validation("strict"),
+    )
+    monkeypatch.setattr(mode_app, "crew", lambda: FakeCrew(recipe, {}))
+
+    result = mode_app.run_recipe_generation(_run_inputs("strict"), persist=False)
+
+    assert result["success"] is False
+    assert any(
+        issue["code"] == "strict_non_positive_quantity"
+        for issue in result["nutrition_metadata"]["issues"]
+    )
 
 
 def test_invalid_mode_is_rejected_instead_of_silently_becoming_strict(mode_app):
@@ -295,11 +606,30 @@ def test_mode_specific_contexts_do_not_overlap(mode_app):
     flexible = mode_app._prepare_csv_context("flexible")
     fusion = mode_app._prepare_csv_context("fusion")
 
-    assert "uses only unambiguous ingredient matches" in strict
+    assert "request-specific choices" in strict
     assert "may select the cuisine" in flexible
     assert "choose the fusion direction" in fusion
     assert "should not block generation in FUSION" in fusion
     assert "AI estimate" in flexible
+
+
+def test_generation_crew_reuses_validated_context_without_repeating_validator(mode_app):
+    mode_app.user_inputs = {"validation_mode": "strict"}
+
+    workflow = mode_app.crew()
+
+    assert [agent.role for agent in workflow.agents] == [
+        "Recipe Generation Agent",
+        "Recipe Quality Agent",
+        "Nutrition Processing Agent",
+        "Recipe Formatting Agent",
+    ]
+    assert len(workflow.tasks) == 4
+    assert mode_app.ingredient_validator().tools == []
+    assert len(mode_app.recipe_generator().tools) == 1
+    assert mode_app.recipe_quality_assurance().tools == []
+    assert mode_app.nutritionist().tools == []
+    assert mode_app.recipe_formatter().tools == []
 
 
 def test_dietary_tag_checks_use_tokens_and_plant_alternative_exceptions(mode_app):

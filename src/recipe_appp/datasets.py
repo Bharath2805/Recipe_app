@@ -83,7 +83,7 @@ class IngredientMatch:
         return bool(
             self.record is not None
             and not self.ambiguous
-            and self.match_type in {"exact", "modifier_normalized", "punctuation_normalized"}
+            and self.match_type in {"exact", "punctuation_normalized"}
         )
 
 
@@ -365,6 +365,28 @@ class IngredientDataset:
 
     def candidates_for(self, ingredient_name: str) -> list[dict[str, Any]]:
         return deepcopy(self.candidate_groups.get(normalize_ingredient_name(ingredient_name), []))
+
+    def source_quality_issues(self, record: dict[str, Any]) -> list[dict[str, Any]]:
+        """Return raw candidate errors that resolution must not silently erase."""
+        key = normalize_ingredient_name(record.get("name"))
+        candidates = self.candidate_groups.get(key, [])
+        issues: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for candidate in candidates:
+            normalized = normalize_source_nutrients(candidate["record"].get("nutritionValue"))
+            for issue in normalized.issues:
+                if issue.get("severity") != "error":
+                    continue
+                enriched = {
+                    **deepcopy(issue),
+                    "sourceFile": str(candidate["sourceFile"]),
+                }
+                signature = json.dumps(enriched, sort_keys=True, ensure_ascii=False)
+                if signature in seen:
+                    continue
+                seen.add(signature)
+                issues.append(enriched)
+        return issues
 
     def match(self, ingredient_name: str) -> IngredientMatch:
         query = normalize_ingredient_name(ingredient_name)

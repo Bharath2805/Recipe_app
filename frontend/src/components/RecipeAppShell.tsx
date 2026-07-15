@@ -14,7 +14,14 @@ import {
   Square,
   Trash2
 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import {
   ApiClientError,
   cancelJob,
@@ -23,14 +30,16 @@ import {
   getSavedRecipe,
   getSavedRecipes,
   getSystemStatus,
-  startGeneration,
-  validateRecipe
+  searchStrictIngredients,
+  startGeneration
 } from "@/src/lib/api";
 import type {
   DataSourcesResponse,
   GenerationJobResponse,
   RecipeServiceRequest,
   SavedRecipesResponse,
+  StrictIngredientLookupResponse,
+  StrictIngredientOption,
   SystemStatusResponse
 } from "@/src/lib/api";
 import {
@@ -38,6 +47,7 @@ import {
   FormIssue,
   IngredientDraft,
   RecipeMode,
+  buildBackendIngredientAmounts,
   buildBackendIngredients,
   createIngredientDraft,
   parseDietaryPreferences,
@@ -77,8 +87,20 @@ const modeCopy: Record<RecipeMode, { title: string; body: string; warning: strin
 
 const initialForm: BuilderForm = {
   ingredients: [
-    { id: "initial-apple", name: "apple", quantity: "100 g", unit: "g" },
-    { id: "initial-rice", name: "cooked white rice", quantity: "200 g", unit: "g" }
+    {
+      id: "initial-apple",
+      name: "apple",
+      quantity: "100",
+      unit: "g",
+      strictMatch: "Apple, raw with skin"
+    },
+    {
+      id: "initial-rice",
+      name: "cooked white rice",
+      quantity: "200",
+      unit: "g",
+      strictMatch: "White rice, cooked"
+    }
   ],
   mode: "strict",
   cuisine: "WORLD",
@@ -270,6 +292,196 @@ function getSavedRecipeSource(item: SavedRecipeRecord) {
   return "Nutrition source unavailable";
 }
 
+function StrictIngredientField({
+  ingredientId,
+  value,
+  strict,
+  onChange,
+  onMatchChange,
+  onSelect
+}: {
+  ingredientId: string;
+  value: string;
+  strict: boolean;
+  onChange: (ingredientId: string, value: string) => void;
+  onMatchChange: (ingredientId: string, match: string | null | undefined) => void;
+  onSelect: (ingredientId: string, option: StrictIngredientOption) => void;
+}) {
+  const [lookup, setLookup] = useState<StrictIngredientLookupResponse | null>(null);
+  const [loading, setLoading] = useState(strict);
+  const [lookupError, setLookupError] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const lookupRootRef = useRef<HTMLDivElement>(null);
+  const inputId = `ingredient-${ingredientId}`;
+  const listboxId = `strict-options-${ingredientId}`;
+  const statusId = `strict-status-${ingredientId}`;
+
+  useEffect(() => {
+    if (!strict) {
+      return;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+    const query = value.trim();
+
+    const timer = window.setTimeout(async () => {
+      setLookup(null);
+      setLookupError(false);
+      setLoading(true);
+      if (!query) {
+        onMatchChange(ingredientId, null);
+      }
+      try {
+        const response = await searchStrictIngredients(query, 8, controller.signal);
+        if (!active) return;
+        setLookup(response);
+        onMatchChange(ingredientId, response.exact_match?.name ?? null);
+      } catch {
+        if (!active) return;
+        setLookupError(true);
+        onMatchChange(ingredientId, undefined);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }, 180);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [ingredientId, onMatchChange, strict, value]);
+
+  if (!strict) {
+    return (
+      <input
+        id={inputId}
+        value={value}
+        onChange={(event) => onChange(ingredientId, event.target.value)}
+        autoComplete="off"
+      />
+    );
+  }
+
+  const exactMatch = lookup?.exact_match ?? null;
+  const options = lookup?.items ?? [];
+  const notFound = !loading && !lookupError && Boolean(value.trim()) && lookup?.count === 0;
+  const showOptions = open && !exactMatch && options.length > 0;
+
+  function selectOption(option: StrictIngredientOption) {
+    onSelect(ingredientId, option);
+    setLookup({
+      request_id: lookup?.request_id ?? "local-selection",
+      query: option.name,
+      items: [option],
+      count: 1,
+      total_available: lookup?.total_available ?? 1,
+      exact_match: option
+    });
+    setActiveIndex(-1);
+    setOpen(false);
+  }
+
+  function closeWhenFocusLeaves() {
+    window.setTimeout(() => {
+      if (!lookupRootRef.current?.contains(document.activeElement)) {
+        setOpen(false);
+      }
+    }, 0);
+  }
+
+  return (
+    <div className="strict-ingredient-lookup" onBlur={closeWhenFocusLeaves} ref={lookupRootRef}>
+      <div className="strict-search-control">
+        <Search aria-hidden="true" />
+        <input
+          id={inputId}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls={showOptions ? listboxId : undefined}
+          aria-describedby={statusId}
+          aria-expanded={showOptions}
+          aria-activedescendant={
+            showOptions && activeIndex >= 0
+              ? `${listboxId}-${activeIndex}`
+              : undefined
+          }
+          aria-invalid={notFound || undefined}
+          value={value}
+          onChange={(event) => {
+            setLookup(null);
+            setLookupError(false);
+            setLoading(true);
+            onChange(ingredientId, event.target.value);
+            setActiveIndex(-1);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setActiveIndex(-1);
+              setOpen(false);
+            } else if (event.key === "ArrowDown" && options.length > 0) {
+              event.preventDefault();
+              setOpen(true);
+              setActiveIndex((current) => (current + 1) % options.length);
+            } else if (event.key === "ArrowUp" && options.length > 0) {
+              event.preventDefault();
+              setOpen(true);
+              setActiveIndex((current) =>
+                current <= 0 ? options.length - 1 : current - 1
+              );
+            } else if (event.key === "Enter" && showOptions && activeIndex >= 0) {
+              event.preventDefault();
+              selectOption(options[activeIndex]);
+            }
+          }}
+          autoComplete="off"
+        />
+      </div>
+      <p
+        id={statusId}
+        className={`strict-lookup-status ${exactMatch ? "available" : notFound ? "not-found" : ""}`}
+        aria-live="polite"
+      >
+        {loading ? (
+          <><Loader2 className="spin" aria-hidden="true" /> Checking Strict list</>
+        ) : lookupError ? (
+          <><AlertTriangle aria-hidden="true" /> Lookup unavailable; backend validation will still run</>
+        ) : exactMatch ? (
+          <><CheckCircle2 aria-hidden="true" /> Available in Strict: {exactMatch.name}</>
+        ) : notFound ? (
+          <><AlertTriangle aria-hidden="true" /> Not found in the Strict ingredient list</>
+        ) : (
+          <><Search aria-hidden="true" /> Choose from {lookup?.total_available ?? "available"} Strict ingredients</>
+        )}
+      </p>
+      {showOptions && (
+        <div className="strict-options" id={listboxId} role="listbox" aria-label="Strict ingredients">
+          {options.map((option, index) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={activeIndex === index}
+              className="strict-option"
+              id={`${listboxId}-${index}`}
+              key={`${option.source}-${option.source_food_id}`}
+              onMouseEnter={() => setActiveIndex(index)}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => selectOption(option)}
+            >
+              <strong>{option.name}</strong>
+              <span>{option.preparation_state} · {option.source}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function RecipeAppShell() {
   const [form, setForm] = useState<BuilderForm>(() => cloneInitialForm());
   const [issues, setIssues] = useState<FormIssue[]>([]);
@@ -326,7 +538,38 @@ export function RecipeAppShell() {
     };
   }, []);
 
-  function updateIngredient(id: string, field: "name" | "quantity" | "unit", value: string) {
+  const updateIngredientName = useCallback((id: string, value: string) => {
+    setForm((current) => ({
+      ...current,
+      ingredients: current.ingredients.map((ingredient) =>
+        ingredient.id === id ? { ...ingredient, name: value, strictMatch: null } : ingredient
+      )
+    }));
+  }, []);
+
+  const updateStrictMatch = useCallback((id: string, match: string | null | undefined) => {
+    setForm((current) => ({
+      ...current,
+      ingredients: current.ingredients.map((ingredient) =>
+        ingredient.id === id && ingredient.strictMatch !== match
+          ? { ...ingredient, strictMatch: match }
+          : ingredient
+      )
+    }));
+  }, []);
+
+  const selectStrictIngredient = useCallback((id: string, option: StrictIngredientOption) => {
+    setForm((current) => ({
+      ...current,
+      ingredients: current.ingredients.map((ingredient) =>
+        ingredient.id === id
+          ? { ...ingredient, name: option.name, strictMatch: option.name }
+          : ingredient
+      )
+    }));
+  }, []);
+
+  function updateIngredient(id: string, field: "quantity" | "unit", value: string) {
     setForm((current) => ({
       ...current,
       ingredients: current.ingredients.map((ingredient) =>
@@ -338,7 +581,10 @@ export function RecipeAppShell() {
   function addIngredient() {
     setForm((current) => ({
       ...current,
-      ingredients: [...current.ingredients, createIngredientDraft()]
+      ingredients:
+        current.ingredients.length >= 50
+          ? current.ingredients
+          : [...current.ingredients, createIngredientDraft({ strictMatch: null })]
     }));
   }
 
@@ -355,6 +601,7 @@ export function RecipeAppShell() {
   function buildRequest(): RecipeServiceRequest {
     return {
       ingredients: buildBackendIngredients(form),
+      ingredient_amounts: buildBackendIngredientAmounts(form),
       mode: form.mode,
       cuisine: form.cuisine,
       meal_type: form.mealType,
@@ -413,6 +660,14 @@ export function RecipeAppShell() {
         return;
       }
       setJob(snapshot);
+      const validationResult = snapshot.result?.validation_result;
+      const jobValidationMessage =
+        validationResult && typeof validationResult === "object"
+          ? validationResult.validation_message
+          : null;
+      if (typeof jobValidationMessage === "string" && jobValidationMessage.trim()) {
+        setValidationMessage(jobValidationMessage);
+      }
       if (snapshot.status === "succeeded" || snapshot.status === "failed" || snapshot.status === "cancelled") {
         if (snapshot.result?.storage_result.saved) {
           await refreshSaved();
@@ -435,20 +690,6 @@ export function RecipeAppShell() {
     const payload = buildRequest();
     try {
       setBusy(true);
-      const validation = await validateRecipe(payload);
-      setValidationMessage(validation.response.message);
-      if (!validation.response.is_valid) {
-        setIssues([
-          ...nextIssues,
-          ...(validation.response.validation_issues ?? []).map((issue) => ({
-            field: "backend",
-            severity: issue.severity,
-            message: issue.message
-          }))
-        ]);
-        window.setTimeout(() => errorSummaryRef.current?.focus(), 0);
-        return;
-      }
       const started = await startGeneration(payload);
       setJob(started);
       await pollGeneration(started.job_id);
@@ -465,7 +706,7 @@ export function RecipeAppShell() {
   }
 
   async function cancelActiveJob() {
-    if (!job || job.status !== "running") {
+    if (!job || (job.status !== "queued" && job.status !== "running")) {
       return;
     }
     activeJobId.current = null;
@@ -533,9 +774,18 @@ export function RecipeAppShell() {
             <div className="section-heading row-heading">
               <div>
                 <h2 id="ingredients-heading">Ingredients</h2>
-                <p>Enter the foods you want to use. Exact weights help produce better nutrition results.</p>
+                <p>
+                  {form.mode === "strict"
+                    ? "Search ingredients available in the validated local nutrition list."
+                    : "Enter the foods you want to use. Exact weights help produce better nutrition results."}
+                </p>
               </div>
-              <button type="button" className="icon-button labelled" onClick={addIngredient}>
+              <button
+                type="button"
+                className="icon-button labelled"
+                onClick={addIngredient}
+                disabled={form.ingredients.length >= 50}
+              >
                 <Plus aria-hidden="true" />
                 Add
               </button>
@@ -545,11 +795,14 @@ export function RecipeAppShell() {
                 <div className="ingredient-row" key={ingredient.id}>
                   <div>
                     <label htmlFor={`ingredient-${ingredient.id}`}>Ingredient {index + 1}</label>
-                    <input
-                      id={`ingredient-${ingredient.id}`}
+                    <StrictIngredientField
+                      key={`${ingredient.id}-${form.mode}`}
+                      ingredientId={ingredient.id}
                       value={ingredient.name}
-                      onChange={(event) => updateIngredient(ingredient.id, "name", event.target.value)}
-                      autoComplete="off"
+                      strict={form.mode === "strict"}
+                      onChange={updateIngredientName}
+                      onMatchChange={updateStrictMatch}
+                      onSelect={selectStrictIngredient}
                     />
                   </div>
                   <div>
@@ -558,6 +811,7 @@ export function RecipeAppShell() {
                       id={`quantity-${ingredient.id}`}
                       value={ingredient.quantity}
                       onChange={(event) => updateIngredient(ingredient.id, "quantity", event.target.value)}
+                      inputMode="decimal"
                       autoComplete="off"
                     />
                   </div>
@@ -568,8 +822,13 @@ export function RecipeAppShell() {
                       value={ingredient.unit}
                       onChange={(event) => updateIngredient(ingredient.id, "unit", event.target.value)}
                     >
-                      {["g", "kg", "ml", "cup", "tbsp", "tsp", "pinch"].map((unit) => (
-                        <option key={unit}>{unit}</option>
+                      {["g", "kg", "mg", "ml", "l", "cup", "tbsp", "tsp", "pinch"].map((unit) => (
+                        <option
+                          key={unit}
+                          disabled={form.mode === "strict" && !["g", "kg", "mg"].includes(unit)}
+                        >
+                          {unit}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -664,7 +923,7 @@ export function RecipeAppShell() {
                 {busy ? <Loader2 className="spin" aria-hidden="true" /> : <Send aria-hidden="true" />}
                 Generate recipe
               </button>
-              {job?.status === "running" && (
+              {(job?.status === "queued" || job?.status === "running") && (
                 <button type="button" className="secondary-action" onClick={cancelActiveJob}>
                   <Square aria-hidden="true" />
                   Cancel
@@ -782,7 +1041,14 @@ function GenerationPanel({
     );
   }
   const active = job.status === "queued" || job.status === "running";
-  const resultIssues = job.result?.validation_issues ?? [];
+  const rawResultIssues = job.result?.validation_issues ?? [];
+  const resultIssues = rawResultIssues.filter(
+    (issue, index) =>
+      rawResultIssues.findIndex(
+        (candidate) =>
+          candidate.severity === issue.severity && candidate.message === issue.message
+      ) === index
+  );
   const externalFailures = job.result?.external_service_failures ?? [];
   const showResultIssues = job.status === "failed" || !job.result?.recipe;
   const issueMessages = new Set(resultIssues.map((issue) => issue.message));
@@ -823,7 +1089,7 @@ function GenerationPanel({
 
 function DataSourcePanel({ dataSources }: { dataSources: DataSourcesResponse | null }) {
   const mappingCounts = dataSources?.mapping_counts ?? {};
-  const validated = (mappingCounts.verified_exact ?? 0) + (mappingCounts.verified_alias ?? 0);
+  const validated = dataSources?.strict_ingredient_count ?? 0;
   const needsReview = (mappingCounts.ambiguous ?? 0) + (mappingCounts.unmapped ?? 0) + (mappingCounts.rejected ?? 0);
   return (
     <section className="rail-panel" aria-labelledby="data-heading">
@@ -843,7 +1109,7 @@ function DataSourcePanel({ dataSources }: { dataSources: DataSourcesResponse | n
             <dd>{needsReview}</dd>
           </div>
           <div>
-            <dt>Nutrients covered</dt>
+            <dt>Nutrient mappings</dt>
             <dd>{dataSources.nutrient_mapping_count}</dd>
           </div>
           <div>
@@ -867,7 +1133,7 @@ function RecipeResult({
 }) {
   const nutrition = (result.nutrition ?? []) as NutrientView[];
   const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
-  const warnings = [...(result.warnings ?? []), ...(recipe.validationWarnings ?? [])];
+  const warnings = Array.from(new Set([...(result.warnings ?? []), ...(recipe.validationWarnings ?? [])]));
   const provenance = result.nutrition_provenance as Record<string, unknown>;
   const instructions = splitInstructions(recipe.preparationDesc);
   return (
@@ -879,7 +1145,7 @@ function RecipeResult({
           <p>{recipe.subtitle ?? "Recipe details returned by the backend."}</p>
         </div>
         <div className="result-actions">
-          <StatusPill label={result.nutrition_complete ? "Complete nutrition" : "Partial nutrition"} state={result.nutrition_complete ? "ready" : "degraded"} />
+          <StatusPill label={result.nutrition_complete ? "Calculation complete" : "Calculation incomplete"} state={result.nutrition_complete ? "ready" : "degraded"} />
           <button type="button" className="secondary-action compact" onClick={onCreateAnother}>
             <RotateCcw aria-hidden="true" />
             Create another recipe
@@ -942,8 +1208,8 @@ function RecipeResult({
             <dd>{sourceLabel(provenance.source)}</dd>
           </div>
           <div>
-            <dt>Completeness</dt>
-            <dd>{result.nutrition_complete ? "Complete" : "Partial"}</dd>
+            <dt>Processing</dt>
+            <dd>{result.nutrition_complete ? "No source-processing gaps" : "Source-processing gaps found"}</dd>
           </div>
           <div>
             <dt>Saved</dt>

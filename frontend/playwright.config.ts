@@ -7,6 +7,7 @@ const mockDelayMs = process.env.RECIPE_APPP_MOCK_DELAY_MS ?? "";
 
 export default defineConfig({
   testDir: "./e2e",
+  workers: 2,
   timeout: 45_000,
   expect: { timeout: 15_000 },
   reporter: [["list"], ["html", { open: "never" }]],
@@ -18,7 +19,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `cd .. && PYTHONPATH=src RECIPE_APPP_MOCK_BACKEND=1 RECIPE_APPP_MOCK_DELAY_MS=${mockDelayMs} uv run uvicorn recipe_appp.api:app --host 127.0.0.1 --port ${backendPort}`,
+      command: `cd .. && PYTHONPATH=src RECIPE_APPP_MOCK_PROVIDER=1 RECIPE_APPP_MOCK_DELAY_MS=${mockDelayMs} uv run uvicorn recipe_appp.api:app --host 127.0.0.1 --port ${backendPort}`,
       url: `http://127.0.0.1:${backendPort}/api/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 30_000

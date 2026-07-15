@@ -51,6 +51,10 @@
             "title": "Sources",
             "type": "array"
           },
+          "strict_ingredient_count": {
+            "title": "Strict Ingredient Count",
+            "type": "integer"
+          },
           "validation_issue_count": {
             "title": "Validation Issue Count",
             "type": "integer"
@@ -68,7 +72,8 @@
           "sources",
           "mapping_counts",
           "nutrient_mapping_count",
-          "validation_issue_count"
+          "validation_issue_count",
+          "strict_ingredient_count"
         ],
         "title": "DataSourcesResponse",
         "type": "object"
@@ -254,6 +259,14 @@
             },
             "maxItems": 20,
             "title": "Dietary Preferences",
+            "type": "array"
+          },
+          "ingredient_amounts": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Ingredient Amounts",
             "type": "array"
           },
           "ingredients": {
@@ -509,6 +522,115 @@
         "title": "StorageResult",
         "type": "object"
       },
+      "StrictIngredientLookupResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "exact_match": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StrictIngredientOption"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StrictIngredientOption"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "total_available": {
+            "title": "Total Available",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "query",
+          "items",
+          "count",
+          "total_available"
+        ],
+        "title": "StrictIngredientLookupResponse",
+        "type": "object"
+      },
+      "StrictIngredientOption": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "food_category": {
+            "title": "Food Category",
+            "type": "string"
+          },
+          "mapping_status": {
+            "enum": [
+              "verified_exact",
+              "verified_alias",
+              "local_exact"
+            ],
+            "title": "Mapping Status",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "preparation_state": {
+            "title": "Preparation State",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_food_id": {
+            "title": "Source Food Id",
+            "type": "string"
+          },
+          "source_food_name": {
+            "title": "Source Food Name",
+            "type": "string"
+          },
+          "value_basis": {
+            "title": "Value Basis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "aliases",
+          "source",
+          "source_food_id",
+          "source_food_name",
+          "food_category",
+          "preparation_state",
+          "value_basis",
+          "mapping_status"
+        ],
+        "title": "StrictIngredientOption",
+        "type": "object"
+      },
       "SystemStatusResponse": {
         "additionalProperties": false,
         "properties": {
@@ -519,6 +641,10 @@
           },
           "mock_backend_enabled": {
             "title": "Mock Backend Enabled",
+            "type": "boolean"
+          },
+          "mock_provider_enabled": {
+            "title": "Mock Provider Enabled",
             "type": "boolean"
           },
           "nutrition": {
@@ -555,6 +681,7 @@
           "status",
           "openai_configured",
           "mock_backend_enabled",
+          "mock_provider_enabled",
           "nutrition",
           "allergen"
         ],
@@ -761,6 +888,59 @@
           }
         },
         "summary": "Data Sources"
+      }
+    },
+    "/api/v1/ingredients/search": {
+      "get": {
+        "operationId": "search_strict_ingredients_api_v1_ingredients_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 8,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StrictIngredientLookupResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Strict Ingredients"
       }
     },
     "/api/v1/jobs/{job_id}": {

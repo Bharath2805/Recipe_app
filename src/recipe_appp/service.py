@@ -6,12 +6,19 @@ import re
 from collections.abc import Callable
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 from .crew import RecipeAppCrewProtocol, create_recipe_crew
 from .errors import ExternalServiceFailure
 from .models import CuisineType, MealType, ValidationMode
-from .parsing import parse_serving_count
+from .parsing import MAX_INGREDIENT_QUANTITY, parse_ingredient_quantity, parse_serving_count
 
 IssueSeverity = Literal["warning", "error"]
 
@@ -28,6 +35,7 @@ class RecipeServiceRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     ingredients: list[str] = Field(min_length=1, max_length=50)
+    ingredient_amounts: list[str] = Field(default_factory=list, max_length=50)
     mode: ValidationMode = ValidationMode.STRICT
     cuisine: str = CuisineType.WORLD.value
     meal_type: str = MealType.DINNER.value
@@ -100,6 +108,16 @@ class RecipeServiceRequest(BaseModel):
                 raise ValueError("dietary preference is too long or contains control characters")
         return list(value)
 
+    @field_validator("ingredient_amounts")
+    @classmethod
+    def validate_ingredient_amounts(cls, value: list[str]) -> list[str]:
+        for amount in value:
+            if not isinstance(amount, str) or not amount.strip():
+                raise ValueError("ingredient amounts must be non-empty text")
+            if len(amount.strip()) > 40 or re.search(r"[\x00-\x1f\x7f]", amount):
+                raise ValueError("ingredient amount is too long or contains control characters")
+        return list(value)
+
     @field_validator("servings")
     @classmethod
     def validate_servings(cls, value: str | int | float) -> str | int | float:
@@ -107,6 +125,27 @@ class RecipeServiceRequest(BaseModel):
         if not result.valid:
             raise ValueError(result.message or "serving count is invalid")
         return value
+
+    @model_validator(mode="after")
+    def validate_amount_alignment(self) -> RecipeServiceRequest:
+        if not self.ingredient_amounts:
+            return self
+        if len(self.ingredient_amounts) != len(self.ingredients):
+            raise ValueError("ingredient_amounts must align one-to-one with ingredients")
+        if self.mode is not ValidationMode.STRICT:
+            return self
+        for amount in self.ingredient_amounts:
+            parsed = parse_ingredient_quantity(amount)
+            if (
+                not parsed.valid
+                or parsed.grams is None
+                or parsed.grams <= 0
+                or parsed.grams > MAX_INGREDIENT_QUANTITY
+            ):
+                raise ValueError(
+                    "STRICT ingredient amounts must be positive g, kg, or mg values within the recipe limit"
+                )
+        return self
 
     @property
     def canonical_ingredients(self) -> list[str]:
@@ -248,6 +287,11 @@ class RecipeBackend:
         return {
             "ingredients": ingredients,
             "ingredients_json": json.dumps(ingredients, ensure_ascii=False),
+            "ingredient_amounts": list(request.ingredient_amounts),
+            "ingredient_amounts_json": json.dumps(
+                request.ingredient_amounts,
+                ensure_ascii=False,
+            ),
             "cuisine": request.cuisine,
             "validation_mode": request.mode.value,
             "meal_type": request.meal_type,
@@ -403,10 +447,20 @@ class RecipeBackend:
             messages = result.get("contract_errors")
             if not isinstance(messages, list) or not messages:
                 messages = [result.get("error", "Recipe workflow failed.")]
-            issues.extend(
-                ValidationIssue(severity="error", code=status, message=str(message))
-                for message in messages
-            )
+            for message in messages:
+                issue_message = str(message)
+                if any(
+                    issue.severity == "error" and issue.message == issue_message
+                    for issue in issues
+                ):
+                    continue
+                issues.append(
+                    ValidationIssue(
+                        severity="error",
+                        code=status,
+                        message=issue_message,
+                    )
+                )
 
         warnings = (
             [str(item) for item in recipe.get("validationWarnings", []) if isinstance(item, str)]

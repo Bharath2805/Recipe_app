@@ -283,10 +283,115 @@ a:focus-visible,
 }
 
 .ingredient-row {
-  align-items: end;
+  align-items: start;
   display: grid;
   gap: 0.75rem;
   grid-template-columns: minmax(180px, 1.5fr) minmax(120px, 0.8fr) minmax(96px, 0.45fr) 44px;
+}
+
+.ingredient-row:focus-within {
+  position: relative;
+  z-index: 2;
+}
+
+.ingredient-row > .icon-button {
+  margin-top: 1.55rem;
+}
+
+.strict-ingredient-lookup {
+  position: relative;
+}
+
+.strict-search-control {
+  position: relative;
+}
+
+.strict-search-control > svg {
+  color: var(--muted);
+  height: 18px;
+  left: 0.75rem;
+  pointer-events: none;
+  position: absolute;
+  top: 13px;
+  width: 18px;
+}
+
+.strict-search-control input {
+  padding-left: 2.35rem;
+}
+
+.strict-lookup-status {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  font-size: 0.78rem;
+  gap: 0.3rem;
+  line-height: 1.3;
+  margin: 0.35rem 0 0;
+  min-height: 1.1rem;
+}
+
+.strict-lookup-status.available {
+  color: var(--accent-strong);
+}
+
+.strict-lookup-status.not-found {
+  color: var(--red);
+}
+
+.strict-lookup-status svg {
+  flex: 0 0 auto;
+  height: 14px;
+  width: 14px;
+}
+
+.strict-options {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: grid;
+  left: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  z-index: 20;
+}
+
+.strict-option {
+  background: #fff;
+  border: 0;
+  color: var(--text);
+  display: block;
+  min-height: 58px;
+  padding: 0.7rem 0.75rem;
+  text-align: left;
+  width: 100%;
+}
+
+.strict-option + .strict-option {
+  border-top: 1px solid var(--line);
+}
+
+.strict-option:hover,
+.strict-option:focus-visible,
+.strict-option[aria-selected="true"] {
+  background: var(--surface-muted);
+}
+
+.strict-option strong,
+.strict-option span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.strict-option span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  margin-top: 0.2rem;
 }
 
 .two-column {
@@ -706,6 +811,7 @@ a:focus-visible,
 
   .ingredient-row .icon-button {
     justify-self: start;
+    margin-top: 0;
   }
 
   .row-heading {

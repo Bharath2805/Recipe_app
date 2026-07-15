@@ -11,22 +11,25 @@ from datetime import datetime, timezone
 from time import sleep
 from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi import FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .crew import RecipeAppCrew, RecipeAppCrewProtocol
+from .datasets import normalize_ingredient_name
 from .models import Ingredient, Nutrient, Recipe, ValidationMode, validate_recipe_json_structure
-from .nutrition_sources import get_authoritative_nutrition_index
-from .parsing import parse_serving_count
+from .nutrition_sources import (
+    get_authoritative_nutrition_index,
+    get_strict_ingredient_catalog,
+)
+from .parsing import MAX_INGREDIENT_QUANTITY, parse_ingredient_quantity, parse_serving_count
 from .service import (
     RecipeBackend,
     RecipeServiceRequest,
     RecipeServiceResponse,
     ServiceConfiguration,
-    StorageResult,
     ValidationServiceResponse,
 )
 from .storage import RecipeRepository, RecipeStorageError
@@ -91,7 +94,33 @@ class DataSourcesResponse(BaseModel):
     mapping_counts: dict[str, int]
     nutrient_mapping_count: int
     validation_issue_count: int
+    strict_ingredient_count: int
     warnings: list[str] = Field(default_factory=list)
+
+
+class StrictIngredientOption(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    name: str
+    aliases: list[str]
+    source: str
+    source_food_id: str
+    source_food_name: str
+    food_category: str
+    preparation_state: str
+    value_basis: str
+    mapping_status: Literal["verified_exact", "verified_alias", "local_exact"]
+
+
+class StrictIngredientLookupResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    request_id: str
+    query: str
+    items: list[StrictIngredientOption]
+    count: int
+    total_available: int
+    exact_match: StrictIngredientOption | None = None
 
 
 class ValidationApiResponse(BaseModel):
@@ -346,7 +375,39 @@ class _LocalProviderWorkflow:
                 "status": "input_validation_failure",
             }
 
-        normalized_ingredients = [" ".join(item.strip().casefold().split()) for item in ingredients]
+        raw_amounts = inputs.get("ingredient_amounts", [])
+        if raw_amounts is None:
+            raw_amounts = []
+        if not isinstance(raw_amounts, list) or (
+            raw_amounts and len(raw_amounts) != len(ingredients)
+        ):
+            return {
+                "is_valid": False,
+                "proceed_to_generation": False,
+                "validation_message": "Ingredient amounts must align one-to-one with ingredients.",
+                "validation_mode": mode,
+                "status": "input_validation_failure",
+            }
+        if mode == ValidationMode.STRICT.value and raw_amounts:
+            parsed_amounts = [parse_ingredient_quantity(amount) for amount in raw_amounts]
+            if any(
+                not parsed.valid
+                or parsed.grams is None
+                or parsed.grams <= 0
+                or parsed.grams > MAX_INGREDIENT_QUANTITY
+                for parsed in parsed_amounts
+            ):
+                return {
+                    "is_valid": False,
+                    "proceed_to_generation": False,
+                    "validation_message": (
+                        "STRICT ingredient amounts must be positive g, kg, or mg values."
+                    ),
+                    "validation_mode": mode,
+                    "status": "input_validation_failure",
+                }
+
+        normalized_ingredients = [normalize_ingredient_name(item) for item in ingredients]
         if len(normalized_ingredients) != len(set(normalized_ingredients)):
             return {
                 "is_valid": False,
@@ -366,13 +427,21 @@ class _LocalProviderWorkflow:
                 "status": "input_validation_failure",
             }
 
-        dataset_validation = self._crew.csv_manager.validate_ingredients(ingredients)
+        dataset_validation = self._crew.csv_manager.validate_ingredients(
+            ingredients,
+            require_clean_nutrition=mode == ValidationMode.STRICT.value,
+        )
         if mode == ValidationMode.STRICT.value and not dataset_validation["all_valid"]:
             missing = ", ".join(dataset_validation["invalid_ingredients"])
+            validation_kind = (
+                "nutrition source validation"
+                if dataset_validation["nutrition_issues"]
+                else "dataset validation"
+            )
             return {
                 "is_valid": False,
                 "proceed_to_generation": False,
-                "validation_message": f"STRICT dataset validation failed for: {missing}",
+                "validation_message": f"STRICT {validation_kind} failed for: {missing}",
                 "validation_mode": mode,
                 "status": "dataset_validation_failure",
                 "dataset_validation": dataset_validation,
@@ -441,13 +510,40 @@ class _LocalProviderWorkflow:
             preferences if isinstance(preferences, list) else [],
             ensure_ascii=False,
         )
+        amounts = final_inputs.get("ingredient_amounts")
+        final_inputs["ingredient_amounts_json"] = json.dumps(
+            amounts if isinstance(amounts, list) else [],
+            ensure_ascii=False,
+        )
         if mode == ValidationMode.FLEXIBLE.value and validation.get("suggested_cuisine"):
             final_inputs["cuisine"] = validation["suggested_cuisine"]
         if mode == ValidationMode.FUSION.value and validation.get("fusion_type"):
             final_inputs["fusion_type"] = validation["fusion_type"]
-        final_inputs["validation_context"] = validation.get("validation_message", "")
+        validation_context = str(validation.get("validation_message", ""))
+        final_inputs["validation_context"] = validation_context
+        final_inputs["validation_context_json"] = json.dumps(
+            validation_context,
+            ensure_ascii=False,
+        )
         dataset_validation = validation.get("dataset_validation") or {}
-        final_inputs["matched_ingredients_data"] = dataset_validation.get("matched_ingredients", [])
+        matched_ingredients = dataset_validation.get("matched_ingredients", [])
+        final_inputs["matched_ingredients_data"] = matched_ingredients
+        strict_choices: list[dict[str, Any]] = []
+        if mode == ValidationMode.STRICT.value and isinstance(matched_ingredients, list):
+            raw_amounts = amounts if isinstance(amounts, list) else []
+            for index, record in enumerate(matched_ingredients):
+                if not isinstance(record, dict):
+                    continue
+                choice: dict[str, Any] = {
+                    "canonical_name": str(record.get("name", "")).strip(),
+                }
+                if index < len(raw_amounts):
+                    choice["requested_amount"] = raw_amounts[index]
+                strict_choices.append(choice)
+        final_inputs["strict_allowed_ingredients_json"] = json.dumps(
+            strict_choices,
+            ensure_ascii=False,
+        )
         self._crew.user_inputs = final_inputs
 
         draft = _local_provider_recipe(final_inputs)
@@ -546,21 +642,30 @@ class _LocalProviderWorkflow:
 def _local_provider_recipe(inputs: dict[str, Any]) -> dict[str, Any]:
     raw_ingredients = inputs.get("ingredients")
     ingredients = raw_ingredients if isinstance(raw_ingredients, list) and raw_ingredients else ["apple"]
+    raw_amounts = inputs.get("ingredient_amounts")
+    amounts = raw_amounts if isinstance(raw_amounts, list) else []
+    ingredient_rows: list[Ingredient] = []
+    for index, ingredient in enumerate(ingredients):
+        raw_amount = amounts[index] if index < len(amounts) else "100 g"
+        parsed_amount = parse_ingredient_quantity(raw_amount)
+        quantity = parsed_amount.value if parsed_amount.value is not None else 100
+        measure = parsed_amount.unit or "g"
+        weight = parsed_amount.grams if parsed_amount.grams is not None else 100
+        ingredient_rows.append(
+            Ingredient(
+                text=f"{raw_amount} {ingredient}",
+                quantity=quantity,
+                measure=measure,
+                food=str(ingredient),
+                weight=weight,
+            )
+        )
     recipe = Recipe(
         title="Validated Provenance Bowl",
         subtitle="A simple generated recipe with visible nutrition provenance",
         mealType=str(inputs.get("meal_type", "DINNER")),
         cuisine=str(inputs.get("cuisine", "WORLD")),
-        ingredients=[
-            Ingredient(
-                text=f"100 g {ingredient}",
-                quantity=100,
-                measure="g",
-                food=str(ingredient),
-                weight=100,
-            )
-            for ingredient in ingredients
-        ],
+        ingredients=ingredient_rows,
         preparationDesc=(
             "Combine the prepared ingredients, cook gently until safe, and portion evenly. "
             "Review the nutrition source before relying on the result."
@@ -791,23 +896,8 @@ class _JobManager:
                     self._set_stage(job, "cancelled")
                     raise RuntimeError("Job cancelled")
                 self._set_stage(job, "matching ingredients")
-            validation = backend.validate(job.request)
-            if not validation.is_valid:
-                response = RecipeServiceResponse(
-                    status=validation.status,
-                    mode=job.request.mode,
-                    validation_issues=validation.validation_issues,
-                    external_service_failures=validation.external_service_failures,
-                    storage_result=StorageResult(
-                        attempted=job.request.configuration.persist,
-                        saved=False,
-                    ),
-                    validation_result=validation.to_ui_dict(),
-                )
-            else:
-                with self._lock:
-                    self._set_stage(job, "generating recipe")
-                response = backend.generate(job.request)
+                self._set_stage(job, "generating recipe")
+            response = backend.generate(job.request)
             with self._lock:
                 if job.cancel_requested:
                     job.status = "cancelled"
@@ -952,16 +1042,63 @@ def create_app() -> FastAPI:
     @app.get("/api/v1/data-sources", response_model=DataSourcesResponse)
     def data_sources(request: Request) -> DataSourcesResponse:
         summary = get_authoritative_nutrition_index().source_summary()
+        catalog = get_strict_ingredient_catalog()
+        mapping_counts = dict(summary["mappingCounts"])
+        catalog_counts = catalog.mapping_counts()
+        for status_name in ("verified_exact", "verified_alias", "local_exact"):
+            mapping_counts[status_name] = catalog_counts.get(status_name, 0)
+        sources = list(summary["sources"])
+        sources.append(
+            {
+                "name": "Local nutrition dataset",
+                "authority": "Project-local runtime ingredient files",
+                "version": f"{len(catalog.ingredient_dataset.filenames)} active files",
+                "access": "Local JSON",
+                "licence": "Source-specific; review before redistribution",
+                "usableStrictRecords": catalog_counts.get("local_exact", 0),
+                "resolvedRuntimeRecords": len(catalog.ingredient_dataset.records),
+            }
+        )
         return DataSourcesResponse(
             request_id=_request_id(request),
-            sources=summary["sources"],
-            mapping_counts=summary["mappingCounts"],
+            sources=sources,
+            mapping_counts=mapping_counts,
             nutrient_mapping_count=int(summary["nutrientMappingCount"]),
             validation_issue_count=int(summary["validationIssueCount"]),
+            strict_ingredient_count=catalog.total_available,
             warnings=[
                 "Authoritative fixtures are curated; unmapped and ambiguous foods remain explicit.",
-                "No bulk import or uncontrolled fuzzy mapping is enabled.",
+                "Local exact matches exclude conflicts, raw or resolved source errors, and records without usable nutrition.",
             ],
+        )
+
+    @app.get(
+        "/api/v1/ingredients/search",
+        response_model=StrictIngredientLookupResponse,
+    )
+    def search_strict_ingredients(
+        request: Request,
+        q: str = Query(default="", max_length=200),
+        limit: int = Query(default=8, ge=1, le=25),
+    ) -> StrictIngredientLookupResponse:
+        catalog = get_strict_ingredient_catalog()
+        items = [
+            StrictIngredientOption.model_validate(item)
+            for item in catalog.search(q, limit=limit)
+        ]
+        exact_payload = catalog.exact_match(q) if q.strip() else None
+        exact_match = (
+            StrictIngredientOption.model_validate(exact_payload)
+            if exact_payload is not None
+            else None
+        )
+        return StrictIngredientLookupResponse(
+            request_id=_request_id(request),
+            query=q,
+            items=items,
+            count=len(items),
+            total_available=catalog.total_available,
+            exact_match=exact_match,
         )
 
     @app.post("/api/v1/recipes/validate", response_model=ValidationApiResponse)

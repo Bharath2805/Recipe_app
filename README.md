@@ -6,9 +6,10 @@ NutriWell Kitchen is a local recipe-generation application with ingredient valid
 
 - Ingredient rows with quantity, unit, cuisine, meal type, servings, and dietary preferences.
 - STRICT, FLEXIBLE, and FUSION recipe-generation modes.
+- Searchable STRICT choices from reviewed mappings and usable local ingredient records.
 - Ingredient validation before generation.
 - Recipe generation through the backend service boundary.
-- Nutrition processing with source and completeness labels.
+- Nutrition processing with source and calculation-status labels.
 - Warnings when nutrition is incomplete or estimated.
 - Potential allergen observations that require manual verification.
 - Local saved-recipes list and saved-recipe detail view.
@@ -27,7 +28,7 @@ NutriWell Kitchen is a local recipe-generation application with ingredient valid
 
 ## Architecture Summary
 
-The browser sends a typed request to the FastAPI API. FastAPI validates the request, creates a generation job, and calls the Python service layer. The service layer runs validation, the CrewAI recipe workflow, nutrition normalization, warning collection, allergen observations, and optional local persistence. The frontend polls the job endpoint and renders a recipe result with readable provenance labels.
+The browser sends one typed generation request to FastAPI. FastAPI validates the request, creates a job, and calls the Python service layer. The service runs deterministic preflight checks and one CrewAI validation stage, then passes that result into four generation stages instead of asking the validation agent repeatedly. Nutrition normalization, warning collection, allergen observations, and optional local persistence run before the frontend receives the final job result.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system description.
 
@@ -35,7 +36,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system description.
 
 | Mode | Behaviour |
 | --- | --- |
-| STRICT | Uses validated ingredient matches and dataset nutrition only. Unknown or ambiguous ingredients are rejected. Nutrition may remain incomplete when reliable source data is unavailable. |
+| STRICT | Uses validated ingredient matches and dataset nutrition only. The UI requires source-clean choices and exact mass amounts. Canonical aliases cannot be entered twice, and generated recipes must use every selected food, preserve requested gram totals, and add no unselected foods. Unknown, conflicting, source-invalid, and nutrition-empty ingredients are rejected. |
 | FLEXIBLE | Allows ingredients outside the validated dataset. Recipe and nutrition details may contain estimates. Estimated values are approximate. |
 | FUSION | Lets the model choose a fusion direction more freely when dataset coverage is incomplete. Unsafe, invalid, and non-food inputs are still rejected. Complete dataset matches use deterministic nutrition; incomplete matches use labelled estimates without mixing totals. |
 
@@ -150,13 +151,13 @@ npm run test:e2e
 
 ## Data And Nutrition Sources
 
-The application uses a small curated authoritative fixture set plus local dataset loaders. Verified exact and alias mappings can contribute deterministic nutrition. Ambiguous, rejected, or unmapped ingredients remain explicit and cannot be silently treated as reliable nutrition data.
+The application uses a small curated authoritative fixture set plus local dataset loaders. Verified exact and alias mappings can contribute deterministic nutrition. Local records are admitted to STRICT only when both the resolved record and every raw record that contributed to it are free of source-validation errors. Ambiguous, rejected, source-invalid, nutrition-empty, or unmapped ingredients cannot be silently treated as reliable nutrition data.
 
 Current curated examples include raw Fuji apple, cooked enriched long-grain white rice, and raw skinless boneless chicken breast. The nutrient mapping covers selected internal `NW-...` codes such as energy, protein, fat, carbohydrate, fibre, sugars, and sodium.
 
 ## Accuracy Limitations
 
-Nutrition coverage is limited by available source data and validated mappings. Estimated nutrition is approximate and should not be used for precise dietary planning. Missing nutrients are not filled with zero or hidden estimates.
+Nutrition coverage is limited by available source data and validated mappings. A completed dataset calculation means every recipe ingredient and available source row was processed without errors; it does not mean that every nutrient concept exists in the source. Estimated nutrition is approximate and should not be used for precise dietary planning. Missing nutrients are not filled with zero or hidden estimates.
 
 Potential allergen observations are advisory. Always check product labels, preparation conditions, cross-contact risk, and individual medical requirements before preparing or eating a recipe.
 

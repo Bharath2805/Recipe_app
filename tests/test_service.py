@@ -98,6 +98,9 @@ def test_missing_mode_uses_documented_strict_default():
         {"servings": 0},
         {"servings": "4-6"},
         {"configuration": {"persist": "yes"}},
+        {"ingredient_amounts": ["100 g", "200 g"]},
+        {"ingredient_amounts": ["0 g"]},
+        {"ingredient_amounts": ["1 cup"]},
         {"unexpected": True},
     ],
 )
@@ -123,6 +126,7 @@ def test_validation_service_uses_canonical_copy_and_structured_output():
         cuisine="world",
         meal_type="dinner",
         servings="4 servings",
+        ingredient_amounts=["2 cups"],
     )
 
     response = backend.validate(request)
@@ -132,6 +136,23 @@ def test_validation_service_uses_canonical_copy_and_structured_output():
     assert response.mode is ValidationMode.FLEXIBLE
     assert captured[0]["ingredients"] == ["Flour wheat"]
     assert json.loads(captured[0]["ingredients_json"]) == ["Flour wheat"]
+    assert json.loads(captured[0]["ingredient_amounts_json"]) == ["2 cups"]
+
+
+@pytest.mark.contract
+def test_strict_amounts_are_aligned_mass_values_but_flexible_can_keep_volume_guidance():
+    strict = RecipeServiceRequest(
+        ingredients=["Flour", "Sugar"],
+        ingredient_amounts=["250 g", "0.5 kg"],
+    )
+    flexible = RecipeServiceRequest(
+        ingredients=["Milk"],
+        ingredient_amounts=["2 cups"],
+        mode="flexible",
+    )
+
+    assert strict.ingredient_amounts == ["250 g", "0.5 kg"]
+    assert flexible.ingredient_amounts == ["2 cups"]
 
 
 @pytest.mark.contract
@@ -225,6 +246,46 @@ def test_provenance_survives_service_serialization_round_trip(recipe_factory):
     assert reloaded.nutrition_provenance == metadata
     assert reloaded.status == "partial"
     assert reloaded.storage_result.attempted is False
+
+
+@pytest.mark.regression
+def test_generation_service_deduplicates_repeated_failure_message():
+    message = "energy exceeds the 900 kcal physical ceiling per 100 g"
+    result = {
+        "success": False,
+        "status": "nutrition_policy_failure",
+        "error": message,
+        "contract_errors": [message],
+        "nutrition_metadata": {
+            "complete": False,
+            "issues": [
+                {
+                    "severity": "error",
+                    "code": "source_outlier",
+                    "message": message,
+                    "ingredient": "Rolled oats",
+                }
+            ],
+        },
+        "saved": False,
+        "saved_id": None,
+        "storage_error": None,
+    }
+    backend = RecipeBackend(
+        crew_factory=lambda inputs: FakeWorkflow(inputs, generation_result=result),
+        require_openai_key=False,
+    )
+
+    response = backend.generate(
+        RecipeServiceRequest(
+            ingredients=["Rolled oats"],
+            configuration=ServiceConfiguration(persist=False),
+        )
+    )
+
+    assert [(issue.code, issue.message) for issue in response.validation_issues] == [
+        ("source_outlier", message)
+    ]
 
 
 @pytest.mark.regression

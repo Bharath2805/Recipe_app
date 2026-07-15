@@ -20,10 +20,10 @@ NutriWell Kitchen generates recipes from user-provided ingredients while keeping
 The frontend is the primary user interface. It provides one main workflow:
 
 1. The user enters ingredients, quantities, units, cuisine, meal type, servings, dietary preferences, and a mode.
-2. The UI validates duplicate ingredients, empty values, unusual quantities, and invalid serving counts before calling the backend.
-3. The UI calls validation first. If validation passes, it starts a generation job.
+2. In STRICT mode, the UI searches reviewed mappings and source-clean local records, requires a supported ingredient choice, and accepts only exact positive mass amounts.
+3. The UI validates duplicates, blank rows, quantity and serving limits, then starts one generation job. The standalone validation endpoint remains available to API clients but is not repeated by the browser generation flow.
 4. The UI polls job status and renders readable stages such as validating ingredients, matching nutrition data, creating the recipe, reviewing the result, preparing nutrition, and finalising the recipe.
-5. The UI displays the recipe first, then nutrition source, completeness, warnings, allergen observations, and saved status.
+5. The UI displays the recipe first, then nutrition source, calculation status, warnings, allergen observations, and saved status.
 6. The saved-recipes area lists recipes saved in this local application and opens a readable saved-recipe detail view.
 
 The frontend does not store provider secrets and does not calculate trusted nutrition in the browser.
@@ -37,6 +37,7 @@ FastAPI exposes the local API contract:
 | `GET /api/health` | Basic health check with request ID. |
 | `GET /api/v1/system/status` | Backend readiness and data-status summary. |
 | `GET /api/v1/data-sources` | Nutrition source and mapping summary. |
+| `GET /api/v1/ingredients/search` | Search reviewed and usable local ingredients supported in STRICT mode. |
 | `POST /api/v1/recipes/validate` | Validation without recipe generation. |
 | `POST /api/v1/recipes/generate` | Create an asynchronous generation job. |
 | `GET /api/v1/jobs/{job_id}` | Poll job status and result. |
@@ -62,7 +63,7 @@ This layer allows the API, tests, and future interfaces to share one backend con
 
 ## CrewAI Workflow
 
-The recipe workflow has five stages:
+The recipe workflow has five logical stages. Ingredient validation runs once in a gating crew; its structured result is passed into a four-stage generation crew:
 
 | Stage | Purpose |
 | --- | --- |
@@ -72,13 +73,13 @@ The recipe workflow has five stages:
 | Nutrition processing | Attach deterministic nutrition or labelled estimates. |
 | Formatting | Return a structured recipe that satisfies the schema. |
 
-CrewAI provides the collaborative recipe workflow, but the Python backend keeps deterministic policy checks around it. Provider output is parsed, normalized, and validated before the API returns it.
+CrewAI provides the collaborative recipe workflow, but the Python backend keeps deterministic policy checks around it. Only the recipe-generation agent can use web research; validation, quality, nutrition, and formatting operate on bounded request or prior-stage data. Provider output is parsed, normalized, and validated before the API returns it.
 
 ## Mode Behaviour
 
 ### STRICT
 
-STRICT uses validated ingredient matches and dataset nutrition only. Unknown or ambiguous ingredients are rejected. AI-estimated nutrition is not silently substituted for missing deterministic values.
+STRICT uses validated ingredient matches and dataset nutrition only. It rejects unknown identities, ambiguous aliases, unsafe modifier guesses, fuzzy matches, duplicate aliases for one canonical food, raw or resolved source errors, and unsupported quantities before provider work. After generation it verifies that every selected food appears, no unselected food was added, every quantity is positive, and requested gram totals were preserved. AI-estimated nutrition is never substituted for missing deterministic values.
 
 ### FLEXIBLE
 
@@ -97,7 +98,7 @@ The nutrition system uses:
 - Local ingredient datasets for matching and compatibility checks.
 - Mapping files that classify exact matches, aliases, ambiguous foods, rejected foods, and unmapped foods.
 
-Only reviewed exact or alias mappings can contribute deterministic nutrition. Ambiguous and rejected mappings are surfaced as issues instead of being treated as valid matches.
+Reviewed exact or alias mappings take priority. Conflict-resolved local records can contribute deterministic nutrition only when the resolved record and every contributing raw record contain usable nutrition with no source-validation errors. This prevents resolution from hiding a quarantined raw row. Ambiguous, rejected, conflicting, source-invalid, and nutrition-empty records are excluded from the STRICT chooser.
 
 ## Ingredient Mapping
 
@@ -107,6 +108,7 @@ Ingredient names are normalized before matching. The matching layer distinguishe
 | --- | --- |
 | Verified exact | Can be used for deterministic nutrition. |
 | Verified alias | Can be used for deterministic nutrition with source traceability. |
+| Local exact | Can be used when the local identity is unambiguous and contains usable normalized nutrition. |
 | Ambiguous | Rejected in STRICT because the exact food identity is unclear. |
 | Unmapped | Not used for deterministic nutrition. |
 | Rejected | Explicitly blocked from deterministic nutrition. |
@@ -115,7 +117,7 @@ This is why generic foods such as `rice` can be rejected in STRICT while a more 
 
 ## Nutrition Provenance
 
-Each nutrition result carries a source label and completeness flag:
+Each nutrition result carries a source label and calculation-status flag:
 
 | Source label | Meaning |
 | --- | --- |
@@ -123,16 +125,19 @@ Each nutrition result carries a source label and completeness flag:
 | Estimated nutrition | Nutrition is approximate and not fully verified against the dataset. |
 | Unknown | Source is unavailable. |
 
-The API keeps stable provenance fields for validation and tests. The UI converts them into readable labels.
+The API keeps stable provenance fields for validation and tests. `complete` means all recipe ingredients and available source rows were processed without an error. It does not claim that every nutrient concept exists in the source data. The UI describes this as calculation status rather than complete dietary coverage.
 
 ## Validation And Quarantine
 
 Validation protects against:
 
 - Empty or duplicate ingredients.
+- Multiple aliases that resolve to the same canonical food.
 - Control characters and overly long ingredient names.
+- Misaligned, non-positive, non-mass, or excessive STRICT amounts.
 - Invalid serving counts.
 - Ambiguous dataset matches in STRICT.
+- Generated STRICT recipes that omit selected foods, add unselected foods, or alter requested weights.
 - Incomplete deterministic nutrition in STRICT.
 - Provider output that fails the recipe schema.
 - Nutrient rows with incompatible dimensions or unapproved codes.
@@ -172,15 +177,13 @@ Live recipe generation requires an OpenAI API key. Optional search tooling can u
 ## Request Flow
 
 1. The user submits the recipe builder form.
-2. The frontend validates basic form constraints.
-3. The frontend calls `POST /api/v1/recipes/validate`.
-4. FastAPI validates the Pydantic request and calls the service layer.
-5. The service layer runs mode and ingredient validation.
-6. If validation passes, the frontend calls `POST /api/v1/recipes/generate`.
-7. FastAPI creates a job and returns the job ID.
-8. The frontend polls `GET /api/v1/jobs/{job_id}`.
-9. The backend runs the workflow, normalizes nutrition, validates the recipe schema, and optionally saves the result.
-10. The frontend renders the recipe, nutrition provenance, warnings, allergen observations, and saved status.
+2. The frontend validates form constraints and calls `POST /api/v1/recipes/generate` once.
+3. FastAPI validates the Pydantic request, creates a job, and returns the job ID.
+4. The frontend polls `GET /api/v1/jobs/{job_id}`.
+5. The backend runs deterministic preflight checks and one validation-agent pass.
+6. A four-stage generation crew reuses the accepted validation context.
+7. The backend normalizes nutrition, enforces mode-specific output policy, validates the recipe schema, and optionally saves the result.
+8. The frontend renders the recipe, nutrition provenance, warnings, allergen observations, and saved status.
 
 ## Testing Strategy
 

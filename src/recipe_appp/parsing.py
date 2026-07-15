@@ -27,8 +27,29 @@ _QUANTITY_UNITS = {
     "kg": ("kg", 1000.0),
     "kilogram": ("kg", 1000.0),
     "kilograms": ("kg", 1000.0),
+    "mg": ("mg", 0.001),
+    "milligram": ("mg", 0.001),
+    "milligrams": ("mg", 0.001),
+    "ml": ("ml", None),
+    "milliliter": ("ml", None),
+    "milliliters": ("ml", None),
+    "millilitre": ("ml", None),
+    "millilitres": ("ml", None),
+    "l": ("l", None),
+    "liter": ("l", None),
+    "liters": ("l", None),
+    "litre": ("l", None),
+    "litres": ("l", None),
     "cup": ("cup", None),
     "cups": ("cup", None),
+    "tbsp": ("tbsp", None),
+    "tablespoon": ("tbsp", None),
+    "tablespoons": ("tbsp", None),
+    "tsp": ("tsp", None),
+    "teaspoon": ("tsp", None),
+    "teaspoons": ("tsp", None),
+    "pinch": ("pinch", None),
+    "pinches": ("pinch", None),
 }
 
 
@@ -97,10 +118,11 @@ def _parse_unsigned_number(text: str) -> tuple[float | None, str | None]:
 def parse_ingredient_quantity(value: Any) -> QuantityParseResult:
     """Parse bounded mass or cup quantities without guessing unsupported text.
 
-    Supported text uses a number followed by g, kg, or cup(s). Numbers may be
-    integers, dot/comma decimals, comma-grouped thousands, simple fractions,
-    mixed fractions, or common Unicode vulgar fractions. Dot triplets such as
-    ``1.000`` are rejected as locale-ambiguous.
+    Supported text uses a number followed by a known mass or kitchen-volume unit.
+    Only mass units receive a deterministic gram conversion. Numbers may be integers,
+    dot/comma decimals, comma-grouped thousands, simple fractions, mixed fractions,
+    or common Unicode vulgar fractions. Dot triplets such as ``1.000`` are rejected
+    as locale-ambiguous.
     """
     if not isinstance(value, str):
         return QuantityParseResult(

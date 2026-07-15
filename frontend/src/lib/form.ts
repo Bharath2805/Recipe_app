@@ -5,6 +5,7 @@ export type IngredientDraft = {
   name: string;
   quantity: string;
   unit: string;
+  strictMatch?: string | null;
 };
 
 export type BuilderForm = {
@@ -24,7 +25,38 @@ export type FormIssue = {
 };
 
 const supportedQuantityPattern =
-  /^(?:\d+(?:[.,]\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\s*\/\s*\d+|[¼½¾])\s*(?:g|kg|mg|ml|l|tbsp|tsp|cup|cups|pinch|pinches)?$/i;
+  /^(?:\d+(?:[.,]\d+)?|\d{1,3}(?:,\d{3})+|\d+\s+\d+\s*\/\s*\d+|\d+\s*\/\s*\d+|[¼½¾⅓⅔⅛⅜⅝⅞])\s*(?:g|kg|mg|ml|l|tbsp|tsp|cup|cups|pinch|pinches)?$/i;
+const quantityUnitPattern = /\s*(g|kg|mg|ml|l|tbsp|tsp|cup|cups|pinch|pinches)$/i;
+const strictMassUnits = new Set(["g", "kg", "mg"]);
+const vulgarFractions: Record<string, number> = {
+  "¼": 0.25,
+  "½": 0.5,
+  "¾": 0.75,
+  "⅓": 1 / 3,
+  "⅔": 2 / 3,
+  "⅛": 0.125,
+  "⅜": 0.375,
+  "⅝": 0.625,
+  "⅞": 0.875
+};
+
+function parseQuantityNumber(value: string): number | null {
+  const text = value.replace(quantityUnitPattern, "").trim();
+  if (text in vulgarFractions) return vulgarFractions[text];
+  const mixed = text.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (mixed) {
+    const denominator = Number(mixed[3]);
+    return denominator ? Number(mixed[1]) + Number(mixed[2]) / denominator : null;
+  }
+  const fraction = text.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (fraction) {
+    const denominator = Number(fraction[2]);
+    return denominator ? Number(fraction[1]) / denominator : null;
+  }
+  if (/^[1-9]\d{0,2}(?:,\d{3})+$/.test(text)) return Number(text.replaceAll(",", ""));
+  const number = Number(text.replace(",", "."));
+  return Number.isFinite(number) ? number : null;
+}
 
 export function normalizedIngredientName(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase();
@@ -39,7 +71,11 @@ export function validateQuantity(value: string): FormIssue | null {
   if (["nan", "infinity", "-infinity"].includes(lowered) || /^[-+]?Infinity$/i.test(text)) {
     return { field: "quantity", severity: "error", message: "Quantity must be finite." };
   }
-  if (/^[-]/.test(text) || text === "0") {
+  const fraction = text.match(/(?:^|\s)(\d+)\s*\/\s*(\d+)/);
+  if (fraction && Number(fraction[2]) === 0) {
+    return { field: "quantity", severity: "error", message: "Quantity fraction cannot divide by zero." };
+  }
+  if (/^[-]/.test(text) || /^0+(?:[.,]0+)?(?:\s*[a-z]+)?$/i.test(text) || /^0+\s*\/\s*\d+/.test(text)) {
     return { field: "quantity", severity: "error", message: "Quantity must be positive." };
   }
   if (/\d+\s*-\s*\d+/.test(text) || /\babout\b|\bto taste\b/i.test(text)) {
@@ -49,12 +85,27 @@ export function validateQuantity(value: string): FormIssue | null {
       message: "Approximate quantities are accepted as notes, but deterministic nutrition needs exact weights."
     };
   }
+  const numberPart = text.replace(quantityUnitPattern, "").trim();
+  if ((numberPart.includes(",") && numberPart.includes(".")) || /^\d{1,3}(?:\.\d{3})+$/.test(numberPart)) {
+    return {
+      field: "quantity",
+      severity: "warning",
+      message: "Quantity separators are ambiguous; use a plain decimal value."
+    };
+  }
   if (!supportedQuantityPattern.test(text)) {
     return {
       field: "quantity",
       severity: "warning",
       message: "Quantity format is unusual; the backend will derive validated recipe weights."
     };
+  }
+  const quantity = parseQuantityNumber(text);
+  if (quantity === null || quantity <= 0) {
+    return { field: "quantity", severity: "error", message: "Quantity must be positive." };
+  }
+  if (quantity > 1_000_000) {
+    return { field: "quantity", severity: "error", message: "Quantity exceeds the supported recipe limit." };
   }
   return null;
 }
@@ -69,23 +120,40 @@ export function validateServings(value: string): FormIssue | null {
   if (!Number.isFinite(parsed) || parsed <= 0) {
     return { field: "servings", severity: "error", message: "Servings must be positive and finite." };
   }
+  if (parsed > 10_000) {
+    return { field: "servings", severity: "error", message: "Servings exceed the supported limit." };
+  }
   return null;
 }
 
 export function validateBuilderForm(form: BuilderForm): FormIssue[] {
   const issues: FormIssue[] = [];
   const seen = new Set<string>();
-  const validIngredients = form.ingredients.filter((ingredient) => ingredient.name.trim());
 
-  if (validIngredients.length === 0) {
+  if (form.ingredients.length === 0) {
     issues.push({
       field: "ingredients",
       severity: "error",
       message: "Add at least one ingredient."
     });
   }
+  if (form.ingredients.length > 50) {
+    issues.push({
+      field: "ingredients",
+      severity: "error",
+      message: "A recipe can contain at most 50 requested ingredients."
+    });
+  }
 
-  for (const ingredient of validIngredients) {
+  for (const ingredient of form.ingredients) {
+    if (!ingredient.name.trim()) {
+      issues.push({
+        field: `ingredient-${ingredient.id}`,
+        severity: "error",
+        message: "Ingredient name is required."
+      });
+      continue;
+    }
     const normalized = normalizedIngredientName(ingredient.name);
     if (normalized.length < 2) {
       issues.push({
@@ -108,6 +176,13 @@ export function validateBuilderForm(form: BuilderForm): FormIssue[] {
         message: "Ingredient names cannot contain control characters."
       });
     }
+    if (form.mode === "strict" && ingredient.strictMatch === null) {
+      issues.push({
+        field: `ingredient-${ingredient.id}`,
+        severity: "error",
+        message: "Choose an available ingredient from the Strict list."
+      });
+    }
     if (seen.has(normalized)) {
       issues.push({
         field: `ingredient-${ingredient.id}`,
@@ -118,7 +193,46 @@ export function validateBuilderForm(form: BuilderForm): FormIssue[] {
     seen.add(normalized);
     const quantityIssue = validateQuantity(ingredient.quantity);
     if (quantityIssue) {
-      issues.push({ ...quantityIssue, field: `quantity-${ingredient.id}` });
+      issues.push({
+        ...quantityIssue,
+        field: `quantity-${ingredient.id}`,
+        severity:
+          form.mode === "strict" && quantityIssue.severity === "warning"
+            ? "error"
+            : quantityIssue.severity,
+        message:
+          form.mode === "strict" && quantityIssue.severity === "warning"
+            ? "Strict mode needs an exact numeric quantity."
+            : quantityIssue.message
+      });
+    }
+    if (form.mode === "strict") {
+      const embeddedUnit = ingredient.quantity.trim().match(quantityUnitPattern)?.[1]?.toLocaleLowerCase();
+      const selectedUnit = ingredient.unit.toLocaleLowerCase();
+      const effectiveUnit = embeddedUnit === "cups" ? "cup" : embeddedUnit ?? selectedUnit;
+      if (!strictMassUnits.has(effectiveUnit)) {
+        issues.push({
+          field: `unit-${ingredient.id}`,
+          severity: "error",
+          message: "Strict mode quantities must use g, kg, or mg."
+        });
+      } else if (embeddedUnit && effectiveUnit !== selectedUnit) {
+        issues.push({
+          field: `unit-${ingredient.id}`,
+          severity: "error",
+          message: "The quantity unit must match the selected unit."
+        });
+      } else {
+        const quantity = parseQuantityNumber(ingredient.quantity);
+        const gramsFactor = effectiveUnit === "kg" ? 1000 : effectiveUnit === "mg" ? 0.001 : 1;
+        if (quantity !== null && quantity * gramsFactor > 1_000_000) {
+          issues.push({
+            field: `quantity-${ingredient.id}`,
+            severity: "error",
+            message: "Strict ingredient weight exceeds the supported recipe limit."
+          });
+        }
+      }
     }
   }
 
@@ -136,11 +250,18 @@ export function buildBackendIngredients(form: BuilderForm): string[] {
     .filter(Boolean);
 }
 
+export function buildBackendIngredientAmounts(form: BuilderForm): string[] {
+  return form.ingredients.map((ingredient) => {
+    const quantity = ingredient.quantity.normalize("NFKC").replace(/\u2044/g, "/").trim();
+    return quantityUnitPattern.test(quantity) ? quantity : `${quantity} ${ingredient.unit}`;
+  });
+}
+
 export function parseDietaryPreferences(value: string): string[] {
-  return value
+  return Array.from(new Set(value
     .split(/[,;\n]/)
     .map((item) => item.trim())
-    .filter(Boolean)
+    .filter(Boolean)))
     .slice(0, 20);
 }
 

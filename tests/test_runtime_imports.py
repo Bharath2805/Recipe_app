@@ -14,11 +14,14 @@ def test_package_main_imports_cleanly_without_loose_module_fallbacks():
 def test_package_crew_imports_and_defines_five_stage_workflow():
     module = importlib.import_module("recipe_appp.crew")
     app = module.RecipeAppCrew({"validation_mode": "strict"})
-    workflow = app.crew()
+    validation = app.validation_crew()
+    generation = app.crew()
 
     assert callable(module.create_recipe_crew)
-    assert len(workflow.agents) == 5
-    assert len(workflow.tasks) == 5
+    assert len(validation.agents) == 1
+    assert len(validation.tasks) == 1
+    assert len(generation.agents) == 4
+    assert len(generation.tasks) == 4
 
 
 def test_removed_runtime_module_cannot_be_imported_from_an_archived_path():

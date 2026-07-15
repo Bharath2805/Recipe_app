@@ -98,6 +98,12 @@ class NutritionAggregationResult:
             "servingsUsed": self.servings,
             "servingsFallbackUsed": self.servings_fallback_used,
             "complete": self.complete,
+            "nutrientCount": len(self.nutrients),
+            "nutrientCodes": [str(item.get("label", "")) for item in self.nutrients],
+            "completenessDefinition": (
+                "all recipe ingredients and available source nutrient rows were processed without errors; "
+                "this does not mean every nutrient concept is present in the source data"
+            ),
             "matchedIngredientCount": self.matched_ingredients,
             "missingIngredients": self.missing_ingredients,
             "missingWeightCount": self.missing_weight_count,
@@ -740,6 +746,18 @@ class NutritionAggregator:
                 result.source_records.append({"ingredient": source_key[0], "file": source_key[1]})
                 seen_source_records.add(source_key)
 
+            source_quality_issues = source_record.get("_sourceQualityIssues")
+            if isinstance(source_quality_issues, list):
+                for issue in source_quality_issues:
+                    if isinstance(issue, dict):
+                        result.issues.append(
+                            {
+                                **issue,
+                                "ingredient": food_name,
+                                "sourceFile": str(issue.get("sourceFile", source_file)),
+                            }
+                        )
+
             parsed_weight = parse_weight_grams(ingredient.get("weight"))
             if parsed_weight.value is None:
                 result.missing_weight_count += 1
@@ -753,6 +771,14 @@ class NutritionAggregator:
                 )
                 continue
             if parsed_weight.value == 0:
+                result.issues.append(
+                    {
+                        "severity": "error",
+                        "code": "zero_weight",
+                        "ingredient": food_name,
+                        "message": "ingredient weight must be greater than zero",
+                    }
+                )
                 continue
 
             source_nutrients = source_record.get("nutritionValue")

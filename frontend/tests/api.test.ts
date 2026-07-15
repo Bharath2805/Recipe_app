@@ -1,9 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiClientError, getDataSources, getSystemStatus, validateRecipe } from "../src/lib/api";
+import {
+  ApiClientError,
+  getDataSources,
+  getSystemStatus,
+  searchStrictIngredients,
+  validateRecipe
+} from "../src/lib/api";
 import type { RecipeServiceRequest } from "../src/lib/api";
 
 const validRequest = {
   ingredients: ["apple"],
+  ingredient_amounts: ["100 g"],
   mode: "strict",
   cuisine: "WORLD",
   meal_type: "DINNER",
@@ -76,6 +83,27 @@ describe("API client", () => {
       status: 422,
       message: "Request validation failed."
     } satisfies Partial<ApiClientError>);
+  });
+
+  it("encodes strict ingredient lookup queries and limits", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        request_id: "lookup-test",
+        query: "white rice",
+        items: [],
+        count: 0,
+        total_available: 251,
+        exact_match: null
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await searchStrictIngredients("white rice", 5);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://127.0.0.1:8000/api/v1/ingredients/search?q=white+rice&limit=5",
+      expect.objectContaining({ method: "GET" })
+    );
   });
 
   it("reports invalid JSON as a backend availability error", async () => {

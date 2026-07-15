@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ingredients/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Strict Ingredients */
+        get: operations["search_strict_ingredients_api_v1_ingredients_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -186,6 +203,8 @@ export interface components {
             sources: {
                 [key: string]: unknown;
             }[];
+            /** Strict Ingredient Count */
+            strict_ingredient_count: number;
             /** Validation Issue Count */
             validation_issue_count: number;
             /** Warnings */
@@ -261,6 +280,8 @@ export interface components {
             cuisine: string;
             /** Dietary Preferences */
             dietary_preferences?: string[];
+            /** Ingredient Amounts */
+            ingredient_amounts?: string[];
             /** Ingredients */
             ingredients: string[];
             /**
@@ -334,6 +355,10 @@ export interface components {
             items: {
                 [key: string]: unknown;
             }[];
+            /** Pagination */
+            pagination?: {
+                [key: string]: unknown;
+            };
             /** Request Id */
             request_id: string;
         };
@@ -357,6 +382,44 @@ export interface components {
             saved: boolean;
             /** Saved Id */
             saved_id?: number | null;
+        };
+        /** StrictIngredientLookupResponse */
+        StrictIngredientLookupResponse: {
+            /** Count */
+            count: number;
+            exact_match?: components["schemas"]["StrictIngredientOption"] | null;
+            /** Items */
+            items: components["schemas"]["StrictIngredientOption"][];
+            /** Query */
+            query: string;
+            /** Request Id */
+            request_id: string;
+            /** Total Available */
+            total_available: number;
+        };
+        /** StrictIngredientOption */
+        StrictIngredientOption: {
+            /** Aliases */
+            aliases: string[];
+            /** Food Category */
+            food_category: string;
+            /**
+             * Mapping Status
+             * @enum {string}
+             */
+            mapping_status: "verified_exact" | "verified_alias" | "local_exact";
+            /** Name */
+            name: string;
+            /** Preparation State */
+            preparation_state: string;
+            /** Source */
+            source: string;
+            /** Source Food Id */
+            source_food_id: string;
+            /** Source Food Name */
+            source_food_name: string;
+            /** Value Basis */
+            value_basis: string;
         };
         /** SystemStatusResponse */
         SystemStatusResponse: {
@@ -485,6 +548,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DataSourcesResponse"];
+                };
+            };
+        };
+    };
+    search_strict_ingredients_api_v1_ingredients_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrictIngredientLookupResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

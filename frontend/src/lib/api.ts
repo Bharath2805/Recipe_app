@@ -4,6 +4,8 @@ export type RecipeServiceRequest = components["schemas"]["RecipeServiceRequest"]
 export type ValidationApiResponse = components["schemas"]["ValidationApiResponse"];
 export type GenerationJobResponse = components["schemas"]["GenerationJobResponse"];
 export type DataSourcesResponse = components["schemas"]["DataSourcesResponse"];
+export type StrictIngredientLookupResponse = components["schemas"]["StrictIngredientLookupResponse"];
+export type StrictIngredientOption = components["schemas"]["StrictIngredientOption"];
 export type SavedRecipeResponse = components["schemas"]["SavedRecipeResponse"];
 export type SavedRecipesResponse = components["schemas"]["SavedRecipesResponse"];
 export type SystemStatusResponse = components["schemas"]["SystemStatusResponse"];
@@ -87,6 +89,19 @@ export function getSystemStatus(signal?: AbortSignal): Promise<SystemStatusRespo
 
 export function getDataSources(signal?: AbortSignal): Promise<DataSourcesResponse> {
   return apiFetch<DataSourcesResponse>("/api/v1/data-sources", { method: "GET", signal, timeoutMs: 8_000 });
+}
+
+export function searchStrictIngredients(
+  query: string,
+  limit = 8,
+  signal?: AbortSignal
+): Promise<StrictIngredientLookupResponse> {
+  const parameters = new URLSearchParams({ q: query, limit: String(limit) });
+  return apiFetch<StrictIngredientLookupResponse>(`/api/v1/ingredients/search?${parameters}`, {
+    method: "GET",
+    signal,
+    timeoutMs: 8_000
+  });
 }
 
 export function validateRecipe(
