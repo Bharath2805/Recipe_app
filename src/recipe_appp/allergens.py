@@ -20,6 +20,11 @@ _DAIRY_TERMS = (
     "casein",
     "ghee",
 )
+# Compound dairy words whose dairy root ("milk"/"butter") is not a separate token,
+# so the word-boundary match on the base terms above cannot see them. Only add
+# terms that are unambiguously dairy as whole words (avoiding broad substring rules
+# that would misfire on "butternut", "buttercup", "cheesecloth", etc.).
+_COMPOUND_DAIRY_TERMS = ("buttermilk",)
 _PLANT_MILK_QUALIFIERS = {
     "almond",
     "cashew",
@@ -79,7 +84,7 @@ def classify_dairy_text(value: Any) -> DairyTextFinding:
         trigger = "cream" if "cream of tartar" in text else "butter"
         return DairyTextFinding("false_positive", trigger, original)
 
-    for term in _DAIRY_TERMS:
+    for term in (*_COMPOUND_DAIRY_TERMS, *_DAIRY_TERMS):
         if not _contains_phrase(text, term):
             continue
 
@@ -89,7 +94,7 @@ def classify_dairy_text(value: Any) -> DairyTextFinding:
             return DairyTextFinding("negated", term, original)
 
         words = set(text.split())
-        if term == "milk" and words & _PLANT_MILK_QUALIFIERS:
+        if term in {"milk", "buttermilk"} and words & _PLANT_MILK_QUALIFIERS:
             return DairyTextFinding("plant_alternative", term, original)
         if term == "butter" and words & _NON_DAIRY_BUTTER_QUALIFIERS:
             return DairyTextFinding("false_positive", term, original)

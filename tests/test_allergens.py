@@ -46,3 +46,50 @@ def test_dairy_label_reconciliation_uses_advisory_language_only():
     assert "Potential dairy allergen detected" in warnings[0]
     assert "Requires manual ingredient-label verification" in warnings[0]
     assert "verified" not in warnings[0].casefold()
+
+
+@pytest.mark.parametrize("text", ["buttermilk", "1 cup buttermilk", "cultured buttermilk"])
+def test_buttermilk_compound_is_detected_as_dairy(text):
+    finding = classify_dairy_text(text)
+
+    assert finding.classification == "clear_dairy"
+    assert finding.clear_dairy is True
+    assert finding.trigger == "buttermilk"
+
+
+def test_buttermilk_negation_and_plant_alternative_are_respected():
+    assert classify_dairy_text("buttermilk-free dressing").classification == "negated"
+    assert classify_dairy_text("vegan buttermilk").classification == "plant_alternative"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["butternut squash", "buttercup flowers", "cheesecloth", "milkweed greens"],
+)
+def test_dairy_lookalike_compounds_are_not_flagged(text):
+    # Boundary-safe matching must not misfire on words that merely contain a dairy
+    # root as a substring.
+    assert classify_dairy_text(text).classification == "none"
+
+
+def test_ordinary_milk_and_butter_still_detected():
+    assert classify_dairy_text("whole milk").classification == "clear_dairy"
+    assert classify_dairy_text("salted butter").classification == "clear_dairy"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["coconut buttermilk", "almond buttermilk", "soy buttermilk", "oat buttermilk"],
+)
+def test_plant_based_buttermilk_is_not_dairy(text):
+    # A plant-milk qualifier must apply to the compound term too, not just "milk".
+    assert classify_dairy_text(text).classification == "plant_alternative"
+
+
+def test_plant_buttermilk_preserves_dairy_free_label():
+    cleaned, warnings, _ = reconcile_dairy_free_labels(
+        ["DAIRY_FREE", "MILK_FREE"],
+        [{"food": "coconut buttermilk", "text": "200 ml coconut buttermilk"}],
+    )
+    assert cleaned == ["DAIRY_FREE", "MILK_FREE"]
+    assert warnings == []
