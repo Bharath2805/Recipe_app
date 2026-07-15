@@ -15,6 +15,55 @@ NutriWell Kitchen generates recipes from user-provided ingredients while keeping
 | Nutrition modules | Load local nutrient codes, normalize quantities, calculate deterministic nutrition where possible, and label provenance. |
 | Repository layer | Save and read recipes from temporary local JSON storage with locking and atomic writes. |
 
+## System Data Flow
+
+```mermaid
+flowchart TD
+    User([User])
+    UI[Next.js UI]
+    API[FastAPI API layer]
+    JM[Job Manager - async ThreadPoolExecutor]
+    SVC[Recipe Service - RecipeBackend]
+    CREW[Recipe Crew and Agents]
+    DATA[Dataset and Nutrition Processing]
+    VP[Validation and Provenance]
+    REPO[Recipe Repository]
+    JSON[(Local JSON Storage)]
+
+    User --> UI
+    UI -->|POST /api/v1/recipes/generate| API
+    API --> JM
+    JM --> SVC
+    SVC --> CREW
+    CREW --> DATA
+    DATA --> VP
+    VP --> REPO
+    REPO --> JSON
+```
+
+The write to the repository happens only after the final cancellation checkpoint (see [Job Lifecycle and Retention](#job-lifecycle-and-retention)), so a cancelled job never reaches local storage.
+
+## Asynchronous Polling Flow
+
+```mermaid
+sequenceDiagram
+    participant UI as Next.js UI
+    participant API as FastAPI
+    participant JM as Job Manager
+    UI->>API: POST /api/v1/recipes/generate
+    API->>JM: create job (queued) + submit worker
+    API-->>UI: 202 Accepted { job_id, status }
+    loop poll until terminal
+        UI->>API: GET /api/v1/jobs/{job_id}
+        API->>JM: snapshot (under lock)
+        API-->>UI: { status, stage, result? }
+    end
+    opt user cancels
+        UI->>API: POST /api/v1/jobs/{job_id}/cancel
+        API->>JM: request cancellation (best effort)
+    end
+```
+
 ## Frontend Responsibilities
 
 The frontend is the primary user interface. It provides one main workflow:
@@ -46,6 +95,39 @@ FastAPI exposes the local API contract:
 | `GET /api/v1/recipes/{recipe_id}` | Open one saved local recipe. |
 
 The API uses Pydantic models, request IDs, CORS allowlists, a payload-size limit, structured errors, and redaction of local paths and internal exception details.
+
+## Job Lifecycle and Retention
+
+Generation runs asynchronously in a `_JobManager` backed by a bounded `ThreadPoolExecutor`. Each job moves through a small state machine:
+
+```mermaid
+stateDiagram-v2
+    [*] --> queued
+    queued --> running: worker starts
+    queued --> cancelled: cancel (future cancelled before start)
+    running --> succeeded: generated (and persisted if requested)
+    running --> failed: generation error
+    running --> cancelled: cancel at final checkpoint (nothing persisted)
+    succeeded --> [*]
+    failed --> [*]
+    cancelled --> [*]
+```
+
+Key properties:
+
+- **Snapshot consistency.** The `202` payload from `create()` is captured under the manager lock, so it can never reflect a half-applied state written concurrently by the worker thread.
+- **Deferred persistence.** The worker generates with persistence disabled, then performs a final cancellation check under the lock. Only past that commit point is the recipe persisted. A cancel that arrives before the checkpoint discards the result with nothing written; a cancel after it is a no-op because the result is already committed. This guarantees a cancelled job never leaves a saved recipe.
+- **Cuisine correctness.** Deferred persistence records the cuisine the recipe was actually generated for (in FLEXIBLE mode this is the AI-suggested cuisine, matching the crew's own persistence).
+- **Storage metadata.** `storage_result.attempted` reflects the request's persistence intent even when there is no successful recipe to save, so the async and synchronous paths report consistent metadata.
+- **Retention.** Terminal jobs (`succeeded`, `failed`, `cancelled`) are pruned by a configurable time-to-live and a maximum retained-job count, under the lock. Queued and running jobs are never pruned. This keeps the in-memory store bounded under sustained traffic.
+
+Job state is in-process and non-durable: it is not shared across backend instances and does not survive a restart. A durable job store is part of the [recommended production architecture](#recommended-production-database-architecture).
+
+## Request Handling and Pagination
+
+- **Body-size middleware.** A pure ASGI middleware enforces the 128 KiB limit against the actual bytes received, not just the `Content-Length` header, so a missing, malformed, or dishonest length cannot bypass it. It buffers and replays the body so downstream handlers can still read it. Oversized bodies return `413`; a malformed `Content-Length` returns `400`.
+- **CORS ordering.** The size-limit middleware is registered so that CORS wraps *outside* it; its `413`/`400` rejections still carry `Access-Control-Allow-Origin`, so a browser can read the structured error on a cross-origin request.
+- **Pagination.** `GET /api/v1/recipes` accepts optional `limit` (1–100) and `offset` (≥ 0). With no `limit` it returns the full list (backward compatible). Results are ordered deterministically by ascending id, so pages never drop or duplicate records. The top-level `count` is the total; `pagination` reports `{ limit, offset, count, total, has_more }`. Out-of-range values are rejected with `422`.
 
 ## Service-Layer Responsibilities
 
@@ -87,7 +169,9 @@ FLEXIBLE allows ingredients outside the validated dataset. Recipe and nutrition 
 
 ### FUSION
 
-FUSION uses validated nutrition where it is complete. If deterministic nutrition is incomplete, it returns an explicitly labelled estimate instead of mixing incompatible totals. This prevents double-counting between source data and estimated values.
+FUSION gives the model freedom over cuisine, seasoning, and technique, but not over request identity or quantity. Request-time evidence records whether each ingredient identity is verified and whether its amount is a supported gram mass. After generation, a deterministic audit rejects omitted, duplicated, substituted, or amount-changed requested ingredients and unsafe generated ingredient text. Added ingredients are allowed when explicit, but they make nutrition estimate-only. If the final output says additions were used while omitting them from the ingredient array, the recipe fails rather than receiving misleading nutrition.
+
+Dataset nutrition is used only when every requested identity and user-supplied gram mass is verified, the output preserves them, the model adds nothing, and the final output does not declare an estimate. Otherwise FUSION returns one explicitly labelled whole-recipe estimate and retains the dataset attempt only as provenance evidence. Dataset totals and overlapping model estimates are never added together.
 
 ## Nutrition Data Sources
 
@@ -127,6 +211,8 @@ Each nutrition result carries a source label and calculation-status flag:
 
 The API keeps stable provenance fields for validation and tests. `complete` means all recipe ingredients and available source rows were processed without an error. It does not claim that every nutrient concept exists in the source data. The UI describes this as calculation status rather than complete dietary coverage.
 
+Deterministic totals scale per-100-g source values by user-supplied ingredient mass, consistent with the [USDA FoodData Central calculation model](https://fdc.nal.usda.gov/Foundation_Foods_Documentation/). Cooking yield and nutrient-retention factors are not yet applied, so the metadata reports that limitation even when source processing is complete.
+
 ## Validation And Quarantine
 
 Validation protects against:
@@ -156,9 +242,21 @@ Saved recipes are stored in temporary local JSON storage. The repository layer u
 
 This storage is suitable for local development and review. It is not account-based private user storage.
 
-## Future Database Replacement Point
+## Recommended Production Database Architecture
 
-The `RecipeRepository` boundary is the replacement point for a database. A future implementation can keep the same service contract while replacing local JSON files with PostgreSQL, SQLite, or another durable store.
+Local JSON storage and the in-memory job store are development conveniences, not production infrastructure. A database is a **planned future phase and is not implemented in this branch**. The current design keeps that migration low-risk by isolating persistence behind the `RecipeRepository` boundary.
+
+A reasonable migration path, without changing the service contract:
+
+- **Stable repository interface.** `list_recipes`, `get_recipe`, and `save_recipe` remain the boundary; only the implementation changes, so the service, API, and tests are unaffected.
+- **Relational store.** Replace the JSON repository with PostgreSQL. Manage schema evolution with Alembic migrations.
+- **Transactions.** Persist each saved recipe in a transaction so a failure never leaves partial data (the same guarantee the atomic JSON write provides today).
+- **Indexes.** Add indexes to support recipe listing and pagination (for example an ascending primary key or a `created_at` index) so `limit`/`offset` (or a keyset cursor) stays efficient as the table grows.
+- **Durable job state.** Move job records out of process — for example into Redis or a database table — so job status survives restarts and is shared across instances.
+- **Background workers.** Replace the in-process `ThreadPoolExecutor` with a task queue and workers (Celery, RQ, Dramatiq, or an equivalent) for horizontal scaling.
+- **Compatibility.** These are additive infrastructure changes; none require altering the current mode logic, nutrition provenance, or validation policy.
+
+Until then, the documentation and code treat JSON storage and in-memory jobs as explicitly non-durable and single-instance.
 
 ## Error Handling
 
