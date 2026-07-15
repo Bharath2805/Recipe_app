@@ -37,7 +37,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system description.
 | --- | --- |
 | STRICT | Uses validated ingredient matches and dataset nutrition only. Unknown or ambiguous ingredients are rejected. Nutrition may remain incomplete when reliable source data is unavailable. |
 | FLEXIBLE | Allows ingredients outside the validated dataset. Recipe and nutrition details may contain estimates. Estimated values are approximate. |
-| FUSION | Uses validated data where it is safely available. Uses an explicitly labelled estimate when complete deterministic nutrition is unavailable. Dataset values and estimates are not added together. |
+| FUSION | Lets the model choose a fusion direction more freely when dataset coverage is incomplete. Unsafe, invalid, and non-food inputs are still rejected. Complete dataset matches use deterministic nutrition; incomplete matches use labelled estimates without mixing totals. |
 
 ## Prerequisites
 
