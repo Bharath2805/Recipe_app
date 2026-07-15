@@ -618,9 +618,11 @@ def test_fusion_uses_ai_estimate_when_dataset_match_is_incomplete(
     assert result["nutrition_metadata"]["source"] == "ai_estimate"
     assert "datasetCandidate" in result["nutrition_metadata"]
     assert result["nutrition_metadata"]["nutrientProvenance"] == {"NW-EN-302": "ai_estimate"}
-    assert (
-        result["nutrition_metadata"]["ingredientProvenance"][0]["source"] == "ai_estimate_required"
-    )
+    # Whole-recipe estimate: the ingredient's nutritional source matches the
+    # nutrients (ai_estimate), while its unverified request status is preserved.
+    provenance_entry = result["nutrition_metadata"]["ingredientProvenance"][0]
+    assert provenance_entry["source"] == "ai_estimate"
+    assert provenance_entry["requestVerified"] is False
     assert result["nutrition_metadata"]["complete"] is False
 
 
@@ -639,6 +641,10 @@ def test_fusion_uses_dataset_only_when_every_ingredient_matches(
     assert result["success"] is True
     assert result["nutrition_metadata"]["source"] == "dataset_derived"
     assert {item["source"] for item in result["recipe_data"]["nutrients"]} == {"dataset_derived"}
+    # Ingredient-level provenance is consistent with the emitted dataset nutrients.
+    provenance = result["nutrition_metadata"]["ingredientProvenance"]
+    assert provenance and {item["source"] for item in provenance} == {"dataset_derived"}
+    assert all(item["requestVerified"] is True for item in provenance)
 
 
 def test_fusion_tracks_mixed_ingredient_provenance_without_double_counting_full_recipe_ai(
@@ -677,9 +683,13 @@ def test_fusion_tracks_mixed_ingredient_provenance_without_double_counting_full_
     metadata = result["nutrition_metadata"]
 
     assert result["success"] is True
-    assert {item["source"] for item in metadata["ingredientProvenance"]} == {
-        "dataset_derived",
-        "ai_estimate_required",
+    # Whole-recipe estimate: every ingredient's nutritional source matches the
+    # emitted nutrients (ai_estimate) instead of contradicting them...
+    assert {item["source"] for item in metadata["ingredientProvenance"]} == {"ai_estimate"}
+    # ...while the mixed request/dataset-match provenance is still tracked per item.
+    assert {item["requestVerified"] for item in metadata["ingredientProvenance"]} == {
+        True,
+        False,
     }
     assert {item["source"] for item in result["recipe_data"]["nutrients"]} == {"ai_estimate"}
     assert result["recipe_data"]["nutrients"][0]["quantity"] == 100

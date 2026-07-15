@@ -1719,13 +1719,16 @@ class RecipeAppCrew:
                     for issue in issues
                 )
             )
+            # Note: per-ingredient nutritional ``source`` is stamped by the caller
+            # to match the actual emitted nutrients. Here we only record request/
+            # dataset-match provenance (``matchType`` and ``requestVerified``), so
+            # the two never contradict each other.
             provenance.append(
                 {
                     "ingredient": detail["food"],
                     "requestedIngredient": (
                         request_item.get("requested_name") if request_item else None
                     ),
-                    "source": "dataset_derived" if request_verified else "ai_estimate_required",
                     "matchType": (
                         request_item.get("match_status") if request_item else "generated_addition"
                     ),
@@ -1808,7 +1811,9 @@ class RecipeAppCrew:
             metadata["strategy"] = "request_verified_dataset_aggregation"
             metadata["verificationScope"] = "request identity and user-supplied mass"
             metadata["weightBasis"] = "user_supplied_mass"
-            metadata["ingredientProvenance"] = audit["ingredientProvenance"]
+            metadata["ingredientProvenance"] = [
+                {**entry, "source": "dataset_derived"} for entry in audit["ingredientProvenance"]
+            ]
             metadata["nutrientProvenance"] = {
                 item["label"]: "dataset_derived" for item in dataset_nutrients
             }
@@ -1830,7 +1835,12 @@ class RecipeAppCrew:
             metadata["mode"] = "fusion"
             metadata["verified"] = False
             metadata["estimateReasons"] = list(dict.fromkeys(estimate_reasons))
-            metadata["ingredientProvenance"] = audit["ingredientProvenance"]
+            # Whole-recipe estimate: every nutrient is an AI estimate, so every
+            # ingredient's nutritional source is too. Dataset-match provenance is
+            # preserved separately via each entry's ``requestVerified``/``matchType``.
+            metadata["ingredientProvenance"] = [
+                {**entry, "source": "ai_estimate"} for entry in audit["ingredientProvenance"]
+            ]
             metadata["nutrientProvenance"] = {item["label"]: "ai_estimate" for item in nutrients}
             metadata["datasetCandidate"] = dataset_result.metadata()
             metadata["calculationLimitations"] = [
