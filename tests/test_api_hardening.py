@@ -1,0 +1,184 @@
+from __future__ import annotations
+
+import threading
+import time
+
+import pytest
+
+from recipe_appp.api import _JobManager, mocked_recipe_request
+from recipe_appp.service import RecipeServiceResponse, StorageResult
+
+TERMINAL = {"succeeded", "failed", "cancelled"}
+
+
+# --------------------------------------------------------------------------- #
+# Test doubles                                                                #
+# --------------------------------------------------------------------------- #
+class _ControlledBackend:
+    """Backend double whose generation can be paused on a gate.
+
+    Records generate/persist calls so tests can assert that persistence is
+    deferred until after the final cancellation check.
+    """
+
+    def __init__(self, *, gate: threading.Event | None = None) -> None:
+        self.generate_calls = 0
+        self.persist_calls = 0
+        self.gate = gate
+        self.entered = threading.Event()
+
+    def generate(self, request) -> RecipeServiceResponse:
+        self.generate_calls += 1
+        self.entered.set()
+        if self.gate is not None:
+            assert self.gate.wait(timeout=5), "generation gate was never released"
+        return RecipeServiceResponse(
+            status="complete",
+            mode=request.mode,
+            recipe={"title": "Controlled"},
+            storage_result=StorageResult(attempted=False, saved=False),
+        )
+
+    def persist(self, request, response: RecipeServiceResponse) -> RecipeServiceResponse:
+        self.persist_calls += 1
+        return response.model_copy(
+            update={"storage_result": StorageResult(attempted=True, saved=True, saved_id=42)}
+        )
+
+
+class _Clock:
+    """Deterministic, manually-advanced monotonic clock for retention tests."""
+
+    def __init__(self) -> None:
+        self.t = 0.0
+
+    def __call__(self) -> float:
+        return self.t
+
+    def advance(self, seconds: float = 1.0) -> None:
+        self.t += seconds
+
+
+def _wait_terminal(manager: _JobManager, job_id: str, timeout: float = 5.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        snapshot = manager.get(job_id)
+        if snapshot is not None and snapshot.status in TERMINAL:
+            return snapshot
+        time.sleep(0.01)
+    raise AssertionError("job did not reach a terminal state")
+
+
+# --------------------------------------------------------------------------- #
+# create() snapshot is taken under the lock                                    #
+# --------------------------------------------------------------------------- #
+def test_create_returns_a_coherent_snapshot_under_lock():
+    gate = threading.Event()
+    backend = _ControlledBackend(gate=gate)
+    manager = _JobManager(backend_factory=lambda: backend, max_workers=1)
+    try:
+        snapshot = manager.create("rid", mocked_recipe_request(persist=False))
+        # The initial payload must be internally consistent: an active state that
+        # advertises itself as cancellable, never a torn mix.
+        assert snapshot.status in {"queued", "running"}
+        assert snapshot.cancellable is True
+        assert snapshot.job_id
+        assert snapshot.result is None
+    finally:
+        gate.set()
+        manager._executor.shutdown(wait=True)
+
+
+# --------------------------------------------------------------------------- #
+# Terminal-job retention (TTL + max count); active jobs never pruned           #
+# --------------------------------------------------------------------------- #
+def test_terminal_jobs_expire_after_ttl():
+    clock = _Clock()
+    manager = _JobManager(
+        backend_factory=_ControlledBackend,
+        max_workers=1,
+        completed_ttl_seconds=100.0,
+        clock=clock,
+    )
+    snapshot = manager.create("rid", mocked_recipe_request(persist=False))
+    _wait_terminal(manager, snapshot.job_id)
+
+    assert manager.get(snapshot.job_id) is not None  # fresh terminal job retained
+    clock.advance(101)
+    assert manager.get(snapshot.job_id) is None  # expired past the TTL
+
+
+def test_completed_jobs_are_capped_by_max_count():
+    clock = _Clock()
+    manager = _JobManager(
+        backend_factory=_ControlledBackend,
+        max_workers=1,
+        max_completed_jobs=2,
+        completed_ttl_seconds=1e9,
+        clock=clock,
+    )
+    job_ids = []
+    for index in range(4):
+        clock.advance(1)  # distinct finished_at values for deterministic ordering
+        snapshot = manager.create(f"rid-{index}", mocked_recipe_request(persist=False))
+        _wait_terminal(manager, snapshot.job_id)
+        job_ids.append(snapshot.job_id)
+
+    manager.get(job_ids[-1])  # trigger a final prune pass
+    present = [job_id for job_id in job_ids if manager.get(job_id) is not None]
+    assert present == job_ids[-2:]  # only the two most-recent terminal jobs survive
+
+
+def test_active_jobs_are_never_pruned():
+    clock = _Clock()
+    gate = threading.Event()
+    backend = _ControlledBackend(gate=gate)
+    manager = _JobManager(
+        backend_factory=lambda: backend,
+        max_workers=1,
+        max_completed_jobs=0,
+        completed_ttl_seconds=1.0,
+        clock=clock,
+    )
+    try:
+        snapshot = manager.create("rid", mocked_recipe_request(persist=False))
+        assert backend.entered.wait(timeout=5)  # running, blocked on the gate
+
+        clock.advance(10_000)  # far beyond any TTL
+        live = manager.get(snapshot.job_id)
+        assert live is not None and live.status == "running"
+    finally:
+        gate.set()
+        manager._executor.shutdown(wait=True)
+
+
+@pytest.mark.concurrency
+def test_job_manager_is_thread_safe_under_concurrent_access():
+    manager = _JobManager(backend_factory=_ControlledBackend, max_workers=4, max_completed_jobs=8)
+    errors: list[Exception] = []
+
+    def worker() -> None:
+        try:
+            for _ in range(15):
+                snapshot = manager.create("rid", mocked_recipe_request(persist=False))
+                manager.get(snapshot.job_id)
+                manager.cancel(snapshot.job_id)
+        except Exception as exc:  # pragma: no cover - failure path
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker) for _ in range(6)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    # Primary assertion: no lost-update, KeyError, or deadlock under contention.
+    assert errors == []
+
+    # Drain in-flight jobs, then trigger one prune pass so the retention bound is
+    # evaluated when every job has reached a terminal state.
+    manager._executor.shutdown(wait=True)
+    manager.get("prune-trigger")
+    with manager._lock:
+        terminal = [job for job in manager._jobs.values() if job.status in TERMINAL]
+    assert len(terminal) <= 8

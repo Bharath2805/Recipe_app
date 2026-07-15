@@ -5,10 +5,11 @@ import math
 import os
 import threading
 import uuid
+from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from copy import deepcopy
 from datetime import datetime, timezone
-from time import sleep
+from time import monotonic, sleep
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response, status
@@ -925,6 +926,9 @@ class _JobRecord:
         self.error: ApiError | None = None
         self.future: Future[RecipeServiceResponse] | None = None
         self.cancel_requested = False
+        # Monotonic timestamp set when the job reaches a terminal state; drives
+        # retention pruning. None while queued or running.
+        self.finished_at: float | None = None
 
     def snapshot(self) -> GenerationJobResponse:
         return GenerationJobResponse(
@@ -949,21 +953,44 @@ class _JobRecord:
         )
 
 
+_TERMINAL_JOB_STATES: frozenset[str] = frozenset({"succeeded", "failed", "cancelled"})
+
+
 class _JobManager:
-    def __init__(self) -> None:
-        self._executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="recipe-api")
+    def __init__(
+        self,
+        *,
+        backend_factory: Callable[[], RecipeBackend] | None = None,
+        max_workers: int = 2,
+        max_completed_jobs: int = 256,
+        completed_ttl_seconds: float = 3600.0,
+        clock: Callable[[], float] = monotonic,
+    ) -> None:
+        self._executor = ThreadPoolExecutor(
+            max_workers=max_workers, thread_name_prefix="recipe-api"
+        )
         self._jobs: dict[str, _JobRecord] = {}
         self._lock = threading.Lock()
+        # Resolved lazily so a module-level monkeypatch of ``_backend`` (used in
+        # tests) still takes effect; callers may inject a factory explicitly.
+        self._backend_factory = backend_factory
+        self._max_completed_jobs = max_completed_jobs
+        self._completed_ttl_seconds = completed_ttl_seconds
+        self._clock = clock
 
     def create(self, request_id: str, request: RecipeServiceRequest) -> GenerationJobResponse:
         job = _JobRecord(job_id=uuid.uuid4().hex, request_id=request_id, request=request)
         with self._lock:
+            self._prune_locked()
             self._jobs[job.job_id] = job
             job.future = self._executor.submit(self._run, job.job_id)
-        return job.snapshot()
+            # Snapshot under the lock so the returned 202 payload can never reflect
+            # a half-applied state written concurrently by the worker thread.
+            return job.snapshot()
 
     def get(self, job_id: str) -> GenerationJobResponse | None:
         with self._lock:
+            self._prune_locked()
             job = self._jobs.get(job_id)
             return job.snapshot() if job else None
 
@@ -976,10 +1003,43 @@ class _JobManager:
                 return job.snapshot()
             job.cancel_requested = True
             if job.future is not None and job.future.cancel():
-                job.status = "cancelled"
-                job.stage = "cancelled"
-                job.updated_at = _utc_now()
+                self._mark_terminal_locked(job, "cancelled", "cancelled")
             return job.snapshot()
+
+    def _mark_terminal_locked(
+        self, job: _JobRecord, status: JobState, stage: GenerationStage
+    ) -> None:
+        job.status = status
+        job.stage = stage
+        job.updated_at = _utc_now()
+        job.finished_at = self._clock()
+
+    def _prune_locked(self) -> None:
+        """Drop terminal jobs past the TTL or beyond the retained-count cap.
+
+        Must run under ``self._lock``. Queued and running jobs are never pruned.
+        """
+        now = self._clock()
+        expired = [
+            job_id
+            for job_id, record in self._jobs.items()
+            if record.status in _TERMINAL_JOB_STATES
+            and record.finished_at is not None
+            and now - record.finished_at >= self._completed_ttl_seconds
+        ]
+        for job_id in expired:
+            del self._jobs[job_id]
+
+        terminal = [
+            (job_id, record.finished_at or 0.0)
+            for job_id, record in self._jobs.items()
+            if record.status in _TERMINAL_JOB_STATES
+        ]
+        overflow = len(terminal) - self._max_completed_jobs
+        if overflow > 0:
+            terminal.sort(key=lambda item: item[1])  # oldest finished first
+            for job_id, _ in terminal[:overflow]:
+                del self._jobs[job_id]
 
     def _set_stage(self, job: _JobRecord, stage: GenerationStage) -> None:
         job.stage = stage
@@ -989,33 +1049,30 @@ class _JobManager:
         with self._lock:
             job = self._jobs[job_id]
             if job.cancel_requested:
-                job.status = "cancelled"
-                job.stage = "cancelled"
-                job.updated_at = _utc_now()
+                self._mark_terminal_locked(job, "cancelled", "cancelled")
                 raise RuntimeError("Job cancelled before start")
             job.status = "running"
             self._set_stage(job, "validating request")
         try:
-            backend = _backend()
+            backend = (self._backend_factory or _backend)()
             with self._lock:
                 if job.cancel_requested:
-                    job.status = "cancelled"
-                    self._set_stage(job, "cancelled")
+                    self._mark_terminal_locked(job, "cancelled", "cancelled")
                     raise RuntimeError("Job cancelled")
                 self._set_stage(job, "matching ingredients")
                 self._set_stage(job, "generating recipe")
             response = backend.generate(job.request)
             with self._lock:
                 if job.cancel_requested:
-                    job.status = "cancelled"
                     job.result = None
-                    self._set_stage(job, "cancelled")
+                    self._mark_terminal_locked(job, "cancelled", "cancelled")
                     raise RuntimeError("Job cancelled")
                 self._set_stage(job, "reviewing recipe")
                 self._set_stage(job, "processing nutrition")
                 self._set_stage(job, "formatting result")
                 job.result = response
                 job.status = "succeeded" if response.successful else "failed"
+                job.finished_at = self._clock()
                 self._set_stage(job, "completed" if response.successful else "failed")
             return response
         except Exception as exc:
@@ -1028,7 +1085,7 @@ class _JobManager:
                         message="Recipe generation failed without exposing internal details.",
                         details={"type": exc.__class__.__name__},
                     )
-                    self._set_stage(job, "failed")
+                    self._mark_terminal_locked(job, "failed", "failed")
             raise
 
 
