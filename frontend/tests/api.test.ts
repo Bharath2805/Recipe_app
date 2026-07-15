@@ -106,15 +106,15 @@ describe("API client", () => {
     );
   });
 
-  it("reports invalid JSON as a backend availability error", async () => {
+  it("distinguishes invalid JSON from a network availability error", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(new Response("<html>not json</html>", { status: 200 }))
     );
 
     await expect(getDataSources()).rejects.toMatchObject({
-      code: "backend_unavailable",
-      status: 0
+      code: "invalid_response",
+      status: 200
     });
   });
 

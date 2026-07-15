@@ -35,10 +35,18 @@ type FetchOptions = RequestInit & {
 
 async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), options.timeoutMs ?? 20_000);
+  let timedOut = false;
+  const timeout = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, options.timeoutMs ?? 20_000);
   const externalSignal = options.signal;
   const abortFromExternal = () => controller.abort();
-  externalSignal?.addEventListener("abort", abortFromExternal, { once: true });
+  if (externalSignal?.aborted) {
+    controller.abort();
+  } else {
+    externalSignal?.addEventListener("abort", abortFromExternal, { once: true });
+  }
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
@@ -50,7 +58,17 @@ async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T>
       }
     });
     const text = await response.text();
-    const payload = text ? (JSON.parse(text) as unknown) : null;
+    let payload: unknown = null;
+    if (text) {
+      try {
+        payload = JSON.parse(text) as unknown;
+      } catch {
+        throw new ApiClientError("The recipe service returned an unreadable response.", {
+          code: "invalid_response",
+          status: response.status
+        });
+      }
+    }
     if (!response.ok) {
       const error = payload as {
         error?: { code?: string; message?: string; details?: unknown };
@@ -67,10 +85,13 @@ async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T>
       throw error;
     }
     if (error instanceof DOMException && error.name === "AbortError") {
-      throw new ApiClientError("The request timed out or was cancelled.", {
-        code: "request_cancelled",
-        status: 0
-      });
+      throw new ApiClientError(
+        timedOut ? "The request took too long." : "The request was cancelled.",
+        {
+          code: timedOut ? "request_timeout" : "request_cancelled",
+          status: 0
+        }
+      );
     }
     throw new ApiClientError("The backend is unavailable or returned invalid JSON.", {
       code: "backend_unavailable",

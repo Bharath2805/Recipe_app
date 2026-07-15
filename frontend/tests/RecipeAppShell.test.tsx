@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RecipeAppShell } from "../src/components/RecipeAppShell";
@@ -105,6 +105,28 @@ const strictOptions = [
   }
 ] as const;
 
+function strictLookupResponse(query: string) {
+  const normalized = query.trim().toLocaleLowerCase();
+  const items = strictOptions.filter((option) =>
+    [option.name, ...option.aliases].some((label) =>
+      label.toLocaleLowerCase().includes(normalized)
+    )
+  );
+  const exactMatch = strictOptions.find((option) =>
+    [option.name, ...option.aliases].some(
+      (label) => label.toLocaleLowerCase() === normalized
+    )
+  );
+  return {
+    request_id: "lookup-test",
+    query,
+    items,
+    count: items.length,
+    total_available: 251,
+    exact_match: exactMatch ?? null
+  };
+}
+
 const successfulJob = {
   request_id: "test",
   job_id: "job-1",
@@ -137,32 +159,30 @@ const successfulJob = {
   error: null
 };
 
+const estimatedJob = {
+  ...successfulJob,
+  status: "succeeded",
+  result: {
+    ...successfulJob.result,
+    status: "partial",
+    mode: "fusion",
+    nutrition: successfulJob.result.nutrition.map((item) => ({
+      ...item,
+      source: "ai_estimate"
+    })),
+    nutrition_provenance: { source: "ai_estimate", complete: false },
+    nutrition_complete: false
+  }
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   apiMocks.getSystemStatus.mockResolvedValue(defaultStatus);
   apiMocks.getDataSources.mockResolvedValue(defaultSources);
   apiMocks.getSavedRecipes.mockResolvedValue(saved);
-  apiMocks.searchStrictIngredients.mockImplementation((query: string) => {
-    const normalized = query.trim().toLocaleLowerCase();
-    const items = strictOptions.filter((option) =>
-      [option.name, ...option.aliases].some((label) =>
-        label.toLocaleLowerCase().includes(normalized)
-      )
-    );
-    const exactMatch = strictOptions.find((option) =>
-      [option.name, ...option.aliases].some(
-        (label) => label.toLocaleLowerCase() === normalized
-      )
-    );
-    return Promise.resolve({
-      request_id: "lookup-test",
-      query,
-      items,
-      count: items.length,
-      total_available: 251,
-      exact_match: exactMatch ?? null
-    });
-  });
+  apiMocks.searchStrictIngredients.mockImplementation((query: string) =>
+    Promise.resolve(strictLookupResponse(query))
+  );
   apiMocks.validateRecipe.mockResolvedValue({
     request_id: "test",
     response: {
@@ -183,13 +203,15 @@ beforeEach(() => {
 });
 
 describe("RecipeAppShell", () => {
-  it("renders the primary sections and data-source status", async () => {
+  it("renders the primary workspace and keeps healthy connectivity silent", async () => {
     render(<RecipeAppShell />);
 
-    expect(screen.getByRole("heading", { name: /build recipes with nutrition provenance/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "NutriWell Kitchen" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Mode" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ingredients" })).toBeInTheDocument();
-    await expect(screen.findByText(/curated nutrition data is loaded/i)).resolves.toBeInTheDocument();
+    await expect(screen.findByText("251 ingredients available in Strict")).resolves.toBeInTheDocument();
+    expect(screen.queryByText("Backend ready")).not.toBeInTheDocument();
+    expect(screen.queryByText("Network online")).not.toBeInTheDocument();
   });
 
   it("blocks duplicate ingredients before calling the backend", async () => {
@@ -221,6 +243,18 @@ describe("RecipeAppShell", () => {
         ingredient_amounts: ["100 g", "200 g"]
       })
     );
+  });
+
+  it("labels Fusion estimates as not dataset verified", async () => {
+    const user = userEvent.setup();
+    apiMocks.getJob.mockResolvedValueOnce(estimatedJob);
+    render(<RecipeAppShell />);
+
+    await user.click(screen.getByRole("button", { name: /generate recipe/i }));
+
+    expect(await screen.findByText("Estimate only")).toBeInTheDocument();
+    expect(screen.getByText("Not dataset verified")).toBeInTheDocument();
+    expect(screen.getAllByText("Estimated nutrition").length).toBeGreaterThan(0);
   });
 
   it("offers and selects a verified strict ingredient", async () => {
@@ -287,11 +321,104 @@ describe("RecipeAppShell", () => {
 
   it("shows backend availability failures without throwing", async () => {
     apiMocks.getSystemStatus.mockRejectedValueOnce(new Error("offline"));
+    apiMocks.searchStrictIngredients
+      .mockRejectedValueOnce(new Error("lookup offline"))
+      .mockRejectedValueOnce(new Error("lookup offline"))
+      .mockImplementation((query: string) => Promise.resolve(strictLookupResponse(query)));
+    const user = userEvent.setup();
     render(<RecipeAppShell />);
 
+    expect(await screen.findByText("Recipe service unavailable")).toBeInTheDocument();
+    expect(screen.getByText("offline")).toBeInTheDocument();
+    expect(await screen.findAllByText("Strict lookup unavailable.")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Generate recipe" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Check again" }));
     await waitFor(() => {
-      expect(screen.getByText("Some backend information is unavailable.")).toBeInTheDocument();
+      expect(screen.queryByText("Recipe service unavailable")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Generate recipe" })).toBeEnabled();
     });
+    await waitFor(() => {
+      expect(screen.queryByText("Strict lookup unavailable.")).not.toBeInTheDocument();
+    });
+  });
+
+  it("shows animated cooking progress while a job is active", async () => {
+    const user = userEvent.setup();
+    apiMocks.getJob.mockImplementation(() => new Promise(() => undefined));
+    render(<RecipeAppShell />);
+
+    await user.click(screen.getByRole("button", { name: /generate recipe/i }));
+
+    const generation = screen.getByRole("region", { name: "Generation" });
+    expect(await within(generation).findByText("Warming up the kitchen")).toBeInTheDocument();
+    expect(within(generation).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "5");
+    expect(screen.getByRole("button", { name: "Cooking recipe" })).toBeDisabled();
+  });
+
+  it("keeps saved-recipe failures scoped and retryable", async () => {
+    const user = userEvent.setup();
+    apiMocks.getSavedRecipes.mockRejectedValueOnce(new Error("Saved storage unavailable."));
+    render(<RecipeAppShell />);
+
+    expect(await screen.findByText("Saved recipes could not be loaded")).toBeInTheDocument();
+    expect(screen.queryByText("Recipe could not start")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Reload saved recipes" }));
+    await waitFor(() => {
+      expect(screen.queryByText("Saved recipes could not be loaded")).not.toBeInTheDocument();
+    });
+  });
+
+  it("retries a failed Strict ingredient lookup in place", async () => {
+    const user = userEvent.setup();
+    let chickenAttempts = 0;
+    apiMocks.searchStrictIngredients.mockImplementation((query: string) => {
+      if (query === "chicken" && chickenAttempts++ === 0) {
+        return Promise.reject(new Error("Lookup interrupted."));
+      }
+      return Promise.resolve(strictLookupResponse(query));
+    });
+    render(<RecipeAppShell />);
+
+    const ingredient = screen.getByLabelText("Ingredient 1");
+    await user.clear(ingredient);
+    await user.type(ingredient, "chicken");
+    expect(await screen.findByText("Strict lookup unavailable.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Retry Strict ingredient lookup" }));
+    expect(
+      await screen.findByRole("option", { name: /Chicken breast, raw, skinless and boneless/i })
+    ).toBeInTheDocument();
+  });
+
+  it("offers a clean retry when generation cannot start", async () => {
+    const user = userEvent.setup();
+    apiMocks.startGeneration.mockRejectedValueOnce(new Error("Start failed."));
+    render(<RecipeAppShell />);
+
+    await user.click(screen.getByRole("button", { name: /generate recipe/i }));
+    expect(await screen.findByText("Recipe could not start")).toBeInTheDocument();
+    expect(screen.getByText("Start failed.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Apple Provenance Bowl" })).toBeInTheDocument();
+  });
+
+  it("recovers progress after a cancellation request fails", async () => {
+    const user = userEvent.setup();
+    apiMocks.getJob
+      .mockImplementationOnce(() => new Promise(() => undefined))
+      .mockResolvedValueOnce(successfulJob);
+    apiMocks.cancelJob.mockRejectedValueOnce(new Error("Cancel failed."));
+    render(<RecipeAppShell />);
+
+    await user.click(screen.getByRole("button", { name: /generate recipe/i }));
+    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(await screen.findByText("Cancellation did not complete")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Resume progress" }));
+    expect(await screen.findByRole("heading", { name: "Apple Provenance Bowl" })).toBeInTheDocument();
   });
 
   it("shows a repeated generation failure message only once", async () => {

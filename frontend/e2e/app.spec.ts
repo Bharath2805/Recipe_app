@@ -22,8 +22,10 @@ test("root loads with accessible landmarks and no console errors", async ({ page
   const errors = await collectConsoleErrors(page);
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /build recipes with nutrition provenance/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "NutriWell Kitchen" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Mode" })).toBeVisible();
+  await expect(page.getByText("Backend ready")).toHaveCount(0);
+  await expect(page.getByText("Network online")).toHaveCount(0);
   const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
 
   expect(accessibilityScanResults.violations).toEqual([]);
@@ -107,16 +109,58 @@ test("flexible flow labels AI-estimated nutrition", async ({ page }) => {
   await expect(page.getByText(flexibleEstimateWarning)).toBeVisible();
 });
 
-test("generation loading state disables duplicate submit and then clears", async ({ page }) => {
+test("fusion keeps an ambiguous ingredient but labels nutrition as estimate-only", async ({ page }) => {
   await page.goto("/");
-  const generate = page.getByRole("button", { name: /generate recipe/i });
+  await page.getByRole("radio", { name: /FUSION/i }).click();
+  await page.getByRole("textbox", { name: "Ingredient 2" }).fill("rice");
+  await page.getByRole("button", { name: /generate recipe/i }).click();
+
+  await expect(page.getByRole("heading", { name: recipeTitle })).toBeVisible();
+  await expect(page.getByText("Estimate only")).toBeVisible();
+  await expect(page.getByText("Not dataset verified")).toBeVisible();
+  await expect(page.getByText("Estimated nutrition").first()).toBeVisible();
+});
+
+test("generation loading state disables duplicate submit and then clears", async ({ page }) => {
+  await page.route("http://127.0.0.1:8000/api/v1/recipes/generate", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  await page.route("http://127.0.0.1:8000/api/v1/jobs/*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.continue();
+  });
+  await page.goto("/");
+  const generate = page.locator('button[type="submit"]');
 
   await generate.click();
 
+  const generation = page.getByRole("region", { name: "Generation" });
   await expect(generate).toBeDisabled();
-  await expect(page.getByText(/Validating ingredients|Matching nutrition data|Creating the recipe/i).first()).toBeVisible();
+  await expect(generation.getByRole("progressbar", { name: "Recipe generation progress" })).toBeVisible();
+  await expect(generation.locator(".cooking-pot")).toBeVisible();
+  await expect(
+    generation.getByText(
+      /Warming up the kitchen|Checking ingredients|Matching nutrition|Building the recipe|Reviewing the result|Calculating nutrition|Plating the result/i
+    )
+  ).toBeVisible();
   await expect(page.getByRole("heading", { name: recipeTitle })).toBeVisible();
   await expect(generate).toBeEnabled();
+});
+
+test("generation outage stays scoped and offers a retry", async ({ page }) => {
+  await page.route("http://127.0.0.1:8000/api/v1/recipes/generate", (route) =>
+    route.abort("connectionfailed")
+  );
+  await page.goto("/");
+
+  await page.getByRole("button", { name: /generate recipe/i }).click();
+
+  const error = page.getByRole("alert").filter({ hasText: "Recipe could not start" });
+  await expect(error).toBeVisible();
+  await expect(error).toContainText("We could not reach the recipe service");
+  await expect(error.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(page.getByText(/backend_unavailable|invalid json/i)).toHaveCount(0);
 });
 
 test("mobile layout avoids horizontal overflow", async ({ page, isMobile }) => {

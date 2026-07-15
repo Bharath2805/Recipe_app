@@ -2,17 +2,29 @@
 
 import {
   AlertTriangle,
+  Blend,
+  ChefHat,
   CheckCircle2,
+  CircleCheck,
+  CircleDashed,
   ClipboardList,
+  CloudOff,
+  CookingPot,
   Database,
+  Flame,
   Loader2,
   Plus,
   RefreshCw,
   RotateCcw,
   Search,
-  Send,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
   Square,
-  Trash2
+  Trash2,
+  WifiOff,
+  X,
+  type LucideIcon
 } from "lucide-react";
 import {
   type FormEvent,
@@ -67,22 +79,67 @@ const cuisineOptions = [
 
 const mealTypeOptions = ["DINNER", "LUNCH", "BREAKFAST", "SNACK", "BRUNCH", "TEATIME"];
 
-const modeCopy: Record<RecipeMode, { title: string; body: string; warning: string }> = {
+const modeCopy: Record<
+  RecipeMode,
+  { title: string; body: string; warning: string; icon: LucideIcon }
+> = {
   strict: {
     title: "Strict",
     body: "Uses validated ingredient matches and dataset nutrition only.",
-    warning: "Unknown or ambiguous ingredients are rejected."
+    warning: "Unknown or ambiguous ingredients are rejected.",
+    icon: ShieldCheck
   },
   flexible: {
     title: "Flexible",
     body: "Allows ingredients outside the validated dataset.",
-    warning: "Recipe and nutrition details may include estimates."
+    warning: "Recipe and nutrition details may include estimates.",
+    icon: SlidersHorizontal
   },
   fusion: {
     title: "Fusion",
-    body: "Lets the recipe model choose a fusion direction.",
-    warning: "Dataset values are used where safe; gaps are labelled as estimates."
+    body: "AI chooses the cuisine and technique while your ingredients and quantities stay traceable.",
+    warning: "Dataset nutrition requires verified identities and gram weights; otherwise the whole recipe is labelled as an estimate.",
+    icon: Blend
   }
+};
+
+const generationSteps = [
+  {
+    stage: "validating request",
+    label: "Checking ingredients",
+    detail: "Reviewing names, quantities, and mode rules."
+  },
+  {
+    stage: "matching ingredients",
+    label: "Matching nutrition",
+    detail: "Connecting each ingredient to its safest available source."
+  },
+  {
+    stage: "generating recipe",
+    label: "Building the recipe",
+    detail: "Turning your selected ingredients into a practical dish."
+  },
+  {
+    stage: "reviewing recipe",
+    label: "Reviewing the result",
+    detail: "Checking completeness, quantities, and preparation steps."
+  },
+  {
+    stage: "processing nutrition",
+    label: "Calculating nutrition",
+    detail: "Scaling available nutrient values for this recipe."
+  },
+  {
+    stage: "formatting result",
+    label: "Plating the result",
+    detail: "Preparing the final recipe and provenance details."
+  }
+] as const;
+
+type ActionError = {
+  title: string;
+  message: string;
+  retry: "generate" | "resume" | null;
 };
 
 const initialForm: BuilderForm = {
@@ -167,9 +224,26 @@ function issueSummary(issues: FormIssue[]) {
 
 function errorText(error: unknown) {
   if (error instanceof ApiClientError) {
-    return error.message;
+    if (error.code === "request_timeout") {
+      return "The request took too long. Your connection may be slow, or the recipe service may still be busy.";
+    }
+    if (error.code === "request_cancelled") {
+      return "The request was cancelled before it finished.";
+    }
+    if (error.status === 0) {
+      return "We could not reach the recipe service. Check your connection and try again.";
+    }
+    if (error.status === 429) {
+      return "The recipe service is handling a lot of requests. Wait a moment, then try again.";
+    }
+    if (error.status >= 500) {
+      return "The recipe service hit a temporary problem. Your inputs are still here, so you can try again.";
+    }
+    return friendlyMessage(error.message);
   }
-  return error instanceof Error ? error.message : "Unexpected error.";
+  return error instanceof Error && error.message.trim()
+    ? error.message
+    : "Something unexpected happened. Your inputs are still here, so you can try again.";
 }
 
 function sourceLabel(source: unknown) {
@@ -214,6 +288,33 @@ function stageLabel(stage: string) {
     cancelled: "Cancelled"
   };
   return labels[stage] ?? statusLabel(stage);
+}
+
+function generationStep(job: GenerationJobResponse) {
+  if (job.stage === "queued") {
+    return {
+      index: 0,
+      label: "Warming up the kitchen",
+      detail: "Your recipe is queued and will start shortly.",
+      progress: 5
+    };
+  }
+  const index = generationSteps.findIndex((step) => step.stage === job.stage);
+  if (index >= 0) {
+    const step = generationSteps[index];
+    return {
+      index,
+      label: step.label,
+      detail: step.detail,
+      progress: Math.round(((index + 0.55) / generationSteps.length) * 100)
+    };
+  }
+  return {
+    index: generationSteps.length - 1,
+    label: stageLabel(job.stage),
+    detail: "Finishing the current recipe step.",
+    progress: 94
+  };
 }
 
 function friendlyMessage(message: string) {
@@ -296,6 +397,7 @@ function StrictIngredientField({
   ingredientId,
   value,
   strict,
+  recoveryNonce,
   onChange,
   onMatchChange,
   onSelect
@@ -303,13 +405,15 @@ function StrictIngredientField({
   ingredientId: string;
   value: string;
   strict: boolean;
+  recoveryNonce: number;
   onChange: (ingredientId: string, value: string) => void;
   onMatchChange: (ingredientId: string, match: string | null | undefined) => void;
   onSelect: (ingredientId: string, option: StrictIngredientOption) => void;
 }) {
   const [lookup, setLookup] = useState<StrictIngredientLookupResponse | null>(null);
   const [loading, setLoading] = useState(strict);
-  const [lookupError, setLookupError] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const lookupRootRef = useRef<HTMLDivElement>(null);
@@ -328,7 +432,7 @@ function StrictIngredientField({
 
     const timer = window.setTimeout(async () => {
       setLookup(null);
-      setLookupError(false);
+      setLookupError(null);
       setLoading(true);
       if (!query) {
         onMatchChange(ingredientId, null);
@@ -338,9 +442,9 @@ function StrictIngredientField({
         if (!active) return;
         setLookup(response);
         onMatchChange(ingredientId, response.exact_match?.name ?? null);
-      } catch {
+      } catch (error) {
         if (!active) return;
-        setLookupError(true);
+        setLookupError(errorText(error));
         onMatchChange(ingredientId, undefined);
       } finally {
         if (active) setLoading(false);
@@ -352,7 +456,7 @@ function StrictIngredientField({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [ingredientId, onMatchChange, strict, value]);
+  }, [ingredientId, onMatchChange, recoveryNonce, retryNonce, strict, value]);
 
   if (!strict) {
     return (
@@ -412,7 +516,7 @@ function StrictIngredientField({
           value={value}
           onChange={(event) => {
             setLookup(null);
-            setLookupError(false);
+            setLookupError(null);
             setLoading(true);
             onChange(ingredientId, event.target.value);
             setActiveIndex(-1);
@@ -449,7 +553,20 @@ function StrictIngredientField({
         {loading ? (
           <><Loader2 className="spin" aria-hidden="true" /> Checking Strict list</>
         ) : lookupError ? (
-          <><AlertTriangle aria-hidden="true" /> Lookup unavailable; backend validation will still run</>
+          <>
+            <AlertTriangle aria-hidden="true" />
+            <span>Strict lookup unavailable.</span>
+            <button
+              type="button"
+              className="inline-icon-action"
+              aria-label="Retry Strict ingredient lookup"
+              title="Retry Strict ingredient lookup"
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => setRetryNonce((current) => current + 1)}
+            >
+              <RefreshCw aria-hidden="true" />
+            </button>
+          </>
         ) : exactMatch ? (
           <><CheckCircle2 aria-hidden="true" /> Available in Strict: {exactMatch.name}</>
         ) : notFound ? (
@@ -492,17 +609,27 @@ export function RecipeAppShell() {
   const [job, setJob] = useState<GenerationJobResponse | null>(null);
   const [selectedSavedRecipe, setSelectedSavedRecipe] = useState<SavedRecipeRecord | null>(null);
   const [savedPreviewLoading, setSavedPreviewLoading] = useState(false);
+  const [savedPreviewError, setSavedPreviewError] = useState<string | null>(null);
+  const [savedLoading, setSavedLoading] = useState(true);
+  const [savedError, setSavedError] = useState<string | null>(null);
+  const [dataSourcesLoading, setDataSourcesLoading] = useState(true);
+  const [dataSourcesError, setDataSourcesError] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [serviceRecoveryNonce, setServiceRecoveryNonce] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<ActionError | null>(null);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
   const [offline, setOffline] = useState(() => (typeof window === "undefined" ? false : !navigator.onLine));
   const errorSummaryRef = useRef<HTMLDivElement>(null);
+  const actionErrorRef = useRef<HTMLDivElement>(null);
   const activeJobId = useRef<string | null>(null);
 
   const warnings = issues.filter((issue) => issue.severity === "warning");
   const errors = issues.filter((issue) => issue.severity === "error");
   const generatedResult = job?.result ?? null;
   const generatedRecipe = asRecipeView(generatedResult?.recipe);
+  const activeJob = job?.status === "queued" || job?.status === "running";
+  const serviceDegraded = Boolean(status && status.status !== "ready");
 
   const savedItems = useMemo(() => {
     const items = saved?.items ?? [];
@@ -521,17 +648,38 @@ export function RecipeAppShell() {
     const markOnline = () => setOffline(false);
     window.addEventListener("offline", markOffline);
     window.addEventListener("online", markOnline);
-    Promise.allSettled([
-      getSystemStatus(controller.signal).then(setStatus),
-      getDataSources(controller.signal).then(setDataSources),
-      getSavedRecipes(controller.signal).then(setSaved)
-    ]).then((results) => {
-      const failed = results.some((result) => result.status === "rejected");
-      if (failed) {
-        setApiError("Some backend information is unavailable.");
-      }
-    });
+    void getSystemStatus(controller.signal)
+      .then((nextStatus) => {
+        setStatus(nextStatus);
+        setStatusError(null);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setStatusError(errorText(error));
+      });
+    void getDataSources(controller.signal)
+      .then((nextSources) => {
+        setDataSources(nextSources);
+        setDataSourcesError(null);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setDataSourcesError(errorText(error));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDataSourcesLoading(false);
+      });
+    void getSavedRecipes(controller.signal)
+      .then((nextSaved) => {
+        setSaved(nextSaved);
+        setSavedError(null);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setSavedError(errorText(error));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSavedLoading(false);
+      });
     return () => {
+      activeJobId.current = null;
       controller.abort();
       window.removeEventListener("offline", markOffline);
       window.removeEventListener("online", markOnline);
@@ -611,11 +759,40 @@ export function RecipeAppShell() {
     };
   }
 
+  async function checkSystemStatus() {
+    setOffline(!navigator.onLine);
+    setStatusError(null);
+    try {
+      setStatus(await getSystemStatus());
+      setServiceRecoveryNonce((current) => current + 1);
+      void refreshDataSources();
+      void refreshSaved();
+    } catch (error) {
+      setStatusError(errorText(error));
+    }
+  }
+
+  async function refreshDataSources() {
+    setDataSourcesLoading(true);
+    setDataSourcesError(null);
+    try {
+      setDataSources(await getDataSources());
+    } catch (error) {
+      setDataSourcesError(errorText(error));
+    } finally {
+      setDataSourcesLoading(false);
+    }
+  }
+
   async function refreshSaved() {
+    setSavedLoading(true);
+    setSavedError(null);
     try {
       setSaved(await getSavedRecipes());
     } catch (error) {
-      setApiError(errorText(error));
+      setSavedError(errorText(error));
+    } finally {
+      setSavedLoading(false);
     }
   }
 
@@ -627,11 +804,12 @@ export function RecipeAppShell() {
     }
     try {
       setSelectedSavedRecipe(item);
+      setSavedPreviewError(null);
       setSavedPreviewLoading(true);
       const response = await getSavedRecipe(identifier);
       setSelectedSavedRecipe(response.item);
     } catch (error) {
-      setApiError(errorText(error));
+      setSavedPreviewError(errorText(error));
     } finally {
       setSavedPreviewLoading(false);
     }
@@ -669,6 +847,7 @@ export function RecipeAppShell() {
         setValidationMessage(jobValidationMessage);
       }
       if (snapshot.status === "succeeded" || snapshot.status === "failed" || snapshot.status === "cancelled") {
+        activeJobId.current = null;
         if (snapshot.result?.storage_result.saved) {
           await refreshSaved();
         }
@@ -682,19 +861,55 @@ export function RecipeAppShell() {
     const nextIssues = validateBuilderForm(form);
     setIssues(nextIssues);
     setValidationMessage(null);
-    setApiError(null);
+    setActionError(null);
     if (nextIssues.some((issue) => issue.severity === "error")) {
       window.setTimeout(() => errorSummaryRef.current?.focus(), 0);
       return;
     }
     const payload = buildRequest();
+    let started: GenerationJobResponse;
+    setBusy(true);
     try {
-      setBusy(true);
-      const started = await startGeneration(payload);
+      started = await startGeneration(payload);
       setJob(started);
+    } catch (error) {
+      setActionError({
+        title: "Recipe could not start",
+        message: errorText(error),
+        retry: "generate"
+      });
+      window.setTimeout(() => actionErrorRef.current?.focus(), 0);
+      setBusy(false);
+      return;
+    }
+    try {
       await pollGeneration(started.job_id);
     } catch (error) {
-      setApiError(errorText(error));
+      setActionError({
+        title: "Recipe progress was interrupted",
+        message: errorText(error),
+        retry: "resume"
+      });
+      window.setTimeout(() => actionErrorRef.current?.focus(), 0);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resumeGeneration() {
+    if (!job || (job.status !== "queued" && job.status !== "running")) {
+      return;
+    }
+    setActionError(null);
+    setBusy(true);
+    try {
+      await pollGeneration(job.job_id);
+    } catch (error) {
+      setActionError({
+        title: "Recipe progress is still unavailable",
+        message: errorText(error),
+        retry: "resume"
+      });
     } finally {
       setBusy(false);
     }
@@ -709,11 +924,17 @@ export function RecipeAppShell() {
     if (!job || (job.status !== "queued" && job.status !== "running")) {
       return;
     }
+    const jobId = job.job_id;
     activeJobId.current = null;
+    setActionError(null);
     try {
-      setJob(await cancelJob(job.job_id));
+      setJob(await cancelJob(jobId));
     } catch (error) {
-      setApiError(errorText(error));
+      setActionError({
+        title: "Cancellation did not complete",
+        message: `${errorText(error)} You can resume progress tracking without starting another recipe.`,
+        retry: "resume"
+      });
     } finally {
       setBusy(false);
     }
@@ -725,25 +946,41 @@ export function RecipeAppShell() {
     setIssues([]);
     setJob(null);
     setSelectedSavedRecipe(null);
+    setSavedPreviewError(null);
     setValidationMessage(null);
-    setApiError(null);
+    setActionError(null);
   }
 
   return (
     <main className="app-shell">
       <header className="topbar">
-        <div>
-          <p className="eyebrow">NutriWell Kitchen</p>
-          <h1>Build recipes with nutrition provenance</h1>
+        <div className="brand-lockup">
+          <span className="brand-mark" aria-hidden="true">
+            <ChefHat />
+          </span>
+          <div>
+            <p className="eyebrow">Recipe workspace</p>
+            <h1>NutriWell Kitchen</h1>
+          </div>
+        </div>
+        <div className="topbar-copy">
           <p className="lede">
-            Add ingredients, choose a validation mode, and review the nutrition source before relying on the result.
+            Build recipes from the ingredients you have, with clear nutrition sources and validation choices.
           </p>
         </div>
-        <div className="status-strip" aria-label="System state">
-          <StatusPill label={status?.status === "ready" ? "Backend ready" : "Backend needs setup"} state={status?.status ?? "degraded"} />
-          <StatusPill label={offline ? "Network offline" : "Network online"} state={offline ? "degraded" : "ready"} />
-        </div>
       </header>
+
+      {(offline || statusError || serviceDegraded) && (
+        <ServiceNotice
+          offline={offline}
+          message={
+            offline
+              ? "Reconnect to continue generating or loading saved recipes. Your current inputs are preserved."
+              : statusError ?? "The recipe service needs attention before every feature is available."
+          }
+          onRetry={() => void checkSystemStatus()}
+        />
+      )}
 
       <div className="workspace">
         <form className="builder" onSubmit={submit} noValidate>
@@ -753,20 +990,26 @@ export function RecipeAppShell() {
               <p>Choose how strictly ingredient and nutrition evidence is handled.</p>
             </div>
             <div className="mode-grid" role="radiogroup" aria-label="Validation mode">
-              {(Object.keys(modeCopy) as RecipeMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  className={`mode-option ${form.mode === mode ? "selected" : ""}`}
-                  role="radio"
-                  aria-checked={form.mode === mode}
-                  onClick={() => setForm((current) => ({ ...current, mode }))}
-                >
-                  <span>{modeCopy[mode].title}</span>
-                  <small>{modeCopy[mode].body}</small>
-                  <em>{modeCopy[mode].warning}</em>
-                </button>
-              ))}
+              {(Object.keys(modeCopy) as RecipeMode[]).map((mode) => {
+                const ModeIcon = modeCopy[mode].icon;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={`mode-option ${form.mode === mode ? "selected" : ""}`}
+                    role="radio"
+                    aria-checked={form.mode === mode}
+                    onClick={() => setForm((current) => ({ ...current, mode }))}
+                  >
+                    <div className="mode-option-heading">
+                      <ModeIcon aria-hidden="true" />
+                      <strong>{modeCopy[mode].title}</strong>
+                    </div>
+                    <small>{modeCopy[mode].body}</small>
+                    <em>{modeCopy[mode].warning}</em>
+                  </button>
+                );
+              })}
             </div>
           </section>
 
@@ -800,6 +1043,7 @@ export function RecipeAppShell() {
                       ingredientId={ingredient.id}
                       value={ingredient.name}
                       strict={form.mode === "strict"}
+                      recoveryNonce={serviceRecoveryNonce}
                       onChange={updateIngredientName}
                       onMatchChange={updateStrictMatch}
                       onSelect={selectStrictIngredient}
@@ -906,9 +1150,8 @@ export function RecipeAppShell() {
               <h2 id="review-heading">Review</h2>
               <p>{issueSummary(issues)}</p>
             </div>
-            {(errors.length > 0 || warnings.length > 0 || apiError) && (
+            {(errors.length > 0 || warnings.length > 0) && (
               <div className="issue-summary" ref={errorSummaryRef} tabIndex={-1} role="alert">
-                {apiError && <IssueRow severity="error" message={apiError} />}
                 {errors.map((issue) => (
                   <IssueRow key={`${issue.field}-${issue.message}`} severity="error" message={issue.message} />
                 ))}
@@ -917,11 +1160,28 @@ export function RecipeAppShell() {
                 ))}
               </div>
             )}
+            {actionError && (
+              <div ref={actionErrorRef} tabIndex={-1}>
+                <ErrorNotice
+                  title={actionError.title}
+                  message={actionError.message}
+                  onDismiss={() => setActionError(null)}
+                  onRetry={
+                    actionError.retry === "resume"
+                      ? () => void resumeGeneration()
+                      : actionError.retry === "generate"
+                        ? () => void runGeneration()
+                        : undefined
+                  }
+                  retryLabel={actionError.retry === "resume" ? "Resume progress" : "Try again"}
+                />
+              </div>
+            )}
             {validationMessage && <p className="validation-note">{validationMessage}</p>}
             <div className="actions">
-              <button type="submit" className="primary-action" disabled={busy || offline}>
-                {busy ? <Loader2 className="spin" aria-hidden="true" /> : <Send aria-hidden="true" />}
-                Generate recipe
+              <button type="submit" className="primary-action" disabled={busy || activeJob || offline || Boolean(statusError)}>
+                {busy ? <ChefHat className="chef-working" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
+                {busy ? "Cooking recipe" : "Generate recipe"}
               </button>
               {(job?.status === "queued" || job?.status === "running") && (
                 <button type="button" className="secondary-action" onClick={cancelActiveJob}>
@@ -934,12 +1194,22 @@ export function RecipeAppShell() {
                 Start over
               </button>
             </div>
+            {activeJob && job && (
+              <div className="review-cooking">
+                <CookingProgress job={job} paused={actionError?.retry === "resume"} compact />
+              </div>
+            )}
           </section>
         </form>
 
         <aside className="side-rail">
           <GenerationPanel job={job} onRetry={() => void runGeneration()} />
-          <DataSourcePanel dataSources={dataSources} />
+          <DataSourcePanel
+            dataSources={dataSources}
+            loading={dataSourcesLoading}
+            error={dataSourcesError}
+            onRetry={() => void refreshDataSources()}
+          />
         </aside>
       </div>
 
@@ -959,13 +1229,33 @@ export function RecipeAppShell() {
         <div className="section-heading row-heading">
           <div>
             <h2 id="saved-heading">Saved recipes</h2>
-            <p>{saved ? `${saved.count} recipe${saved.count === 1 ? "" : "s"} saved in this local application` : "Saved recipes unavailable."}</p>
+            <p>
+              {saved
+                ? `${saved.count} recipe${saved.count === 1 ? "" : "s"} saved in this local application`
+                : savedLoading
+                  ? "Loading your saved recipes."
+                  : "Saved recipes are unavailable."}
+            </p>
           </div>
-          <button type="button" className="icon-button labelled" onClick={() => void refreshSaved()}>
-            <RefreshCw aria-hidden="true" />
+          <button
+            type="button"
+            className="icon-button labelled"
+            onClick={() => void refreshSaved()}
+            disabled={savedLoading}
+          >
+            <RefreshCw className={savedLoading ? "spin" : undefined} aria-hidden="true" />
             Refresh
           </button>
         </div>
+        {savedError && (
+          <ErrorNotice
+            compact
+            title="Saved recipes could not be loaded"
+            message={savedError}
+            onRetry={() => void refreshSaved()}
+            retryLabel="Reload saved recipes"
+          />
+        )}
         <div className="search-line">
           <Search aria-hidden="true" />
           <label htmlFor="saved-search" className="sr-only">
@@ -976,10 +1266,15 @@ export function RecipeAppShell() {
             value={savedQuery}
             onChange={(event) => setSavedQuery(event.target.value)}
             placeholder="Search saved recipes"
+            disabled={!saved}
           />
         </div>
-        {savedItems.length === 0 ? (
-          <p className="muted">No saved recipes matched.</p>
+        {savedLoading && !saved ? (
+          <LoadingLines label="Loading saved recipes" rows={3} />
+        ) : !saved ? null : savedItems.length === 0 ? (
+          <p className="muted">
+            {savedQuery.trim() ? "No saved recipes matched your search." : "No recipes have been saved yet."}
+          </p>
         ) : (
           <div className="saved-list">
             {savedItems.map((item) => {
@@ -999,7 +1294,12 @@ export function RecipeAppShell() {
           </div>
         )}
         {selectedSavedRecipe && (
-          <SavedRecipePreview item={selectedSavedRecipe} loading={savedPreviewLoading} />
+          <SavedRecipePreview
+            item={selectedSavedRecipe}
+            loading={savedPreviewLoading}
+            error={savedPreviewError}
+            onRetry={() => void openSavedRecipe(selectedSavedRecipe)}
+          />
         )}
       </section>
     </main>
@@ -1016,12 +1316,140 @@ function StatusPill({ label, state }: { label: string; state: "ready" | "degrade
   );
 }
 
+function ServiceNotice({
+  offline,
+  message,
+  onRetry
+}: {
+  offline: boolean;
+  message: string;
+  onRetry: () => void;
+}) {
+  const NoticeIcon = offline ? WifiOff : CloudOff;
+  return (
+    <div className="service-notice" role="alert">
+      <span className="service-notice-icon" aria-hidden="true">
+        <NoticeIcon />
+      </span>
+      <div>
+        <strong>{offline ? "You are offline" : "Recipe service unavailable"}</strong>
+        <p>{message}</p>
+      </div>
+      <button type="button" className="secondary-action compact" onClick={onRetry}>
+        <RefreshCw aria-hidden="true" />
+        Check again
+      </button>
+    </div>
+  );
+}
+
+function ErrorNotice({
+  title,
+  message,
+  onRetry,
+  retryLabel = "Try again",
+  onDismiss,
+  compact = false
+}: {
+  title: string;
+  message: string;
+  onRetry?: () => void;
+  retryLabel?: string;
+  onDismiss?: () => void;
+  compact?: boolean;
+}) {
+  return (
+    <div className={`error-notice ${compact ? "compact" : ""}`} role="alert">
+      <AlertTriangle aria-hidden="true" />
+      <div className="error-notice-copy">
+        <strong>{title}</strong>
+        <p>{friendlyMessage(message)}</p>
+        {onRetry && (
+          <button type="button" className="text-action" onClick={onRetry}>
+            <RefreshCw aria-hidden="true" />
+            {retryLabel}
+          </button>
+        )}
+      </div>
+      {onDismiss && (
+        <button
+          type="button"
+          className="inline-icon-action"
+          aria-label="Dismiss error"
+          title="Dismiss error"
+          onClick={onDismiss}
+        >
+          <X aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 function IssueRow({ severity, message }: { severity: "error" | "warning"; message: string }) {
   return (
     <p className={`issue ${severity}`}>
       <AlertTriangle aria-hidden="true" />
       <span>{friendlyMessage(message)}</span>
     </p>
+  );
+}
+
+function LoadingLines({ label, rows = 2 }: { label: string; rows?: number }) {
+  return (
+    <div className="loading-lines" role="status" aria-label={label}>
+      {Array.from({ length: rows }, (_, index) => (
+        <span key={index} style={{ width: `${92 - index * 11}%` }} />
+      ))}
+      <span className="sr-only">{label}</span>
+    </div>
+  );
+}
+
+function CookingProgress({
+  job,
+  paused = false,
+  compact = false
+}: {
+  job: GenerationJobResponse;
+  paused?: boolean;
+  compact?: boolean;
+}) {
+  const step = generationStep(job);
+  const stepNumber = Math.min(step.index + 1, generationSteps.length);
+  return (
+    <div
+      className={`cooking-progress ${compact ? "compact" : ""} ${paused ? "paused" : ""}`}
+      role="status"
+      aria-live="polite"
+    >
+      <div className="cooking-scene" aria-hidden="true">
+        <span className="steam steam-one" />
+        <span className="steam steam-two" />
+        <span className="steam steam-three" />
+        <Sparkles className="cooking-spark spark-one" />
+        <Sparkles className="cooking-spark spark-two" />
+        <CookingPot className="cooking-pot" />
+        <Flame className="cooking-flame" />
+      </div>
+      <div className="cooking-copy">
+        <span className="cooking-step">
+          {paused ? "Progress paused" : `Step ${stepNumber} of ${generationSteps.length}`}
+        </span>
+        <strong>{paused ? "Waiting to reconnect" : step.label}</strong>
+        <p>{paused ? "Resume tracking to continue receiving this recipe's progress." : step.detail}</p>
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-label="Recipe generation progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={step.progress}
+        >
+          <span style={{ width: `${step.progress}%` }} />
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -1034,9 +1462,15 @@ function GenerationPanel({
 }) {
   if (!job) {
     return (
-      <section className="rail-panel" aria-labelledby="generation-heading">
+      <section className="rail-panel generation-panel" aria-labelledby="generation-heading">
         <h2 id="generation-heading">Generation</h2>
-        <p className="muted">No active job.</p>
+        <div className="generation-idle">
+          <ChefHat aria-hidden="true" />
+          <div>
+            <strong>Ready to cook</strong>
+            <span>Your generation progress will appear here.</span>
+          </div>
+        </div>
       </section>
     );
   }
@@ -1053,19 +1487,25 @@ function GenerationPanel({
   const showResultIssues = job.status === "failed" || !job.result?.recipe;
   const issueMessages = new Set(resultIssues.map((issue) => issue.message));
   return (
-    <section className="rail-panel" aria-labelledby="generation-heading">
+    <section className={`rail-panel generation-panel ${active ? "active" : ""}`} aria-labelledby="generation-heading">
       <h2 id="generation-heading">Generation</h2>
-      <p className="stage-line">
-        {active && <Loader2 className="spin" aria-hidden="true" />}
-        <span>{stageLabel(job.stage)}</span>
-      </p>
-      <ol className="stage-list">
-        {job.stages.map((stage) => (
-          <li key={stage} className={stage === job.stage ? "current" : ""}>
-            {stageLabel(stage)}
-          </li>
-        ))}
-      </ol>
+      {active ? (
+        <CookingProgress job={job} />
+      ) : (
+        <div className={`generation-outcome ${job.status}`}>
+          {job.status === "succeeded" ? <CircleCheck aria-hidden="true" /> : <CircleDashed aria-hidden="true" />}
+          <div>
+            <strong>
+              {job.status === "succeeded"
+                ? "Recipe ready"
+                : job.status === "cancelled"
+                  ? "Generation cancelled"
+                  : "Generation needs attention"}
+            </strong>
+            <span>{stageLabel(job.stage)}</span>
+          </div>
+        </div>
+      )}
       {job.error && <IssueRow severity="error" message={job.error.message} />}
       {showResultIssues &&
         resultIssues.map((issue) => (
@@ -1087,36 +1527,58 @@ function GenerationPanel({
   );
 }
 
-function DataSourcePanel({ dataSources }: { dataSources: DataSourcesResponse | null }) {
+function DataSourcePanel({
+  dataSources,
+  loading,
+  error,
+  onRetry
+}: {
+  dataSources: DataSourcesResponse | null;
+  loading: boolean;
+  error: string | null;
+  onRetry: () => void;
+}) {
   const mappingCounts = dataSources?.mapping_counts ?? {};
   const validated = dataSources?.strict_ingredient_count ?? 0;
   const needsReview = (mappingCounts.ambiguous ?? 0) + (mappingCounts.unmapped ?? 0) + (mappingCounts.rejected ?? 0);
   return (
     <section className="rail-panel" aria-labelledby="data-heading">
       <h2 id="data-heading">Nutrition coverage</h2>
-      <div className="data-line">
-        <Database aria-hidden="true" />
-        <span>{dataSources ? "Curated nutrition data is loaded" : "Loading nutrition data"}</span>
-      </div>
+      {loading && !dataSources && <LoadingLines label="Loading nutrition coverage" rows={3} />}
+      {error && (
+        <ErrorNotice
+          compact
+          title="Nutrition coverage unavailable"
+          message={error}
+          onRetry={onRetry}
+          retryLabel="Reload coverage"
+        />
+      )}
       {dataSources && (
-        <dl className="counts">
-          <div>
-            <dt>Validated matches</dt>
-            <dd>{validated}</dd>
+        <>
+          <div className="data-line">
+            <Database aria-hidden="true" />
+            <span>{validated} ingredients available in Strict</span>
           </div>
-          <div>
-            <dt>Needs review</dt>
-            <dd>{needsReview}</dd>
-          </div>
-          <div>
-            <dt>Nutrient mappings</dt>
-            <dd>{dataSources.nutrient_mapping_count}</dd>
-          </div>
-          <div>
-            <dt>Source groups</dt>
-            <dd>{dataSources.sources.length}</dd>
-          </div>
-        </dl>
+          <dl className="counts">
+            <div>
+              <dt>Validated matches</dt>
+              <dd>{validated}</dd>
+            </div>
+            <div>
+              <dt>Needs review</dt>
+              <dd>{needsReview}</dd>
+            </div>
+            <div>
+              <dt>Nutrient mappings</dt>
+              <dd>{dataSources.nutrient_mapping_count}</dd>
+            </div>
+            <div>
+              <dt>Source groups</dt>
+              <dd>{dataSources.sources.length}</dd>
+            </div>
+          </dl>
+        </>
       )}
     </section>
   );
@@ -1135,6 +1597,8 @@ function RecipeResult({
   const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
   const warnings = Array.from(new Set([...(result.warnings ?? []), ...(recipe.validationWarnings ?? [])]));
   const provenance = result.nutrition_provenance as Record<string, unknown>;
+  const nutritionSource = sourceLabel(provenance.source);
+  const estimatedNutrition = nutritionSource === "Estimated nutrition";
   const instructions = splitInstructions(recipe.preparationDesc);
   return (
     <article className="recipe-result">
@@ -1145,7 +1609,16 @@ function RecipeResult({
           <p>{recipe.subtitle ?? "Recipe details returned by the backend."}</p>
         </div>
         <div className="result-actions">
-          <StatusPill label={result.nutrition_complete ? "Calculation complete" : "Calculation incomplete"} state={result.nutrition_complete ? "ready" : "degraded"} />
+          <StatusPill
+            label={
+              estimatedNutrition
+                ? "Estimate only"
+                : result.nutrition_complete
+                  ? "Calculation complete"
+                  : "Calculation incomplete"
+            }
+            state={result.nutrition_complete && !estimatedNutrition ? "ready" : "degraded"}
+          />
           <button type="button" className="secondary-action compact" onClick={onCreateAnother}>
             <RotateCcw aria-hidden="true" />
             Create another recipe
@@ -1159,7 +1632,9 @@ function RecipeResult({
           <ul className="clean-list">
             {ingredients.map((ingredient, index) => (
               <li key={`${ingredient.food}-${index}`}>
-                {ingredient.text || `${ingredient.quantity} ${ingredient.measure} ${ingredient.food}`}
+                {ingredient.quantity != null && ingredient.measure && ingredient.food
+                  ? `${ingredient.quantity} ${ingredient.measure} ${ingredient.food}`
+                  : ingredient.text || ingredient.food || "Unnamed ingredient"}
               </li>
             ))}
           </ul>
@@ -1205,11 +1680,17 @@ function RecipeResult({
         <dl className="counts">
           <div>
             <dt>Nutrition source</dt>
-            <dd>{sourceLabel(provenance.source)}</dd>
+            <dd>{nutritionSource}</dd>
           </div>
           <div>
             <dt>Processing</dt>
-            <dd>{result.nutrition_complete ? "No source-processing gaps" : "Source-processing gaps found"}</dd>
+            <dd>
+              {estimatedNutrition
+                ? "Not dataset verified"
+                : result.nutrition_complete
+                  ? "No source-processing gaps"
+                  : "Source-processing gaps found"}
+            </dd>
           </div>
           <div>
             <dt>Saved</dt>
@@ -1234,7 +1715,17 @@ function RecipeResult({
   );
 }
 
-function SavedRecipePreview({ item, loading }: { item: SavedRecipeRecord; loading: boolean }) {
+function SavedRecipePreview({
+  item,
+  loading,
+  error,
+  onRetry
+}: {
+  item: SavedRecipeRecord;
+  loading: boolean;
+  error: string | null;
+  onRetry: () => void;
+}) {
   const recipe = asRecipeView(getSavedRecipeResult(item));
   const ingredients = Array.isArray(recipe?.ingredients) ? recipe.ingredients : [];
   const instructions = splitInstructions(recipe?.preparationDesc);
@@ -1249,7 +1740,15 @@ function SavedRecipePreview({ item, loading }: { item: SavedRecipeRecord; loadin
         <StatusPill label={getSavedRecipeSource(item)} state={String(getSavedRecipeSource(item)).includes("Validated") ? "ready" : "degraded"} />
       </div>
       {loading ? (
-        <p className="muted">Loading saved recipe.</p>
+        <LoadingLines label="Loading saved recipe details" rows={4} />
+      ) : error ? (
+        <ErrorNotice
+          compact
+          title="Recipe details could not be loaded"
+          message={error}
+          onRetry={onRetry}
+          retryLabel="Reload recipe"
+        />
       ) : (
         <div className="saved-preview-grid">
           <section>
