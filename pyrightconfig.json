@@ -1,5 +1,7 @@
 {
   "include": ["src"],
   "pythonVersion": "3.10",
-  "typeCheckingMode": "basic"
+  "typeCheckingMode": "basic",
+  "venvPath": ".",
+  "venv": ".venv"
 }
