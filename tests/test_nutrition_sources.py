@@ -85,16 +85,16 @@ def test_every_advertised_strict_choice_validates_and_aggregates_cleanly():
     for item in catalog.all_items():
         name = str(item["name"])
         validation = manager.validate_ingredients([name], require_clean_nutrition=True)
-        nutrients = manager.aggregate_nutrition_from_ingredients(
+        aggregation = manager.aggregate_nutrition(
             [{"food": name, "weight": 100}],
             1,
         )
-        aggregation = manager.last_nutrition_result
+        nutrients = aggregation.nutrients
 
         assert catalog.exact_match(name) is not None, name
         assert validation["all_valid"] is True, name
         assert nutrients, name
-        assert aggregation is not None and aggregation.complete, name
+        assert aggregation.complete, name
 
 
 def test_authoritative_alias_collision_is_fail_closed():
@@ -145,3 +145,58 @@ def test_authoritative_record_validation_has_no_quarantined_fixture_rows():
     index = get_authoritative_nutrition_index()
 
     assert index.validate_records() == []
+
+
+def _known_ingredient_name() -> str:
+    return str(get_strict_ingredient_catalog().all_items()[0]["name"])
+
+
+def test_aggregate_nutrition_returns_independent_results_per_call():
+    manager = CSVDataManager()
+    name = _known_ingredient_name()
+
+    good = manager.aggregate_nutrition([{"food": name, "weight": 100}], 1)
+    bad = manager.aggregate_nutrition([{"food": "zzz-not-a-real-food-xyz", "weight": 100}], 1)
+
+    assert good.complete is True
+    assert bad.complete is False
+    assert good is not bad
+
+
+def test_aggregate_nutrition_does_not_carry_state_across_success_and_failure():
+    manager = CSVDataManager()
+    name = _known_ingredient_name()
+
+    # success -> failure -> success and failure -> success must each reflect their
+    # own input, never a previous call's aggregation.
+    assert manager.aggregate_nutrition([{"food": name, "weight": 100}], 1).complete is True
+    assert manager.aggregate_nutrition([{"food": "zzz-nope", "weight": 100}], 1).complete is False
+    assert manager.aggregate_nutrition([{"food": name, "weight": 100}], 1).complete is True
+    assert manager.aggregate_nutrition([{"food": "zzz-nope", "weight": 100}], 1).complete is False
+
+
+@pytest.mark.concurrency
+def test_aggregate_nutrition_is_safe_under_shared_concurrent_use():
+    import threading
+
+    manager = CSVDataManager()
+    name = _known_ingredient_name()
+    outcomes: dict[str, bool] = {}
+
+    def run(key: str, ingredients: list[dict[str, object]], expected: bool) -> None:
+        for _ in range(25):
+            if manager.aggregate_nutrition(ingredients, 1).complete is not expected:
+                outcomes[key] = False
+                return
+        outcomes.setdefault(key, True)
+
+    threads = [
+        threading.Thread(target=run, args=("good", [{"food": name, "weight": 100}], True)),
+        threading.Thread(target=run, args=("bad", [{"food": "zzz-nope", "weight": 100}], False)),
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert outcomes == {"good": True, "bad": True}

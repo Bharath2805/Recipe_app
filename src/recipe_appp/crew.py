@@ -232,7 +232,6 @@ class CSVDataManager:
         self.word_index: dict[str, list[dict[str, Any]]] = {}
         self.normalized_cache: list[tuple[str, dict[str, Any]]] = []
         self._ingredients_loaded = False
-        self.last_nutrition_result: NutritionAggregationResult | None = None
         self.load_csv_data()
         self.load_ingredients()
 
@@ -443,11 +442,18 @@ class CSVDataManager:
         ingredient = self.find_ingredient(ingredient_name)
         return str(ingredient["name"]) if ingredient and ingredient.get("name") else None
 
-    def aggregate_nutrition_from_ingredients(
+    def aggregate_nutrition(
         self,
         recipe_ingredients: Any,
         servings: Any = 4,
-    ) -> list[dict[str, Any]]:
+    ) -> NutritionAggregationResult:
+        """Aggregate dataset nutrition and return the full result.
+
+        The result is returned explicitly rather than stored on the manager so
+        concurrent callers (or a shared manager instance) can never read another
+        request's aggregation.
+        """
+
         def source_lookup(record: dict[str, Any]) -> str:
             authoritative_source = self._authoritative_index.source_for_ingredient_record(record)
             if authoritative_source is not None:
@@ -457,13 +463,18 @@ class CSVDataManager:
             return "unknown"
 
         aggregator = NutritionAggregator(self.find_ingredient, source_lookup)
-        result = aggregator.aggregate(
+        return aggregator.aggregate(
             recipe_ingredients,
             servings,
             serving_fallback=4.0,
         )
-        self.last_nutrition_result = result
-        return result.nutrients
+
+    def aggregate_nutrition_from_ingredients(
+        self,
+        recipe_ingredients: Any,
+        servings: Any = 4,
+    ) -> list[dict[str, Any]]:
+        return self.aggregate_nutrition(recipe_ingredients, servings).nutrients
 
     def validate_dietary_tags(
         self,
@@ -1766,10 +1777,8 @@ class RecipeAppCrew:
         servings = parsed.get("servings")
 
         if validation_mode == ValidationMode.STRICT.value:
-            nutrients = self.csv_manager.aggregate_nutrition_from_ingredients(ingredients, servings)
-            nutrition_result = self.csv_manager.last_nutrition_result
-            if nutrition_result is None:
-                raise RuntimeError("Nutrition aggregation did not produce metadata")
+            nutrition_result = self.csv_manager.aggregate_nutrition(ingredients, servings)
+            nutrients = nutrition_result.nutrients
             nutrition_result.issues.extend(self._strict_generation_issues(ingredients))
             parsed["nutrients"] = nutrients
             metadata = nutrition_result.metadata()
@@ -1787,12 +1796,10 @@ class RecipeAppCrew:
             parsed["nutritionMetadata"] = metadata
             return
 
-        dataset_nutrients = self.csv_manager.aggregate_nutrition_from_ingredients(
+        dataset_result = self.csv_manager.aggregate_nutrition(
             ingredients if isinstance(ingredients, list) else [], servings
         )
-        dataset_result = self.csv_manager.last_nutrition_result
-        if dataset_result is None:
-            raise RuntimeError("Nutrition aggregation did not produce metadata")
+        dataset_nutrients = dataset_result.nutrients
 
         audit = self._audit_fusion_output(ingredients, parsed)
         ingredient_count = len(ingredients) if isinstance(ingredients, list) else 0
