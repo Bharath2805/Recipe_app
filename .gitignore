@@ -14,10 +14,21 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .pyright/
+.hypothesis/
 .Python
 
 # --- macOS / OS ---
 .DS_Store
+
+# --- File-sync conflict copies (iCloud / Dropbox / OneDrive) ---
+# These are duplicate artifacts such as "api 2.py" or "index 3.js" created by
+# cloud sync services. They are never legitimate source and pollute test/type
+# collection. If a real file ever needs a name like "chapter 1.md", un-ignore
+# it explicitly with a "!chapter 1.md" rule below.
+* [0-9].*
+*(conflicted copy*
+* copy.*
+* copy [0-9].*
 
 # --- Virtual envs ---
 .venv/
