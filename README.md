@@ -2,6 +2,8 @@
 
 NutriWell Kitchen is a local recipe-generation application with ingredient validation, mode-specific policy checks, nutrition provenance, potential allergen observations, and saved recipes. The product uses a FastAPI backend, a CrewAI recipe workflow, and a Next.js frontend. It is intended for software review and experimentation, not for medical, dietary, or allergen-safety decisions.
 
+New to the project? Start with the [Project Guide](docs/PROJECT_GUIDE.md), a practical, plain-English walkthrough of what it does, how the flow works, how to run it, and how to change it safely.
+
 ## Main Features
 
 - Ingredient rows with quantity, unit, cuisine, meal type, servings, and dietary preferences.
