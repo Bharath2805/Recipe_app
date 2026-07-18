@@ -86,6 +86,46 @@ def test_plant_based_buttermilk_is_not_dairy(text):
     assert classify_dairy_text(text).classification == "plant_alternative"
 
 
+@pytest.mark.regression
+@pytest.mark.parametrize(
+    "text",
+    [
+        "cheese sauce with almond milk",
+        "rice pudding with whole milk",
+        "butter beans in milk sauce",
+        "apple pie with butter",
+    ],
+)
+def test_unrelated_qualifier_words_do_not_mask_clear_dairy(text):
+    # A plant or false-positive qualifier only applies to its own term; any
+    # other unambiguous dairy term in the same text must still be flagged.
+    assert classify_dairy_text(text).classification == "clear_dairy"
+
+
+@pytest.mark.regression
+def test_false_positive_phrases_alone_stay_false_positives():
+    assert classify_dairy_text("cream of tartar").classification == "false_positive"
+    assert classify_dairy_text("butter beans").classification == "false_positive"
+
+
+@pytest.mark.regression
+def test_masked_dairy_still_removes_dairy_free_label():
+    cleaned, warnings, _ = reconcile_dairy_free_labels(
+        ["DAIRY_FREE"],
+        [{"food": "cheese sauce with almond milk"}],
+    )
+    assert cleaned == []
+    assert warnings
+
+
+@pytest.mark.regression
+def test_labels_pass_through_unchanged_without_dairy_contradiction():
+    labels = ["HIGH_PROTEIN", "HIGH_PROTEIN", 5]
+    cleaned, warnings, _ = reconcile_dairy_free_labels(labels, [{"food": "olive oil"}])
+    assert cleaned == labels
+    assert warnings == []
+
+
 def test_plant_buttermilk_preserves_dairy_free_label():
     cleaned, warnings, _ = reconcile_dairy_free_labels(
         ["DAIRY_FREE", "MILK_FREE"],

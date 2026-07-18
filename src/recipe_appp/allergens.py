@@ -68,9 +68,36 @@ class DairyTextFinding:
         }
 
 
+_FALSE_POSITIVE_PHRASES = (
+    ("cream", re.compile(r"\bcream\s+of\s+tartar\b")),
+    ("butter", re.compile(r"\bbutter\s+beans?\b")),
+)
+
+
 def _contains_phrase(text: str, phrase: str) -> bool:
     escaped_phrase = re.escape(phrase).replace(r"\ ", r"\s+")
     return re.search(rf"\b{escaped_phrase}\b", text) is not None
+
+
+def _classify_term(text: str, term: str) -> str:
+    if re.search(rf"\b(?:without|no)\s+(?:any\s+)?{re.escape(term)}\b", text):
+        return "negated"
+    if re.search(rf"\b{re.escape(term)}\s+free\b", text):
+        return "negated"
+    # Non-dairy qualifiers only apply when adjacent to the term ("almond milk"),
+    # otherwise an unrelated word elsewhere in the text ("rice pudding with
+    # whole milk") would wrongly suppress a real dairy match.
+    if term in {"milk", "buttermilk"}:
+        qualifiers = "|".join(sorted(_PLANT_MILK_QUALIFIERS))
+        if re.search(rf"\b(?:{qualifiers})\s+{re.escape(term)}\b", text):
+            return "plant_alternative"
+    if term == "butter":
+        qualifiers = "|".join(sorted(_NON_DAIRY_BUTTER_QUALIFIERS))
+        if re.search(rf"\b(?:{qualifiers})\s+butter\b", text):
+            return "false_positive"
+    if any(_contains_phrase(text, qualifier) for qualifier in _NON_DAIRY_QUALIFIERS):
+        return "plant_alternative"
+    return "clear_dairy"
 
 
 def classify_dairy_text(value: Any) -> DairyTextFinding:
@@ -80,29 +107,30 @@ def classify_dairy_text(value: Any) -> DairyTextFinding:
     if not text:
         return DairyTextFinding("none", None, original)
 
-    if re.search(r"\b(?:cream\s+of\s+tartar|butter\s+beans?)\b", text):
-        trigger = "cream" if "cream of tartar" in text else "butter"
-        return DairyTextFinding("false_positive", trigger, original)
+    # Remove known non-dairy phrases so their words cannot classify, but keep
+    # scanning the rest of the text: "butter beans in milk sauce" is still dairy.
+    false_positive_trigger: str | None = None
+    for trigger, pattern in _FALSE_POSITIVE_PHRASES:
+        text, substitutions = pattern.subn(" ", text)
+        if substitutions and false_positive_trigger is None:
+            false_positive_trigger = trigger
 
+    # Every matched term is classified; one clearly dairy term outweighs any
+    # negated or plant-based finding for a different term in the same text.
+    fallback: tuple[str, str] | None = None
     for term in (*_COMPOUND_DAIRY_TERMS, *_DAIRY_TERMS):
         if not _contains_phrase(text, term):
             continue
+        classification = _classify_term(text, term)
+        if classification == "clear_dairy":
+            return DairyTextFinding("clear_dairy", term, original)
+        if fallback is None:
+            fallback = (classification, term)
 
-        if re.search(rf"\b(?:without|no)\s+(?:any\s+)?{re.escape(term)}\b", text):
-            return DairyTextFinding("negated", term, original)
-        if re.search(rf"\b{re.escape(term)}\s+free\b", text):
-            return DairyTextFinding("negated", term, original)
-
-        words = set(text.split())
-        if term in {"milk", "buttermilk"} and words & _PLANT_MILK_QUALIFIERS:
-            return DairyTextFinding("plant_alternative", term, original)
-        if term == "butter" and words & _NON_DAIRY_BUTTER_QUALIFIERS:
-            return DairyTextFinding("false_positive", term, original)
-        if any(_contains_phrase(text, qualifier) for qualifier in _NON_DAIRY_QUALIFIERS):
-            return DairyTextFinding("plant_alternative", term, original)
-
-        return DairyTextFinding("clear_dairy", term, original)
-
+    if fallback is not None:
+        return DairyTextFinding(fallback[0], fallback[1], original)
+    if false_positive_trigger is not None:
+        return DairyTextFinding("false_positive", false_positive_trigger, original)
     return DairyTextFinding("none", None, original)
 
 
@@ -127,18 +155,28 @@ def ingredient_dairy_findings(ingredients: Any) -> list[dict[str, Any]]:
 def reconcile_dairy_free_labels(
     labels: Iterable[Any],
     ingredients: Any,
-) -> tuple[list[str], list[str], list[dict[str, Any]]]:
-    cleaned = list(dict.fromkeys(item for item in labels if isinstance(item, str)))
+) -> tuple[list[Any], list[str], list[dict[str, Any]]]:
+    # When no dairy contradiction exists the labels pass through untouched, so
+    # callers never record a label change that did not actually happen.
+    original = list(labels)
     findings = ingredient_dairy_findings(ingredients)
     clear = [item for item in findings if item["clearDairy"]]
     if not clear:
-        return cleaned, [], findings
+        return original, [], findings
 
-    removed = [label for label in cleaned if label in DAIRY_FREE_LABELS]
+    removed = list(
+        dict.fromkeys(
+            label for label in original if isinstance(label, str) and label in DAIRY_FREE_LABELS
+        )
+    )
     if not removed:
-        return cleaned, [], findings
+        return original, [], findings
 
-    cleaned = [label for label in cleaned if label not in DAIRY_FREE_LABELS]
+    cleaned = [
+        label
+        for label in original
+        if not (isinstance(label, str) and label in DAIRY_FREE_LABELS)
+    ]
     triggers = ", ".join(sorted({str(item["trigger"]) for item in clear}))
     warnings = [
         "Potential dairy allergen detected from named ingredient text "

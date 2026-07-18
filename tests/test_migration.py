@@ -157,6 +157,22 @@ def test_migration_is_idempotent_for_already_current_recipe(recipe_factory):
     assert second.transformations == []
 
 
+@pytest.mark.regression
+def test_migration_never_rewrites_labels_without_dairy_contradiction(recipe_factory):
+    # Duplicate or oddly typed labels must survive migration untouched unless a
+    # deterministic dairy contradiction is actually being removed; anything else
+    # would be a silent repair recorded under the wrong transformation.
+    recipe = recipe_factory(nutritionLabels=["HIGH_PROTEIN", "HIGH_PROTEIN"])
+
+    migration = migrate_legacy_recipe({"result": recipe})
+
+    assert migration.migrated["nutritionLabels"] == ["HIGH_PROTEIN", "HIGH_PROTEIN"]
+    assert all(
+        transformation["action"] != "removed deterministic dairy-label contradiction"
+        for transformation in migration.transformations
+    )
+
+
 def test_migration_does_not_guess_ambiguous_partially_reversed_nutrients(recipe_factory):
     recipe = recipe_factory(
         nutrients=[
