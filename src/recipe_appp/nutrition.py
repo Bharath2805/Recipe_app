@@ -199,6 +199,10 @@ def parse_weight_grams(value: Any) -> ParsedValue:
         return ParsedValue(None, parsed.message or "weight format is unsupported")
     if parsed.grams is None:
         return ParsedValue(None, f"unsupported weight unit: {parsed.unit}")
+    # The quantity parser bounds the raw number, not the converted grams, so a
+    # kilogram weight can exceed the recipe limit after conversion.
+    if parsed.grams > MAX_INGREDIENT_QUANTITY:
+        return ParsedValue(None, "weight exceeds the supported recipe limit")
     return ParsedValue(parsed.grams)
 
 

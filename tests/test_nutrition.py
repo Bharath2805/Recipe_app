@@ -80,6 +80,19 @@ def test_weight_parser_flags_unsupported_or_invalid_values(value):
     assert parsed.warning
 
 
+@pytest.mark.regression
+def test_weight_limit_applies_after_unit_conversion():
+    # "2000 kg" passes the raw-number bound but converts to 2,000,000 g, which
+    # must be rejected exactly like the same weight written in grams.
+    rejected = parse_weight_grams("2000 kg")
+    assert rejected.value is None
+    assert rejected.warning == "weight exceeds the supported recipe limit"
+
+    at_limit = parse_weight_grams("1000 kg")
+    assert at_limit.value == 1_000_000.0
+    assert at_limit.warning is None
+
+
 def test_canonical_unit_conversion_supports_mass_and_energy():
     assert convert_unit(1, "g", "mg") == 1000
     assert convert_unit(1000, "mg", "g") == 1
