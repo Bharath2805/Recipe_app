@@ -68,6 +68,15 @@ def sanitize_external_url(value: Any) -> str:
         address = None
     if address and not address.is_global:
         return ""
+    # Dotted-numeric hosts (octal, hex, or leading-zero octets such as
+    # "0177.0.0.1") resolve as IPv4 through inet_aton but are rejected by the
+    # strict parser above, so any all-numeric host that did not parse as a
+    # global IP address is refused rather than trusted as a hostname.
+    labels = ascii_hostname.split(".")
+    if address is None and labels and all(
+        re.fullmatch(r"0[xX][0-9a-fA-F]*|[0-9]+", label) for label in labels
+    ):
+        return ""
 
     return candidate
 
