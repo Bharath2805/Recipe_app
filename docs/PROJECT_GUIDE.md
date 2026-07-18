@@ -6,7 +6,7 @@ This guide explains the Recipe App (NutriWell Kitchen) in plain English. It is w
 
 NutriWell Kitchen is a local web application that creates recipes from ingredients you type in. Its main idea is simple: keep the creative part (writing a recipe) separate from the trustworthy part (knowing where the nutrition numbers came from).
 
-It solves a common problem with recipe tools. Many tools invent nutrition values and present them as facts. This project instead tells you clearly whether a nutrition value came from a reviewed dataset or was only estimated by a language model. A "dataset" here means a curated set of food records with known nutrition per 100 grams.
+It solves a common problem with recipe tools. Many tools invent nutrition values and present them as facts. This project instead tells you clearly whether a nutrition value came from a reviewed dataset or was only estimated by a language model. A dataset here means a curated set of food records with known nutrition per 100 grams.
 
 Who can use it: anyone running it on their own machine for learning, review, or experimentation. It is not built for medical, dietary, or allergen safety decisions.
 
@@ -26,31 +26,31 @@ What is still planned: a real database, durable background jobs that survive a r
 
 ## 2. Main features
 
-- **Recipe generation.** The app turns your ingredients and choices into a full recipe with a title, steps, and nutrition.
-- **Ingredient input.** You add one row per ingredient, each with a quantity and a unit.
-- **Recipe modes.** STRICT, FLEXIBLE, and FUSION change how strict the rules are. Section 3 explains each one.
-- **Nutrition calculation.** The app calculates nutrition per serving. Dataset values are scaled from per 100 gram records using the mass you entered.
-- **Nutrition source tracking (provenance).** Every result records whether the numbers are dataset derived or estimated. Section 7 explains this.
-- **Dietary checks.** The app can remove a dietary label that a named ingredient clearly contradicts. For example, it removes a "gluten free" label if an ingredient is plain wheat flour. It understands negations such as "wheat free".
-- **Allergen related warnings.** The app can flag some named allergens, such as dairy words. These are advisory notes only. They are not a medical or food safety guarantee, and they cannot detect hidden or cross contact allergens. Always check the real product labels.
-- **Saved recipes.** Completed recipes can be saved and listed again.
-- **Background recipe generation jobs.** Generating a recipe can take time, so it runs as a background job. The page does not freeze while it waits.
-- **Job progress.** The interface shows readable stages while the job runs.
-- **Cancellation.** You can cancel a job that is still queued or running.
-- **Pagination.** The saved recipe list can be requested in pages using `limit` and `offset`.
-- **Frontend error handling.** If a screen crashes, a friendly error page appears instead of a blank page. It does not show internal error details.
-- **Responsive interface.** The layout works on desktop, tablet, and phone widths.
+- Recipe generation: the app turns your ingredients and choices into a full recipe with a title, steps, and nutrition.
+- Ingredient input: you add one row per ingredient, each with a quantity and a unit.
+- Recipe modes: STRICT, FLEXIBLE, and FUSION change how strict the rules are. Section 3 explains each one.
+- Nutrition calculation: the app calculates nutrition per serving. Dataset values are scaled from per 100 gram records using the mass you entered.
+- Nutrition source tracking, also called provenance: every result records whether the numbers are dataset derived or estimated. Section 7 explains this.
+- Dietary checks: the app can remove a dietary label that a named ingredient clearly contradicts. For example, it removes a "gluten free" label if an ingredient is plain wheat flour. It understands negations such as "wheat free".
+- Allergen related warnings: the app can flag some named allergens, such as dairy words. These are advisory notes only. They are not a medical or food safety guarantee, and they cannot detect hidden or cross contact allergens. Always check the real product labels.
+- Saved recipes: completed recipes can be saved and listed again.
+- Background recipe generation jobs: generating a recipe can take time, so it runs as a background job. The page does not freeze while it waits.
+- Job progress: the interface shows readable stages while the job runs.
+- Cancellation: you can cancel a job that is still queued or running.
+- Pagination: the saved recipe list can be requested in pages using `limit` and `offset`.
+- Frontend error handling: if a screen crashes, a friendly error page appears instead of a blank page. It does not show internal error details.
+- Responsive interface: the layout works on desktop, tablet, and phone widths.
 
 ## 3. The three recipe modes
 
-A "mode" decides how careful the app is about ingredients and nutrition.
+A mode decides how careful the app is about ingredients and nutrition.
 
 ### STRICT mode
 
 Use STRICT when you want trustworthy nutrition and no guessing.
 
 - Ingredients must match the approved dataset.
-- Unknown or ambiguous ingredients are rejected. "Ambiguous" means the exact food is unclear, for example plain `rice`, which could be many different foods.
+- Unknown or ambiguous ingredients are rejected. Ambiguous means the exact food is unclear, for example plain `rice`, which could be many different foods.
 - The mode is designed to fail safely. If it is not sure, it refuses rather than guessing.
 - Nutrition comes only from reviewed dataset records.
 - When validation fails, the app returns a clear message and does not produce a recipe with invented nutrition.
@@ -71,7 +71,7 @@ Example: You enter `dragonfruit`, which is not in the dataset. FLEXIBLE still cr
 
 ### FUSION mode
 
-"Fusion" here means the model is free to mix cooking styles and cuisines, but it must keep your exact ingredients and amounts.
+Fusion here means the model is free to mix cooking styles and cuisines, but it must keep your exact ingredients and amounts.
 
 - The model chooses the cuisine, seasoning, and technique.
 - The app records evidence for each ingredient: whether its identity is verified and whether its amount is a supported gram mass.
@@ -92,9 +92,9 @@ Here is the full flow from click to result.
 4. The backend validates the request (types, sizes, and basic rules).
 5. A background job is created and the backend immediately returns a job id.
 6. The recipe service starts the recipe workflow for that job.
-7. The agents generate and review the recipe. An "agent" is one focused worker in the workflow.
+7. The agents generate and review the recipe. An agent is one focused worker in the workflow.
 8. Nutrition and provenance are calculated.
-9. The final output is validated against the recipe schema (its required shape).
+9. The final output is validated against the recipe schema, which is its required shape.
 10. The result is returned to the frontend when the job is polled.
 11. The recipe is saved only when persistence is requested and the job was not cancelled.
 12. The frontend displays the recipe, its nutrition, and where the nutrition came from.
@@ -160,10 +160,10 @@ The saving step (repository to storage) runs only after the final cancellation c
 
 - Located in `src/recipe_appp/crew.py` with configuration in `src/recipe_appp/config/agents.yaml` and `src/recipe_appp/config/tasks.yaml`.
 - The workflow uses four agents:
-  - **Ingredient Validation Agent** (`ingredient_validator`): checks ingredient safety, mode rules, and dataset support.
-  - **Recipe Generation Agent** (`recipe_generator`): writes the recipe title, ingredient use, and steps.
-  - **Recipe Quality Agent** (`recipe_quality_assurance`): checks completeness and consistency.
-  - **Nutrition Processing Agent** (`nutritionist`): attaches dataset nutrition or labelled estimates.
+  - Ingredient Validation Agent (`ingredient_validator`): checks ingredient safety, mode rules, and dataset support.
+  - Recipe Generation Agent (`recipe_generator`): writes the recipe title, ingredient use, and steps.
+  - Recipe Quality Agent (`recipe_quality_assurance`): checks completeness and consistency.
+  - Nutrition Processing Agent (`nutritionist`): attaches dataset nutrition or labelled estimates.
 - The work is divided into five tasks: `validate_ingredients`, `generate_recipe`, `quality_assurance_check`, `analyze_nutrition`, and `format_recipe_json`.
 - Validation runs once as a gate. Its result is passed into the generation stages, so the validation agent is not asked again and again.
 - The three modes differ in how strict the surrounding Python checks are. STRICT allows only verified dataset nutrition. FLEXIBLE allows labelled estimates. FUSION allows creative style but still verifies your ingredients and amounts.
@@ -172,12 +172,12 @@ The saving step (repository to storage) runs only after the final cancellation c
 ### Nutrition and dataset processing
 
 - Located mainly in `src/recipe_appp/nutrition.py`, `src/recipe_appp/nutrition_sources.py`, and `src/recipe_appp/datasets.py`.
-- **Dataset derived nutrition** comes from reviewed local records.
-- **AI estimated nutrition** comes from the model when no dataset match is available.
-- **Mixed source nutrition** does not happen silently. FUSION either uses full dataset nutrition or one labelled whole recipe estimate, never a hidden mix.
-- **Provenance** records the source of every value (see Section 7).
-- **Quantity conversion** scales per 100 gram values by the mass you entered, and converts supported units.
-- **Validation** rejects negative values, unapproved nutrient codes, and mismatched units.
+- Dataset derived nutrition comes from reviewed local records.
+- AI estimated nutrition comes from the model when no dataset match is available.
+- Mixed source nutrition does not happen silently. FUSION either uses full dataset nutrition or one labelled whole recipe estimate, never a hidden mix.
+- Provenance records the source of every value (see Section 7).
+- Quantity conversion scales per 100 gram values by the mass you entered, and converts supported units.
+- Validation rejects negative values, unapproved nutrient codes, and mismatched units.
 
 ### Storage
 
@@ -223,15 +223,15 @@ stateDiagram-v2
 
 ## 7. Nutrition provenance
 
-"Provenance" means the origin of something. Here it means where each nutrition value came from.
+Provenance means the origin of something. Here it means where each nutrition value came from.
 
 Users should know this because a dataset value and a model estimate are not equally reliable. Showing the source keeps the app honest.
 
-- **Dataset derived values** come from reviewed records. They are the most trustworthy.
-- **AI estimated values** come from the model. They are approximate.
-- **Mixed values** are avoided. FUSION picks one path so dataset and estimate numbers are not added together.
-- **Request verified ingredients** are ingredients whose identity and gram mass were confirmed against the dataset. Each ingredient carries this flag, so you can see which parts of your request were verified even when the final nutrition is an estimate.
-- **Partial dataset matches** happen when only some ingredients are in the dataset. In FUSION this leads to one labelled whole recipe estimate rather than a misleading mix.
+- Dataset derived values come from reviewed records. They are the most trustworthy.
+- AI estimated values come from the model. They are approximate.
+- Mixed values are avoided. FUSION picks one path so dataset and estimate numbers are not added together.
+- Request verified ingredients are ingredients whose identity and gram mass were confirmed against the dataset. Each ingredient carries this flag, so you can see which parts of your request were verified even when the final nutrition is an estimate.
+- Partial dataset matches happen when only some ingredients are in the dataset. In FUSION this leads to one labelled whole recipe estimate rather than a misleading mix.
 - Estimated values should never be shown as exact facts. The interface labels them clearly.
 
 Example: You make a FUSION recipe with `chicken 200 g` (verified) and `dragonfruit 100 g` (not in the dataset). The nutrition is returned as one labelled estimate. The per ingredient provenance still shows that chicken was request verified, so you know that part of your input was matched even though the totals are estimated.
@@ -240,22 +240,22 @@ Example: You make a FUSION recipe with `chicken 200 g` (verified) and `dragonfru
 
 Required software, read from the repository:
 
-- **Python** version `>=3.10,<3.14`.
-- **uv**, the Python package and environment tool used here.
-- **Node.js** version `>=22.10.0`.
-- **npm** (Node's package manager), version `>=10` is recommended.
-- **Git** to clone and manage the code.
+- Python version 3.10 to 3.13.
+- uv, the Python package and environment tool used here.
+- Node.js version 22.10.0 or newer.
+- npm, which is Node's package manager. Version 10 or newer is recommended.
+- Git to clone and manage the code.
 - Supported operating systems: macOS, Linux, and Windows.
 
 Data files: the local ingredient dataset lives in the `airecipedata` folder and the curated nutrition fixtures live under `src/recipe_appp/data`. These are already in the repository.
 
 Settings, grouped by purpose:
 
-- **Required for live recipe generation:** `OPENAI_API_KEY`.
-- **Optional:** `SERPER_API_KEY` (only used for optional web search), `RECIPE_APPP_CORS_ORIGINS`.
-- **Development only:** `RECIPE_APPP_MOCK_PROVIDER`, `RECIPE_APPP_MOCK_BACKEND`, `RECIPE_APPP_MOCK_DELAY_MS`.
-- **Test only:** `RECIPE_APPP_MOCK_PROVIDER` and `RECIPE_APPP_MOCK_FAILURE` help tests run without a real provider.
-- **Production:** `RECIPE_APPP_ENV=production` or `ENVIRONMENT=production` turns on a guardrail. In production the app refuses to start if a mock flag is enabled, so it can never silently serve fake test recipes.
+- Required for live recipe generation: `OPENAI_API_KEY`.
+- Optional: `SERPER_API_KEY` (only used for optional web search) and `RECIPE_APPP_CORS_ORIGINS`.
+- Development only: `RECIPE_APPP_MOCK_PROVIDER`, `RECIPE_APPP_MOCK_BACKEND`, `RECIPE_APPP_MOCK_DELAY_MS`.
+- Test only: `RECIPE_APPP_MOCK_PROVIDER` and `RECIPE_APPP_MOCK_FAILURE` help tests run without a real provider.
+- Production: `RECIPE_APPP_ENV=production` or `ENVIRONMENT=production` turns on a guardrail. In production the app refuses to start if a mock flag is enabled, so it can never silently serve fake test recipes.
 
 You do not need `OPENAI_API_KEY` for local development or tests if you use the mock provider described below.
 
@@ -284,7 +284,7 @@ What each one controls:
 - `SERPER_API_KEY`: an optional key for web search during generation. Optional. Must stay secret. Backend only.
 - `RECIPE_APPP_CORS_ORIGINS`: the list of browser origins allowed to call the API. Optional. Safe to set locally.
 - `RECIPE_APPP_ENV`: the environment name. Set it to `production` to enable the production guardrail. Optional in development.
-- `NEXT_PUBLIC_API_BASE_URL`: the backend URL the browser calls. Any value starting with `NEXT_PUBLIC_` is visible in the browser, so never put a secret here.
+- `NEXT_PUBLIC_API_BASE_URL`: the backend URL the browser calls. Any value whose name starts with `NEXT_PUBLIC_` is visible in the browser, so never put a secret there.
 
 Mock provider for local development and tests:
 
@@ -304,7 +304,7 @@ cd Recipe_app
 uv sync --frozen
 ```
 
-`uv sync` creates a local virtual environment in a `.venv` folder and installs the exact locked versions. A "virtual environment" is an isolated set of Python packages just for this project.
+`uv sync` creates a local virtual environment in a `.venv` folder and installs the exact locked versions. A virtual environment is an isolated set of Python packages just for this project.
 
 You usually do not need to activate anything, because `uv run <command>` runs inside `.venv` for you. If you prefer to activate it manually:
 
@@ -442,7 +442,7 @@ Notes:
 
 ## 15. API overview
 
-Base path for versioned endpoints is `/api/v1`. All responses carry a request id. Errors are structured objects with a `code`, a `message`, and a `details` object. Internal error types and local file paths are never shown.
+The base path for versioned endpoints is `/api/v1`. All responses carry a request id. Errors are structured objects with a `code`, a `message`, and a `details` object. Internal error types and local file paths are never shown.
 
 | Method | Path | Purpose | Important request fields | Important response fields | Common errors |
 | --- | --- | --- | --- | --- | --- |
@@ -454,7 +454,7 @@ Base path for versioned endpoints is `/api/v1`. All responses carry a request id
 | POST | `/api/v1/recipes/generate` | Create a background generation job | ingredients, mode, cuisine, servings, configuration | `job_id`, `status`, `stage` | `422`, `413` |
 | GET | `/api/v1/jobs/{job_id}` | Poll job status and result | none | `status`, `stage`, `result` | `404` if unknown or expired |
 | POST | `/api/v1/jobs/{job_id}/cancel` | Best effort cancellation | none | `status`, `stage` | `404` if unknown |
-| GET | `/api/v1/recipes` | List saved recipes (paginated) | `limit`, `offset` | `items`, `count`, `pagination` | `422` for bad values |
+| GET | `/api/v1/recipes` | List saved recipes with pagination | `limit`, `offset` | `items`, `count`, `pagination` | `422` for bad values |
 | GET | `/api/v1/recipes/{recipe_id}` | Open one saved recipe | none | `item` | `404` if not found |
 
 The generate endpoint returns `202 Accepted`, which means "accepted and now running in the background". The interactive documentation at `/docs` lists every field in detail.
@@ -481,16 +481,16 @@ curl "http://127.0.0.1:8000/api/v1/recipes?limit=2&offset=2"
 
 ## 17. Error handling
 
-- **Validation error:** your input broke a rule (missing field, wrong type, or too large). Check the field names and values in your request.
-- **Unknown ingredient error (STRICT):** an ingredient is not in the dataset. Choose a supported ingredient from the search, or switch to FLEXIBLE.
-- **Ambiguous ingredient error (STRICT):** the food is not specific enough, such as plain `rice`. Use a more specific name.
-- **Unavailable provider:** the model service failed or is not configured. Check your `OPENAI_API_KEY`, or use the mock provider.
-- **Job failure:** the job ended with `failed`. Read the job error message and the backend logs.
-- **Cancelled job:** the job ended with `cancelled`. No recipe was saved. Start a new job if you still want a recipe.
-- **Oversized request:** the body was larger than the limit and returned `413`. Send a smaller request.
-- **Backend unavailable:** the frontend could not reach the API. Confirm the backend is running and that `NEXT_PUBLIC_API_BASE_URL` is correct.
-- **Storage failure:** saving failed. Check file permissions on `knowledge/recipes/` and that the storage file is valid JSON.
-- **Frontend error boundary:** a screen crashed and the fallback page appeared. Reload with the retry button and check the browser console in development.
+- Validation error: your input broke a rule (missing field, wrong type, or too large). Check the field names and values in your request.
+- Unknown ingredient error (STRICT): an ingredient is not in the dataset. Choose a supported ingredient from the search, or switch to FLEXIBLE.
+- Ambiguous ingredient error (STRICT): the food is not specific enough, such as plain `rice`. Use a more specific name.
+- Unavailable provider: the model service failed or is not configured. Check your `OPENAI_API_KEY`, or use the mock provider.
+- Job failure: the job ended with `failed`. Read the job error message and the backend logs.
+- Cancelled job: the job ended with `cancelled`. No recipe was saved. Start a new job if you still want a recipe.
+- Oversized request: the body was larger than the limit and returned `413`. Send a smaller request.
+- Backend unavailable: the frontend could not reach the API. Confirm the backend is running and that `NEXT_PUBLIC_API_BASE_URL` is correct.
+- Storage failure: saving failed. Check file permissions on `knowledge/recipes/` and that the storage file is valid JSON.
+- Frontend error boundary: a screen crashed and the fallback page appeared. Reload with the retry button and check the browser console in development.
 
 ## 18. How to make changes safely
 
@@ -512,11 +512,11 @@ Where common tasks usually need changes:
 | --- | --- |
 | Add a frontend field | `frontend/src/components/RecipeAppShell.tsx`, `frontend/src/lib/api.ts`, `frontend/src/types/api.ts`, `frontend/tests` |
 | Add an API field | `src/recipe_appp/models.py` or `service.py`, `src/recipe_appp/api.py`, then regenerate `frontend/src/types/api.ts`, plus `tests` |
-| Change recipe rules | `src/recipe_appp/crew.py`, `src/recipe_appp/config/*.yaml`, `tests/test_modes.py` |
+| Change recipe rules | `src/recipe_appp/crew.py`, the yaml files in `src/recipe_appp/config`, `tests/test_modes.py` |
 | Add an agent | `src/recipe_appp/config/agents.yaml`, `src/recipe_appp/config/tasks.yaml`, `src/recipe_appp/crew.py`, `tests` |
 | Change nutrition logic | `src/recipe_appp/nutrition.py`, `src/recipe_appp/nutrition_sources.py`, `src/recipe_appp/datasets.py`, `tests/test_nutrition_sources.py` |
 | Change persistence | `src/recipe_appp/storage.py`, `src/recipe_appp/service.py`, `tests/test_storage.py`, `tests/test_api.py` |
-| Add a database | new repository in `src/recipe_appp/storage.py` area, migrations, configuration, and tests |
+| Add a database | new repository in the `src/recipe_appp/storage.py` area, migrations, configuration, and tests |
 
 ## 19. How to add or change an agent
 
@@ -599,11 +599,11 @@ Before a real production deployment, plan for these. Most are not built yet.
 
 | Problem | Solution |
 | --- | --- |
-| Python command not found | Install Python `>=3.10,<3.14` and install `uv`, then run `uv sync --frozen`. |
+| Python command not found | Install Python 3.10 to 3.13 and install uv, then run `uv sync --frozen`. |
 | Virtual environment not active | Use `uv run <command>`, or activate `.venv` with `source .venv/bin/activate`. |
 | Missing Python dependency | Run `uv sync --frozen` again. |
 | Node module missing | Run `npm ci` inside the `frontend` folder. |
-| Port already in use | Something already runs on 8000 or 3000. Stop it with `lsof -ti :8000 :3000 \| xargs kill`, or use other ports. |
+| Port already in use | Something already runs on 8000 or 3000. Stop it, or use other ports. |
 | Frontend cannot reach backend | Confirm the backend is running and `NEXT_PUBLIC_API_BASE_URL` matches its address. |
 | CORS error in the browser | Add your frontend origin to `RECIPE_APPP_CORS_ORIGINS` and restart the backend. |
 | Missing API key | Set `OPENAI_API_KEY`, or start the backend with `RECIPE_APPP_MOCK_PROVIDER=1`. |
