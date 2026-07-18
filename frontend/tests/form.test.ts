@@ -3,6 +3,7 @@ import {
   BuilderForm,
   buildBackendIngredientAmounts,
   buildBackendIngredients,
+  buildBackendServings,
   createIngredientDraft,
   parseDietaryPreferences,
   validateBuilderForm,
@@ -108,6 +109,58 @@ describe("form validation", () => {
       "<img src=x onerror=alert(test)>",
       "äpple"
     ]);
+  });
+
+  it("escalates approximate quantities to errors in fusion mode", () => {
+    const form = formWith([{ name: "apple", quantity: "200-250 g" }]);
+    form.mode = "fusion";
+
+    const issues = validateBuilderForm(form);
+
+    expect(issues.some(
+      (issue) =>
+        issue.severity === "error" &&
+        issue.message === "Fusion mode needs an exact numeric quantity with a supported unit."
+    )).toBe(true);
+  });
+
+  it("keeps approximate quantities as warnings in flexible mode", () => {
+    const form = formWith([{ name: "apple", quantity: "about 200 g" }]);
+    form.mode = "flexible";
+
+    const issues = validateBuilderForm(form);
+
+    expect(issues.filter((issue) => issue.severity === "error")).toHaveLength(0);
+    expect(issues.some((issue) => issue.severity === "warning")).toBe(true);
+  });
+
+  it("rejects quantity text that exceeds the backend amount limit", () => {
+    const form = formWith([{ name: "apple", quantity: `${"1".repeat(45)} g` }]);
+    form.mode = "flexible";
+
+    expect(validateBuilderForm(form)).toContainEqual(
+      expect.objectContaining({
+        severity: "error",
+        message: "Quantity text must stay under 40 characters."
+      })
+    );
+  });
+
+  it("rejects over-long dietary preferences before the backend does", () => {
+    const form = formWith([{ name: "apple" }]);
+    form.mode = "flexible";
+    form.dietaryPreferences = `vegan, ${"very ".repeat(20)}high protein`;
+
+    expect(validateBuilderForm(form)).toContainEqual(
+      expect.objectContaining({ field: "dietary", severity: "error" })
+    );
+  });
+
+  it("normalizes comma-decimal servings for the backend", () => {
+    const form = formWith([{ name: "apple" }], "0,5");
+
+    expect(buildBackendServings(form)).toBe("0.5");
+    expect(buildBackendServings(formWith([{ name: "apple" }], " 4 servings "))).toBe("4 servings");
   });
 
   it("limits dietary preferences and removes blanks", () => {

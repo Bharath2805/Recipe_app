@@ -193,17 +193,24 @@ export function validateBuilderForm(form: BuilderForm): FormIssue[] {
     seen.add(normalized);
     const quantityIssue = validateQuantity(ingredient.quantity);
     if (quantityIssue) {
+      // Strict and Fusion amounts are parsed server-side at request time, so an
+      // approximate or ambiguous quantity would be rejected with a generic 422.
+      const escalate = form.mode !== "flexible" && quantityIssue.severity === "warning";
       issues.push({
         ...quantityIssue,
         field: `quantity-${ingredient.id}`,
-        severity:
-          form.mode === "strict" && quantityIssue.severity === "warning"
-            ? "error"
-            : quantityIssue.severity,
-        message:
-          form.mode === "strict" && quantityIssue.severity === "warning"
-            ? "Strict mode needs an exact numeric quantity."
-            : quantityIssue.message
+        severity: escalate ? "error" : quantityIssue.severity,
+        message: escalate
+          ? `${form.mode === "strict" ? "Strict" : "Fusion"} mode needs an exact numeric quantity with a supported unit.`
+          : quantityIssue.message
+      });
+    }
+    const backendAmount = buildBackendIngredientAmount(ingredient);
+    if (backendAmount.length > 40) {
+      issues.push({
+        field: `quantity-${ingredient.id}`,
+        severity: "error",
+        message: "Quantity text must stay under 40 characters."
       });
     }
     if (form.mode === "strict") {
@@ -241,6 +248,17 @@ export function validateBuilderForm(form: BuilderForm): FormIssue[] {
     issues.push(servingIssue);
   }
 
+  for (const preference of parseDietaryPreferences(form.dietaryPreferences)) {
+    if (preference.length > 80) {
+      issues.push({
+        field: "dietary",
+        severity: "error",
+        message: "Each dietary preference must stay under 80 characters. Separate preferences with commas."
+      });
+      break;
+    }
+  }
+
   return issues;
 }
 
@@ -250,11 +268,19 @@ export function buildBackendIngredients(form: BuilderForm): string[] {
     .filter(Boolean);
 }
 
+function buildBackendIngredientAmount(ingredient: IngredientDraft): string {
+  const quantity = ingredient.quantity.normalize("NFKC").replace(/\u2044/g, "/").trim();
+  return quantityUnitPattern.test(quantity) ? quantity : `${quantity} ${ingredient.unit}`;
+}
+
 export function buildBackendIngredientAmounts(form: BuilderForm): string[] {
-  return form.ingredients.map((ingredient) => {
-    const quantity = ingredient.quantity.normalize("NFKC").replace(/\u2044/g, "/").trim();
-    return quantityUnitPattern.test(quantity) ? quantity : `${quantity} ${ingredient.unit}`;
-  });
+  return form.ingredients.map(buildBackendIngredientAmount);
+}
+
+export function buildBackendServings(form: BuilderForm): string {
+  // The backend serving parser only accepts dot decimals; the form also allows
+  // a comma decimal such as "0,5", so normalize before sending.
+  return form.servings.trim().replace(",", ".");
 }
 
 export function parseDietaryPreferences(value: string): string[] {
