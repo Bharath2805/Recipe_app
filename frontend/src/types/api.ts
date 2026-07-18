@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** System Status */
+        get: operations["system_status_api_v1_system_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/data-sources": {
         parameters: {
             query?: never;
@@ -49,6 +66,40 @@ export interface paths {
         get: operations["search_strict_ingredients_api_v1_ingredients_search_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipes/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate Recipe */
+        post: operations["validate_recipe_api_v1_recipes_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipes/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Recipe */
+        post: operations["generate_recipe_api_v1_recipes_generate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -106,40 +157,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recipes/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Generate Recipe */
-        post: operations["generate_recipe_api_v1_recipes_generate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recipes/validate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Validate Recipe */
-        post: operations["validate_recipe_api_v1_recipes_validate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/recipes/{recipe_id}": {
         parameters: {
             query?: never;
@@ -157,23 +174,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/system/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** System Status */
-        get: operations["system_status_api_v1_system_status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -182,40 +182,40 @@ export interface components {
         ApiError: {
             /** Code */
             code: string;
+            /** Message */
+            message: string;
             /** Details */
             details?: {
                 [key: string]: unknown;
             };
-            /** Message */
-            message: string;
         };
         /** DataSourcesResponse */
         DataSourcesResponse: {
-            /** Mapping Counts */
-            mapping_counts: {
-                [key: string]: number;
-            };
-            /** Nutrient Mapping Count */
-            nutrient_mapping_count: number;
             /** Request Id */
             request_id: string;
             /** Sources */
             sources: {
                 [key: string]: unknown;
             }[];
-            /** Strict Ingredient Count */
-            strict_ingredient_count: number;
+            /** Mapping Counts */
+            mapping_counts: {
+                [key: string]: number;
+            };
+            /** Nutrient Mapping Count */
+            nutrient_mapping_count: number;
             /** Validation Issue Count */
             validation_issue_count: number;
+            /** Strict Ingredient Count */
+            strict_ingredient_count: number;
             /** Warnings */
             warnings?: string[];
         };
         /** ExternalFailureContract */
         ExternalFailureContract: {
-            /** Code */
-            code: string;
             /** Component */
             component: string;
+            /** Code */
+            code: string;
             /** Message */
             message: string;
             /** Retryable */
@@ -223,16 +223,15 @@ export interface components {
         };
         /** GenerationJobResponse */
         GenerationJobResponse: {
-            /** Cancellable */
-            cancellable: boolean;
-            /** Created At */
-            created_at: string;
-            error?: components["schemas"]["ApiError"] | null;
-            /** Job Id */
-            job_id: string;
             /** Request Id */
             request_id: string;
-            result?: components["schemas"]["RecipeServiceResponse"] | null;
+            /** Job Id */
+            job_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
             /**
              * Stage
              * @enum {string}
@@ -240,13 +239,14 @@ export interface components {
             stage: "queued" | "validating request" | "matching ingredients" | "generating recipe" | "reviewing recipe" | "processing nutrition" | "formatting result" | "completed" | "failed" | "cancelled";
             /** Stages */
             stages: string[];
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+            /** Created At */
+            created_at: string;
             /** Updated At */
             updated_at: string;
+            /** Cancellable */
+            cancellable: boolean;
+            result?: components["schemas"]["RecipeServiceResponse"] | null;
+            error?: components["schemas"]["ApiError"] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -255,15 +255,15 @@ export interface components {
         };
         /** HealthResponse */
         HealthResponse: {
-            /** Request Id */
-            request_id: string;
-            /** Service */
-            service: string;
             /**
              * Status
              * @constant
              */
             status: "ok";
+            /** Request Id */
+            request_id: string;
+            /** Service */
+            service: string;
             /** Version */
             version: string;
         };
@@ -272,95 +272,95 @@ export interface components {
          * @description UI-independent input contract for one isolated recipe workflow.
          */
         RecipeServiceRequest: {
-            configuration?: components["schemas"]["ServiceConfiguration"];
+            /** Ingredients */
+            ingredients: string[];
+            /** Ingredient Amounts */
+            ingredient_amounts?: string[];
+            /** @default strict */
+            mode: components["schemas"]["ValidationMode"];
             /**
              * Cuisine
              * @default WORLD
              */
             cuisine: string;
-            /** Dietary Preferences */
-            dietary_preferences?: string[];
-            /** Ingredient Amounts */
-            ingredient_amounts?: string[];
-            /** Ingredients */
-            ingredients: string[];
             /**
              * Meal Type
              * @default DINNER
              */
             meal_type: string;
-            /** @default strict */
-            mode: components["schemas"]["ValidationMode"];
+            /** Dietary Preferences */
+            dietary_preferences?: string[];
             /**
              * Servings
              * @default 4
              */
             servings: string | number;
+            configuration?: components["schemas"]["ServiceConfiguration"];
         };
         /**
          * RecipeServiceResponse
          * @description Stable structured output contract for future UI, CLI, or API adapters.
          */
         RecipeServiceResponse: {
-            /** Allergen Observations */
-            allergen_observations?: {
-                [key: string]: string;
-            }[];
-            /** External Service Failures */
-            external_service_failures?: components["schemas"]["ExternalFailureContract"][];
+            /** Status */
+            status: string;
             mode: components["schemas"]["ValidationMode"];
+            /** Recipe */
+            recipe?: {
+                [key: string]: unknown;
+            } | null;
+            /** Validation Issues */
+            validation_issues?: components["schemas"]["ValidationIssue"][];
             /** Nutrition */
             nutrition?: {
                 [key: string]: unknown;
             }[];
+            /** Nutrition Provenance */
+            nutrition_provenance?: {
+                [key: string]: unknown;
+            };
             /**
              * Nutrition Complete
              * @default false
              */
             nutrition_complete: boolean;
-            /** Nutrition Provenance */
-            nutrition_provenance?: {
-                [key: string]: unknown;
-            };
-            /** Recipe */
-            recipe?: {
-                [key: string]: unknown;
-            } | null;
-            /** Status */
-            status: string;
+            /** Allergen Observations */
+            allergen_observations?: {
+                [key: string]: string;
+            }[];
+            /** Warnings */
+            warnings?: string[];
+            /** External Service Failures */
+            external_service_failures?: components["schemas"]["ExternalFailureContract"][];
             storage_result: components["schemas"]["StorageResult"];
-            /** Validation Issues */
-            validation_issues?: components["schemas"]["ValidationIssue"][];
             /** Validation Result */
             validation_result?: {
                 [key: string]: unknown;
             } | null;
-            /** Warnings */
-            warnings?: string[];
         };
         /** SavedRecipeResponse */
         SavedRecipeResponse: {
+            /** Request Id */
+            request_id: string;
             /** Item */
             item: {
                 [key: string]: unknown;
             };
-            /** Request Id */
-            request_id: string;
         };
         /** SavedRecipesResponse */
         SavedRecipesResponse: {
-            /** Count */
-            count: number;
+            /** Request Id */
+            request_id: string;
             /** Items */
             items: {
                 [key: string]: unknown;
             }[];
+            /** Count */
+            count: number;
             /** Pagination */
             pagination?: {
                 [key: string]: unknown;
             };
-            /** Request Id */
-            request_id: string;
         };
         /** ServiceConfiguration */
         ServiceConfiguration: {
@@ -374,59 +374,64 @@ export interface components {
         StorageResult: {
             /** Attempted */
             attempted: boolean;
-            /** Error Code */
-            error_code?: string | null;
-            /** Message */
-            message?: string | null;
             /** Saved */
             saved: boolean;
             /** Saved Id */
             saved_id?: number | null;
+            /** Error Code */
+            error_code?: string | null;
+            /** Message */
+            message?: string | null;
         };
         /** StrictIngredientLookupResponse */
         StrictIngredientLookupResponse: {
-            /** Count */
-            count: number;
-            exact_match?: components["schemas"]["StrictIngredientOption"] | null;
-            /** Items */
-            items: components["schemas"]["StrictIngredientOption"][];
-            /** Query */
-            query: string;
             /** Request Id */
             request_id: string;
+            /** Query */
+            query: string;
+            /** Items */
+            items: components["schemas"]["StrictIngredientOption"][];
+            /** Count */
+            count: number;
             /** Total Available */
             total_available: number;
+            exact_match?: components["schemas"]["StrictIngredientOption"] | null;
         };
         /** StrictIngredientOption */
         StrictIngredientOption: {
-            /** Aliases */
-            aliases: string[];
-            /** Food Category */
-            food_category: string;
-            /**
-             * Mapping Status
-             * @enum {string}
-             */
-            mapping_status: "verified_exact" | "verified_alias" | "local_exact";
             /** Name */
             name: string;
-            /** Preparation State */
-            preparation_state: string;
+            /** Aliases */
+            aliases: string[];
             /** Source */
             source: string;
             /** Source Food Id */
             source_food_id: string;
             /** Source Food Name */
             source_food_name: string;
+            /** Food Category */
+            food_category: string;
+            /** Preparation State */
+            preparation_state: string;
             /** Value Basis */
             value_basis: string;
+            /**
+             * Mapping Status
+             * @enum {string}
+             */
+            mapping_status: "verified_exact" | "verified_alias" | "local_exact";
         };
         /** SystemStatusResponse */
         SystemStatusResponse: {
-            /** Allergen */
-            allergen: {
-                [key: string]: unknown;
-            };
+            /** Request Id */
+            request_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "degraded";
+            /** Openai Configured */
+            openai_configured: boolean;
             /** Mock Backend Enabled */
             mock_backend_enabled: boolean;
             /** Mock Provider Enabled */
@@ -435,15 +440,10 @@ export interface components {
             nutrition: {
                 [key: string]: unknown;
             };
-            /** Openai Configured */
-            openai_configured: boolean;
-            /** Request Id */
-            request_id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ready" | "degraded";
+            /** Allergen */
+            allergen: {
+                [key: string]: unknown;
+            };
             /** Warnings */
             warnings?: string[];
         };
@@ -464,15 +464,15 @@ export interface components {
         };
         /** ValidationIssue */
         ValidationIssue: {
-            /** Code */
-            code: string;
-            /** Message */
-            message: string;
             /**
              * Severity
              * @enum {string}
              */
             severity: "warning" | "error";
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
         } & {
             [key: string]: unknown;
         };
@@ -483,25 +483,25 @@ export interface components {
         ValidationMode: "strict" | "flexible" | "fusion";
         /** ValidationServiceResponse */
         ValidationServiceResponse: {
-            /** Details */
-            details?: {
-                [key: string]: unknown;
-            };
-            /** External Service Failures */
-            external_service_failures?: components["schemas"]["ExternalFailureContract"][];
-            /** Fusion Type */
-            fusion_type?: string | null;
+            /** Status */
+            status: string;
+            mode: components["schemas"]["ValidationMode"];
             /** Is Valid */
             is_valid: boolean;
             /** Message */
             message: string;
-            mode: components["schemas"]["ValidationMode"];
-            /** Status */
-            status: string;
             /** Suggested Cuisine */
             suggested_cuisine?: string | null;
+            /** Fusion Type */
+            fusion_type?: string | null;
             /** Validation Issues */
             validation_issues?: components["schemas"]["ValidationIssue"][];
+            /** External Service Failures */
+            external_service_failures?: components["schemas"]["ExternalFailureContract"][];
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            };
         };
     };
     responses: never;
@@ -528,6 +528,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    system_status_api_v1_system_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemStatusResponse"];
                 };
             };
         };
@@ -571,6 +591,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StrictIngredientLookupResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_recipe_api_v1_recipes_validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationApiResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_recipe_api_v1_recipes_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationJobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -648,7 +734,10 @@ export interface operations {
     };
     recipes_api_v1_recipes_get: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number | null;
+                offset?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -662,63 +751,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavedRecipesResponse"];
-                };
-            };
-        };
-    };
-    generate_recipe_api_v1_recipes_generate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RecipeServiceRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenerationJobResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    validate_recipe_api_v1_recipes_validate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RecipeServiceRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationApiResponse"];
                 };
             };
             /** @description Validation Error */
@@ -759,26 +791,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    system_status_api_v1_system_status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SystemStatusResponse"];
                 };
             };
         };
