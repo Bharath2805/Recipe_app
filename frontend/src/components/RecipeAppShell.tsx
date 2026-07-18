@@ -61,6 +61,7 @@ import {
   RecipeMode,
   buildBackendIngredientAmounts,
   buildBackendIngredients,
+  buildBackendServings,
   createIngredientDraft,
   parseDietaryPreferences,
   validateBuilderForm
@@ -623,6 +624,9 @@ export function RecipeAppShell() {
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const actionErrorRef = useRef<HTMLDivElement>(null);
   const activeJobId = useRef<string | null>(null);
+  const pollSequence = useRef(0);
+  const generationInFlight = useRef(false);
+  const savedPreviewSequence = useRef(0);
 
   const warnings = issues.filter((issue) => issue.severity === "warning");
   const errors = issues.filter((issue) => issue.severity === "error");
@@ -631,15 +635,22 @@ export function RecipeAppShell() {
   const activeJob = job?.status === "queued" || job?.status === "running";
   const serviceDegraded = Boolean(status && status.status !== "ready");
 
-  const savedItems = useMemo(() => {
-    const items = saved?.items ?? [];
+  const { savedItems, savedMatchCount } = useMemo(() => {
+    // Newest first, so a recipe saved a moment ago is always visible even when
+    // the list is longer than the preview below.
+    const items = [...(saved?.items ?? [])].sort((first, second) => {
+      const firstId = typeof first.id === "number" ? first.id : -1;
+      const secondId = typeof second.id === "number" ? second.id : -1;
+      return secondId - firstId;
+    });
     const query = savedQuery.trim().toLocaleLowerCase();
     if (!query) {
-      return items.slice(0, 8);
+      return { savedItems: items.slice(0, 8), savedMatchCount: items.length };
     }
-    return items
-      .filter((item) => JSON.stringify(item).toLocaleLowerCase().includes(query))
-      .slice(0, 12);
+    const matches = items.filter((item) =>
+      JSON.stringify(item).toLocaleLowerCase().includes(query)
+    );
+    return { savedItems: matches.slice(0, 12), savedMatchCount: matches.length };
   }, [saved, savedQuery]);
 
   useEffect(() => {
@@ -754,7 +765,7 @@ export function RecipeAppShell() {
       cuisine: form.cuisine,
       meal_type: form.mealType,
       dietary_preferences: parseDietaryPreferences(form.dietaryPreferences),
-      servings: form.servings,
+      servings: buildBackendServings(form),
       configuration: { persist: form.persist }
     };
   }
@@ -798,6 +809,9 @@ export function RecipeAppShell() {
 
   async function openSavedRecipe(item: Record<string, unknown>) {
     const identifier = item.id;
+    // Sequence token: when the user opens another recipe before this request
+    // settles, the stale response must not overwrite the newer selection.
+    const sequence = ++savedPreviewSequence.current;
     if (typeof identifier !== "number") {
       setSelectedSavedRecipe(item);
       return;
@@ -807,24 +821,36 @@ export function RecipeAppShell() {
       setSavedPreviewError(null);
       setSavedPreviewLoading(true);
       const response = await getSavedRecipe(identifier);
+      if (savedPreviewSequence.current !== sequence) {
+        return;
+      }
       setSelectedSavedRecipe(response.item);
     } catch (error) {
+      if (savedPreviewSequence.current !== sequence) {
+        return;
+      }
       setSavedPreviewError(errorText(error));
     } finally {
-      setSavedPreviewLoading(false);
+      if (savedPreviewSequence.current === sequence) {
+        setSavedPreviewLoading(false);
+      }
     }
   }
 
   async function pollGeneration(jobId: string) {
+    // Sequence token: restarting or resuming polling invalidates any previous
+    // loop that may still be awaiting a response for the same job id, so two
+    // loops never poll the same job concurrently.
+    const sequence = ++pollSequence.current;
     activeJobId.current = jobId;
     let transientFailures = 0;
-    while (activeJobId.current === jobId) {
+    while (activeJobId.current === jobId && pollSequence.current === sequence) {
       let snapshot: GenerationJobResponse;
       try {
         snapshot = await getJob(jobId);
         transientFailures = 0;
       } catch (error) {
-        if (activeJobId.current !== jobId) {
+        if (activeJobId.current !== jobId || pollSequence.current !== sequence) {
           return;
         }
         if (error instanceof ApiClientError && error.status === 0 && transientFailures < 3) {
@@ -834,7 +860,7 @@ export function RecipeAppShell() {
         }
         throw error;
       }
-      if (activeJobId.current !== jobId) {
+      if (activeJobId.current !== jobId || pollSequence.current !== sequence) {
         return;
       }
       setJob(snapshot);
@@ -858,6 +884,12 @@ export function RecipeAppShell() {
   }
 
   async function runGeneration() {
+    // Ref-based reentrancy guard: a double click or a still-enabled retry
+    // button must not start a second concurrent generation (and a second
+    // saved copy of the same recipe).
+    if (generationInFlight.current || activeJobId.current) {
+      return;
+    }
     const nextIssues = validateBuilderForm(form);
     setIssues(nextIssues);
     setValidationMessage(null);
@@ -868,6 +900,7 @@ export function RecipeAppShell() {
     }
     const payload = buildRequest();
     let started: GenerationJobResponse;
+    generationInFlight.current = true;
     setBusy(true);
     try {
       started = await startGeneration(payload);
@@ -879,9 +912,15 @@ export function RecipeAppShell() {
         retry: "generate"
       });
       window.setTimeout(() => actionErrorRef.current?.focus(), 0);
+      generationInFlight.current = false;
       setBusy(false);
       return;
     }
+    // Hand the reentrancy guard over to activeJobId, which pollGeneration sets
+    // synchronously below. The flag must not stay latched across the polling
+    // await: a poll wedged on a hung request would otherwise block resume and
+    // retry forever, because this function's finally would never run.
+    generationInFlight.current = false;
     try {
       await pollGeneration(started.job_id);
     } catch (error) {
@@ -898,6 +937,11 @@ export function RecipeAppShell() {
 
   async function resumeGeneration() {
     if (!job || (job.status !== "queued" && job.status !== "running")) {
+      return;
+    }
+    // A non-null activeJobId means a live poll loop is already attached; a
+    // stale loop wedged on a hung request has already released it.
+    if (generationInFlight.current || activeJobId.current) {
       return;
     }
     setActionError(null);
@@ -928,7 +972,14 @@ export function RecipeAppShell() {
     activeJobId.current = null;
     setActionError(null);
     try {
-      setJob(await cancelJob(jobId));
+      const snapshot = await cancelJob(jobId);
+      setJob(snapshot);
+      if (snapshot.status === "queued" || snapshot.status === "running") {
+        // The backend acknowledged the cancellation but the worker has not
+        // reached a checkpoint yet; keep polling so the UI reaches the
+        // terminal cancelled state instead of freezing mid-progress.
+        await pollGeneration(jobId);
+      }
     } catch (error) {
       setActionError({
         title: "Cancellation did not complete",
@@ -1203,7 +1254,7 @@ export function RecipeAppShell() {
         </form>
 
         <aside className="side-rail">
-          <GenerationPanel job={job} onRetry={() => void runGeneration()} />
+          <GenerationPanel job={job} onRetry={() => void runGeneration()} retryDisabled={busy} />
           <DataSourcePanel
             dataSources={dataSources}
             loading={dataSourcesLoading}
@@ -1277,6 +1328,12 @@ export function RecipeAppShell() {
           </p>
         ) : (
           <div className="saved-list">
+            {savedMatchCount > savedItems.length && (
+              <p className="muted">
+                Showing the {savedItems.length} most recent of {savedMatchCount}{" "}
+                {savedQuery.trim() ? "matching recipes." : "saved recipes. Use search to find older ones."}
+              </p>
+            )}
             {savedItems.map((item) => {
               return (
                 <button
@@ -1455,10 +1512,12 @@ function CookingProgress({
 
 function GenerationPanel({
   job,
-  onRetry
+  onRetry,
+  retryDisabled = false
 }: {
   job: GenerationJobResponse | null;
   onRetry: () => void;
+  retryDisabled?: boolean;
 }) {
   if (!job) {
     return (
@@ -1518,7 +1577,7 @@ function GenerationPanel({
             <IssueRow key={`${failure.component}-${failure.code}`} severity="error" message={failure.message} />
           ))}
       {job.status === "failed" && (
-        <button type="button" className="secondary-action compact" onClick={onRetry}>
+        <button type="button" className="secondary-action compact" onClick={onRetry} disabled={retryDisabled}>
           <RefreshCw aria-hidden="true" />
           Retry
         </button>

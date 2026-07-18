@@ -7,6 +7,7 @@ const apiMocks = vi.hoisted(() => ({
   cancelJob: vi.fn(),
   getDataSources: vi.fn(),
   getJob: vi.fn(),
+  getSavedRecipe: vi.fn(),
   getSavedRecipes: vi.fn(),
   getSystemStatus: vi.fn(),
   searchStrictIngredients: vi.fn(),
@@ -403,6 +404,65 @@ describe("RecipeAppShell", () => {
 
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { name: "Apple Provenance Bowl" })).toBeInTheDocument();
+  });
+
+  it("keeps polling after cancelling a running job until the backend confirms", async () => {
+    const user = userEvent.setup();
+    const runningJob = {
+      ...successfulJob,
+      status: "running",
+      stage: "generating recipe",
+      cancellable: true,
+      result: null
+    };
+    const cancelledJob = { ...successfulJob, status: "cancelled", stage: "cancelled", result: null };
+    apiMocks.getJob
+      .mockResolvedValueOnce(runningJob)
+      .mockResolvedValue(cancelledJob);
+    // A running worker only acknowledges the cancellation request; the job
+    // reaches the cancelled state at a later checkpoint.
+    apiMocks.cancelJob.mockResolvedValue(runningJob);
+    render(<RecipeAppShell />);
+
+    await user.click(screen.getByRole("button", { name: /generate recipe/i }));
+    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+
+    const generation = screen.getByRole("region", { name: "Generation" });
+    expect(
+      await within(generation).findByText("Generation cancelled", undefined, { timeout: 4000 })
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Generate recipe" })).toBeEnabled();
+    });
+  });
+
+  it("ignores stale saved-recipe detail responses after a newer selection", async () => {
+    const user = userEvent.setup();
+    const items = [
+      { id: 1, timestamp: "2026-07-14T00:00:00Z", result: { title: "First Recipe" } },
+      { id: 2, timestamp: "2026-07-15T00:00:00Z", result: { title: "Second Recipe" } }
+    ];
+    apiMocks.getSavedRecipes.mockResolvedValue({ request_id: "test", items, count: 2 });
+    let resolveFirst: ((value: unknown) => void) | undefined;
+    apiMocks.getSavedRecipe.mockImplementation((recipeId: number) => {
+      if (recipeId === 1) {
+        return new Promise((resolve) => {
+          resolveFirst = resolve;
+        });
+      }
+      return Promise.resolve({ request_id: "test", item: items[1] });
+    });
+    render(<RecipeAppShell />);
+
+    await user.click(await screen.findByRole("button", { name: /First Recipe/ }));
+    await user.click(screen.getByRole("button", { name: /Second Recipe/ }));
+    await screen.findByRole("heading", { name: "Second Recipe", level: 3 });
+    resolveFirst?.({ request_id: "test", item: items[0] });
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Second Recipe", level: 3 })).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "First Recipe", level: 3 })).not.toBeInTheDocument();
+    });
   });
 
   it("recovers progress after a cancellation request fails", async () => {
