@@ -106,6 +106,18 @@ describe("API client", () => {
     );
   });
 
+  it("preserves the HTTP status when an error response has no body", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(null, { status: 502 }))
+    );
+
+    await expect(getDataSources()).rejects.toMatchObject({
+      code: "api_error",
+      status: 502
+    });
+  });
+
   it("distinguishes invalid JSON from a network availability error", async () => {
     vi.stubGlobal(
       "fetch",

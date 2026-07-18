@@ -70,7 +70,7 @@ async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T>
       }
     }
     if (!response.ok) {
-      const error = payload as {
+      const error = (payload ?? {}) as {
         error?: { code?: string; message?: string; details?: unknown };
       };
       throw new ApiClientError(error.error?.message ?? "The API request failed.", {
