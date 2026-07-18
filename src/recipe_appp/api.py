@@ -1091,7 +1091,9 @@ class _JobManager:
             return response
         except Exception as exc:
             with self._lock:
-                job = self._jobs[job_id]
+                # Reuse the record bound at start: a cancelled job may already
+                # have been pruned from the map, so re-fetching it here would
+                # raise KeyError and mask the original failure.
                 if job.status != "cancelled":
                     job.status = "failed"
                     job.error = ApiError(

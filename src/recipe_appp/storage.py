@@ -85,11 +85,6 @@ def atomic_write_text(path: Path | str, text: str) -> None:
             temporary.flush()
             os.fsync(temporary.fileno())
         os.replace(temporary_name, destination)
-        directory_fd = os.open(destination.parent, os.O_RDONLY)
-        try:
-            os.fsync(directory_fd)
-        finally:
-            os.close(directory_fd)
     except OSError as exc:
         if temporary_name:
             try:
@@ -100,6 +95,16 @@ def atomic_write_text(path: Path | str, text: str) -> None:
             "Unable to write the storage file; the previous file was left intact when possible.",
             code="storage_write_failure",
         ) from exc
+    # os.replace committed the new content; the directory fsync only hardens
+    # durability, so its failure must not be reported as a failed write.
+    try:
+        directory_fd = os.open(destination.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+    except OSError:
+        pass
 
 
 def atomic_write_json(path: Path | str, payload: Any) -> None:
