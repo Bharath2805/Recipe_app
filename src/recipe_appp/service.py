@@ -16,7 +16,6 @@ from pydantic import (
 )
 
 from .crew import RecipeAppCrewProtocol, build_recipe_storage_entry, create_recipe_crew
-from .errors import ExternalServiceFailure
 from .models import CuisineType, MealType, ValidationMode
 from .parsing import MAX_INGREDIENT_QUANTITY, parse_ingredient_quantity, parse_serving_count
 from .storage import RecipeRepository, RecipeStorageError
@@ -192,10 +191,6 @@ class ExternalFailureContract(BaseModel):
     message: str
     retryable: bool
 
-    @classmethod
-    def from_failure(cls, failure: ExternalServiceFailure) -> ExternalFailureContract:
-        return cls.model_validate(failure.to_dict())
-
 
 class StorageResult(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -229,32 +224,6 @@ class RecipeServiceResponse(BaseModel):
     def successful(self) -> bool:
         return self.status in {"complete", "partial"} and self.recipe is not None
 
-    def to_ui_dict(self) -> dict[str, Any]:
-        metadata = dict(self.nutrition_provenance)
-        recipe_json = json.dumps(self.recipe, indent=2, ensure_ascii=False) if self.recipe else ""
-        first_error = next(
-            (issue.message for issue in self.validation_issues if issue.severity == "error"),
-            None,
-        )
-        return {
-            "success": self.successful,
-            "status": self.status,
-            "partial": self.status == "partial",
-            "recipe": recipe_json,
-            "recipe_data": self.recipe,
-            "validation_mode": self.mode.value,
-            "validation_result": self.validation_result,
-            "nutrition_metadata": metadata,
-            "saved": self.storage_result.saved,
-            "saved_id": self.storage_result.saved_id,
-            "storage_error": self.storage_result.message,
-            "error": first_error,
-            "validation_failed": self.status.endswith("validation_failure"),
-            "message": first_error,
-            "suggested_cuisine": (self.validation_result or {}).get("suggested_cuisine"),
-            "fusion_type": (self.validation_result or {}).get("fusion_type"),
-        }
-
 
 class ValidationServiceResponse(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -268,18 +237,6 @@ class ValidationServiceResponse(BaseModel):
     validation_issues: list[ValidationIssue] = Field(default_factory=list)
     external_service_failures: list[ExternalFailureContract] = Field(default_factory=list)
     details: dict[str, Any] = Field(default_factory=dict)
-
-    def to_ui_dict(self) -> dict[str, Any]:
-        return {
-            "status": self.status,
-            "validation_mode": self.mode.value,
-            "is_valid": self.is_valid,
-            "proceed_to_generation": self.is_valid,
-            "validation_message": self.message,
-            "suggested_cuisine": self.suggested_cuisine,
-            "fusion_type": self.fusion_type,
-            **self.details,
-        }
 
 
 CrewFactory = Callable[[dict[str, Any]], RecipeAppCrewProtocol]
@@ -643,19 +600,3 @@ class RecipeBackend:
                 )
             }
         )
-
-
-def validate_recipe_request(
-    request: RecipeServiceRequest,
-    *,
-    backend: RecipeBackend | None = None,
-) -> ValidationServiceResponse:
-    return (backend or RecipeBackend()).validate(request)
-
-
-def generate_recipe_request(
-    request: RecipeServiceRequest,
-    *,
-    backend: RecipeBackend | None = None,
-) -> RecipeServiceResponse:
-    return (backend or RecipeBackend()).generate(request)

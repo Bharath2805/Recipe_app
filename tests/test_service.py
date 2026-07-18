@@ -40,12 +40,6 @@ class FakeWorkflow:
             raise AssertionError("generation result was not configured")
         return deepcopy(self.generation_result)
 
-    def get_saved_recipes(self):
-        return []
-
-    def get_csv_info(self):
-        return {}
-
     def get_allergen_info(self):
         return {}
 

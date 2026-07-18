@@ -11,8 +11,7 @@ const apiMocks = vi.hoisted(() => ({
   getSavedRecipes: vi.fn(),
   getSystemStatus: vi.fn(),
   searchStrictIngredients: vi.fn(),
-  startGeneration: vi.fn(),
-  validateRecipe: vi.fn()
+  startGeneration: vi.fn()
 }));
 
 vi.mock("@/src/lib/api", () => {
@@ -184,20 +183,6 @@ beforeEach(() => {
   apiMocks.searchStrictIngredients.mockImplementation((query: string) =>
     Promise.resolve(strictLookupResponse(query))
   );
-  apiMocks.validateRecipe.mockResolvedValue({
-    request_id: "test",
-    response: {
-      status: "validated",
-      mode: "strict",
-      is_valid: true,
-      message: "Validation passed.",
-      suggested_cuisine: null,
-      fusion_type: null,
-      validation_issues: [],
-      external_service_failures: [],
-      details: {}
-    }
-  });
   apiMocks.startGeneration.mockResolvedValue({ ...successfulJob, status: "queued", stage: "queued", result: null });
   apiMocks.getJob.mockResolvedValue(successfulJob);
   apiMocks.cancelJob.mockResolvedValue({ ...successfulJob, status: "cancelled", stage: "cancelled" });
@@ -237,7 +222,6 @@ describe("RecipeAppShell", () => {
     expect(await screen.findByRole("heading", { name: "Apple Provenance Bowl" })).toBeInTheDocument();
     expect(screen.getAllByText("Validated dataset").length).toBeGreaterThan(0);
     expect(screen.getByText(/No obvious allergen observation/i)).toBeInTheDocument();
-    expect(apiMocks.validateRecipe).not.toHaveBeenCalled();
     expect(apiMocks.startGeneration).toHaveBeenCalledWith(
       expect.objectContaining({
         ingredients: ["apple", "cooked white rice"],

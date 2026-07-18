@@ -1,7 +1,6 @@
 import type { components } from "@/src/types/api";
 
 export type RecipeServiceRequest = components["schemas"]["RecipeServiceRequest"];
-export type ValidationApiResponse = components["schemas"]["ValidationApiResponse"];
 export type GenerationJobResponse = components["schemas"]["GenerationJobResponse"];
 export type DataSourcesResponse = components["schemas"]["DataSourcesResponse"];
 export type StrictIngredientLookupResponse = components["schemas"]["StrictIngredientLookupResponse"];
@@ -122,18 +121,6 @@ export function searchStrictIngredients(
     method: "GET",
     signal,
     timeoutMs: 8_000
-  });
-}
-
-export function validateRecipe(
-  payload: RecipeServiceRequest,
-  signal?: AbortSignal
-): Promise<ValidationApiResponse> {
-  return apiFetch<ValidationApiResponse>("/api/v1/recipes/validate", {
-    method: "POST",
-    body: JSON.stringify(payload),
-    signal,
-    timeoutMs: 20_000
   });
 }
 

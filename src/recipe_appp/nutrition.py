@@ -314,10 +314,6 @@ def validate_per_100g_nutrient(nutrient: dict[str, Any]) -> NutrientQuality:
     return NutrientQuality(False, "unsupported_unit", "unit has no supported dimension")
 
 
-def is_implausible_per_100g(nutrient: dict[str, Any]) -> bool:
-    return not validate_per_100g_nutrient(nutrient).valid
-
-
 def _normalization_problem(errors: tuple[str, ...]) -> str:
     message = "; ".join(errors)
     if "label" in message:

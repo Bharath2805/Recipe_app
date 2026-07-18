@@ -11,7 +11,6 @@ import json
 import re
 from copy import deepcopy
 from datetime import datetime, timezone
-from difflib import SequenceMatcher
 from threading import RLock
 from typing import Any, Optional, Protocol, cast
 
@@ -303,9 +302,6 @@ class CSVDataManager:
         lines = [f"- {item['code']}: {item['description']}" for item in nutrients]
         return "Approved nutrient-code examples:\n" + "\n".join(lines)
 
-    def _normalize_ingredient_name(self, name: str) -> str:
-        return normalize_ingredient_name(name)
-
     def load_ingredients(self) -> None:
         if self._ingredients_loaded:
             return
@@ -467,15 +463,6 @@ class CSVDataManager:
             ),
         }
 
-    def get_ingredient_nutrition(self, ingredient_name: str) -> list[dict[str, Any]] | None:
-        ingredient = self.find_ingredient(ingredient_name)
-        values = ingredient.get("nutritionValue") if ingredient else None
-        return values if isinstance(values, list) else None
-
-    def get_ingredient_exact_name(self, ingredient_name: str) -> str | None:
-        ingredient = self.find_ingredient(ingredient_name)
-        return str(ingredient["name"]) if ingredient and ingredient.get("name") else None
-
     def aggregate_nutrition(
         self,
         recipe_ingredients: Any,
@@ -502,13 +489,6 @@ class CSVDataManager:
             servings,
             serving_fallback=4.0,
         )
-
-    def aggregate_nutrition_from_ingredients(
-        self,
-        recipe_ingredients: Any,
-        servings: Any = 4,
-    ) -> list[dict[str, Any]]:
-        return self.aggregate_nutrition(recipe_ingredients, servings).nutrients
 
     def validate_dietary_tags(
         self,
@@ -601,30 +581,6 @@ class CSVDataManager:
                 )
         return cleaned, warnings
 
-    def get_ingredient_allergen_labels(self, ingredient_name: str) -> list[str] | None:
-        ingredient = self.find_ingredient(ingredient_name)
-        labels = ingredient.get("allergen_label") if ingredient else None
-        return labels if isinstance(labels, list) else None
-
-    def get_ingredient_nutrients_labels(self, ingredient_name: str) -> list[str] | None:
-        ingredient = self.find_ingredient(ingredient_name)
-        labels = ingredient.get("nutrients_label") if ingredient else None
-        return labels if isinstance(labels, list) else None
-
-    def get_available_ingredients_sample(self, limit: int = 50) -> list[str]:
-        return [str(item["name"]) for item in self.ingredients_list[:limit] if item.get("name")]
-
-    def find_similar_ingredients(
-        self, ingredient_name: str, limit: int = 5
-    ) -> list[dict[str, Any]]:
-        query = normalize_ingredient_name(ingredient_name)
-        scored = [
-            (SequenceMatcher(None, query, normalized).ratio(), normalized, item)
-            for normalized, item in self.normalized_cache
-        ]
-        scored.sort(key=lambda item: (-item[0], item[1]))
-        return [item for score, _, item in scored[:limit] if score >= 0.4]
-
 
 class RecipeAppCrewProtocol(Protocol):
     def run_recipe_generation(
@@ -632,10 +588,6 @@ class RecipeAppCrewProtocol(Protocol):
     ) -> dict[str, Any]: ...
 
     def run_validation_only(self, inputs: dict[str, Any]) -> dict[str, Any]: ...
-
-    def get_saved_recipes(self) -> list[dict[str, Any]]: ...
-
-    def get_csv_info(self) -> dict[str, Any]: ...
 
     def get_allergen_info(self) -> dict[str, Any]: ...
 
@@ -2275,26 +2227,6 @@ class RecipeAppCrew:
         entry = build_recipe_storage_entry(inputs, parsed, validation_result)
         return self.repository.append(entry)
 
-    def get_saved_recipes(self) -> list[dict[str, Any]]:
-        return self.repository.load()
-
-    def get_csv_info(self) -> dict[str, Any]:
-        return {
-            "nutrients_loaded": self.csv_manager.nutrients_df is not None,
-            "nutrients_count": len(self.csv_manager.get_allowed_nutrients()),
-            "ingredients_loaded": self.csv_manager._ingredients_loaded,
-            "ingredients_count": len(self.csv_manager.ingredients_list),
-            "data_path": str(self.csv_manager.data_path),
-            "enhanced_features": {
-                "allergen_safety": "Advisory labels only; no safety guarantee",
-                "cross_contamination": "Not inferred without source evidence",
-                "precautionary_labeling": "Unsupported facility claims are removed",
-                "nutrition_database": "Dataset-derived in STRICT; estimates are labelled",
-                "hidden_allergen_detection": "Named-ingredient contradiction checks only",
-                "validation_modes": "STRICT, FLEXIBLE, and FUSION",
-            },
-        }
-
     def get_allergen_info(self) -> dict[str, Any]:
         return {
             "scope": "Advisory analysis of named ingredients and model output",
@@ -2368,25 +2300,3 @@ def validate_ingredients(
     return create_recipe_crew(inputs).run_validation_only(inputs)
 
 
-def get_allergen_analysis_info() -> dict[str, Any]:
-    return create_recipe_crew().get_allergen_info()
-
-
-def get_nutrition_database_capabilities() -> dict[str, Any]:
-    return create_recipe_crew().get_nutrition_database_info()
-
-
-def get_enhanced_system_info() -> dict[str, Any]:
-    instance = create_recipe_crew()
-    return {
-        "csv_info": instance.get_csv_info(),
-        "allergen_info": instance.get_allergen_info(),
-        "nutrition_info": instance.get_nutrition_database_info(),
-        "workflow": [
-            "ingredient validation",
-            "recipe generation",
-            "quality review",
-            "nutrition processing",
-            "structured formatting",
-        ],
-    }

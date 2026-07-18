@@ -4,7 +4,7 @@ import {
   getDataSources,
   getSystemStatus,
   searchStrictIngredients,
-  validateRecipe
+  startGeneration
 } from "../src/lib/api";
 import type { RecipeServiceRequest } from "../src/lib/api";
 
@@ -78,7 +78,7 @@ describe("API client", () => {
       )
     );
 
-    await expect(validateRecipe(validRequest)).rejects.toMatchObject({
+    await expect(startGeneration(validRequest)).rejects.toMatchObject({
       code: "request_validation_error",
       status: 422,
       message: "Request validation failed."

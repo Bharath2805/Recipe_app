@@ -58,7 +58,7 @@ function parseQuantityNumber(value: string): number | null {
   return Number.isFinite(number) ? number : null;
 }
 
-export function normalizedIngredientName(value: string): string {
+function normalizedIngredientName(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase();
 }
 

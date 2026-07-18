@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import math
 import re
 from dataclasses import asdict, dataclass, field
@@ -358,9 +357,6 @@ class Recipe:
             ],
         }
 
-    def to_json(self) -> str:
-        return json.dumps(self.to_dict(), indent=2, ensure_ascii=False)
-
 
 def validate_recipe_json_structure(recipe_data: Any) -> dict[str, Any]:
     errors: list[str] = []
@@ -427,35 +423,6 @@ def validate_recipe_json_structure(recipe_data: Any) -> dict[str, Any]:
 def extract_json_from_text(text: str) -> dict[str, Any] | None:
     value = extract_json_value(text)
     return value if isinstance(value, dict) else None
-
-
-def get_cuisine_suggestions(cuisine: CuisineType) -> list[str]:
-    suggestions = {
-        CuisineType.ITALIAN: ["tomatoes", "basil", "mozzarella", "olive oil", "garlic", "pasta"],
-        CuisineType.INDIAN: ["onions", "garlic", "ginger", "turmeric", "cumin", "coriander"],
-        CuisineType.MEXICAN: ["tomatoes", "onions", "chili peppers", "cilantro", "lime", "corn"],
-        CuisineType.CHINESE: ["soy sauce", "ginger", "garlic", "scallions", "rice", "sesame oil"],
-        CuisineType.MEDITERRANEAN: ["olive oil", "tomatoes", "herbs", "garlic", "lemon", "olives"],
-        CuisineType.FRENCH: ["butter", "herbs", "garlic", "onions", "wine", "cream"],
-        CuisineType.JAPANESE: ["soy sauce", "miso", "rice", "nori", "wasabi", "ginger"],
-        CuisineType.THAI: ["coconut milk", "lemongrass", "chili", "lime", "fish sauce", "basil"],
-        CuisineType.AMERICAN: ["beef", "cheese", "potatoes", "corn", "barbecue sauce", "onions"],
-        CuisineType.KOREAN: ["kimchi", "gochujang", "soy sauce", "sesame oil", "garlic", "rice"],
-        CuisineType.GERMAN: ["pork", "sauerkraut", "potatoes", "mustard", "sausage", "onions"],
-        CuisineType.GREEK: ["olive oil", "feta", "olives", "tomatoes", "oregano", "lemon"],
-        CuisineType.MIDDLE_EASTERN: ["chickpeas", "tahini", "olive oil", "garlic", "lemon", "cumin"],
-        CuisineType.CARIBBEAN: ["coconut", "lime", "chili", "allspice", "ginger", "plantain"],
-        CuisineType.BRITISH: ["beef", "potatoes", "onions", "herbs", "butter", "fish"],
-        CuisineType.SOUTH_AMERICAN: ["corn", "beans", "chili", "cilantro", "lime", "quinoa"],
-        CuisineType.NORDIC: ["salmon", "dill", "potatoes", "cream", "berries", "rye"],
-        CuisineType.BULGARIAN: ["yogurt", "peppers", "tomatoes", "onions", "cheese", "vegetables"],
-        CuisineType.SOUTH_EAST_ASIAN: ["coconut milk", "curry", "lemongrass", "chili", "garlic", "lime"],
-        CuisineType.EASTERN_EUROPE: ["cabbage", "potatoes", "onions", "sour cream", "dill", "beets"],
-        CuisineType.CENTRAL_EUROPE: ["potatoes", "sausage", "cabbage", "onions", "cream", "pork"],
-        CuisineType.ASIAN: ["soy sauce", "ginger", "garlic", "rice", "sesame oil", "vegetables"],
-        CuisineType.WORLD: ["salt", "pepper", "oil", "onions", "garlic", "herbs"],
-    }
-    return suggestions.get(cuisine, suggestions[CuisineType.WORLD])
 
 
 def create_sample_recipe() -> Recipe:

@@ -151,10 +151,6 @@ class CiqualSource(JsonNutritionSource):
     pass
 
 
-class LocalIngredientSource(JsonNutritionSource):
-    pass
-
-
 def _require_text(payload: dict[str, Any], key: str) -> str:
     value = payload.get(key)
     if not isinstance(value, str) or not value.strip():

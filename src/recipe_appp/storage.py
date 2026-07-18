@@ -7,7 +7,7 @@ import tempfile
 from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
-from typing import Any, Iterator, Protocol
+from typing import Any, Iterator
 
 from .paths import RUNTIME_RECIPES_FILE
 from .serialization import strict_json_loads
@@ -17,16 +17,6 @@ class RecipeStorageError(RuntimeError):
     def __init__(self, message: str, *, code: str = "storage_error") -> None:
         super().__init__(message)
         self.code = code
-
-
-class RecipeRepositoryProtocol(Protocol):
-    """Storage boundary that can later be backed by a database adapter."""
-
-    def list_recipes(self) -> list[dict[str, Any]]: ...
-
-    def get_recipe(self, recipe_id: int) -> dict[str, Any] | None: ...
-
-    def save_recipe(self, recipe: dict[str, Any]) -> dict[str, Any]: ...
 
 
 def _reject_symlink(path: Path, *, description: str) -> None:

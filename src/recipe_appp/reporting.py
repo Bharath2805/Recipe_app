@@ -53,38 +53,6 @@ def _source_for_recipe(entry: dict[str, Any], recipe: dict[str, Any]) -> str:
     return source if source in {"dataset_derived", "ai_estimate", "unknown"} else "unknown"
 
 
-def audit_dairy_label_conflicts(entries: Iterable[Any]) -> list[dict[str, Any]]:
-    conflicts: list[dict[str, Any]] = []
-    for position, entry in enumerate(entries):
-        recipe = extract_recipe_result(entry)
-        if recipe is None:
-            continue
-        labels = set(recipe.get("nutritionLabels", [])) | set(recipe.get("allergies", []))
-        contradictory_labels = sorted(labels & DAIRY_FREE_LABELS)
-        findings = ingredient_dairy_findings(recipe.get("ingredients"))
-        clear = [item for item in findings if item["clearDairy"]]
-        if not clear or not contradictory_labels:
-            continue
-        conflicts.append(
-            {
-                "recipeId": entry.get("id") if isinstance(entry, dict) else None,
-                "position": position,
-                "title": recipe.get("title"),
-                "ingredients": recipe.get("ingredients"),
-                "dietaryLabels": recipe.get("nutritionLabels", []),
-                "allergyLabels": recipe.get("allergies", []),
-                "contradictoryLabels": contradictory_labels,
-                "findings": findings,
-                "triggeringTerms": sorted({str(item["trigger"]) for item in clear}),
-                "falsePositive": False,
-                "ambiguousIngredient": False,
-                "resolution": "remove contradictory dairy-free label in migrated copy",
-                "warning": "Potential allergen detected; requires manual ingredient-label verification.",
-            }
-        )
-    return conflicts
-
-
 def count_legacy_lexical_dairy_conflicts(entries: Iterable[Any]) -> int:
     count = 0
     for entry in entries:

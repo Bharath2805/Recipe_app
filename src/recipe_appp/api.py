@@ -35,7 +35,6 @@ from .service import (
 )
 from .storage import RecipeRepository, RecipeStorageError
 
-API_VERSION = "v1"
 DEFAULT_ALLOWED_ORIGINS = (
     "http://localhost:3000",
     "http://127.0.0.1:3000",
@@ -336,12 +335,6 @@ class _MockWorkflow:
             "storage_error": storage_error,
             "validation_result": validation,
         }
-
-    def get_saved_recipes(self) -> list[dict[str, Any]]:
-        return RecipeRepository().list_recipes()
-
-    def get_csv_info(self) -> dict[str, Any]:
-        return {}
 
     def get_allergen_info(self) -> dict[str, Any]:
         return {}
@@ -726,12 +719,6 @@ class _LocalProviderWorkflow:
             "saved_id": saved_entry.get("id") if saved_entry else None,
             "storage_error": storage_error,
         }
-
-    def get_saved_recipes(self) -> list[dict[str, Any]]:
-        return RecipeRepository().list_recipes()
-
-    def get_csv_info(self) -> dict[str, Any]:
-        return self._crew.get_csv_info()
 
     def get_allergen_info(self) -> dict[str, Any]:
         return self._crew.get_allergen_info()
