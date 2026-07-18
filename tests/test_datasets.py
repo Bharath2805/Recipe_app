@@ -5,7 +5,11 @@ import json
 import pytest
 
 from recipe_appp.crew import CSVDataManager
-from recipe_appp.datasets import IngredientDataset, audit_ingredient_files
+from recipe_appp.datasets import (
+    IngredientDataset,
+    _audit_record_nutrients,
+    audit_ingredient_files,
+)
 
 
 def _write_dataset(path, records):
@@ -138,6 +142,45 @@ def test_matching_normalizes_case_spacing_punctuation_and_unicode_form(tmp_path)
 
     assert dataset.find("  CAFÉ au lait ") is not None
     assert dataset.find("cafe\u0301-au-lait") is not None
+
+
+@pytest.mark.regression
+def test_spaced_separator_variants_match_punctuation_normalized(tmp_path):
+    _write_dataset(
+        tmp_path / "ingredients.json",
+        [{"name": "Sun - dried tomato", "nutritionValue": []}],
+    )
+    dataset = IngredientDataset(tmp_path, ("ingredients.json",))
+
+    assert dataset.find("sun dried tomato") is not None
+    assert dataset.find("sun-dried tomato") is not None
+
+
+@pytest.mark.regression
+def test_invalid_duplicate_requires_matching_units(tmp_path):
+    # 5 oz is not proven equal to 5 g, so the invalid row must not be reported
+    # as a safely correctable redundant duplicate.
+    conflicting = _audit_record_nutrients(
+        tmp_path / "ingredients.json",
+        "flour",
+        [
+            {"name": "Protein", "label": "NW-PROT-101", "value": 5, "unit": "g"},
+            {"name": "Protein", "label": "NW-PROT-101", "value": 5, "unit": "oz"},
+        ],
+    )
+    assert len(conflicting) == 1
+    assert conflicting[0]["safelyCorrectable"] is False
+
+    convertible = _audit_record_nutrients(
+        tmp_path / "ingredients.json",
+        "flour",
+        [
+            {"name": "Protein", "label": "NW-PROT-101", "value": 5, "unit": "g"},
+            {"name": "", "label": "NW-PROT-101", "value": 5000, "unit": "mg"},
+        ],
+    )
+    assert len(convertible) == 1
+    assert convertible[0]["safelyCorrectable"] is True
 
 
 @pytest.mark.regression

@@ -410,11 +410,13 @@ class IngredientDataset:
         if direct is not None:
             return IngredientMatch(deepcopy(direct), self.source_for(direct), "exact", 1.0)
 
-        punctuation_query = re.sub(r"[-_]+", " ", query)
+        # Collapse whitespace after replacing separators so "sun - dried" and
+        # "sun-dried" normalize to the same key.
+        punctuation_query = re.sub(r"\s+", " ", re.sub(r"[-_]+", " ", query)).strip()
         punctuation_matches = [
             (key, record)
             for key, record in self.lookup.items()
-            if re.sub(r"[-_]+", " ", key) == punctuation_query
+            if re.sub(r"\s+", " ", re.sub(r"[-_]+", " ", key)).strip() == punctuation_query
         ]
         if len(punctuation_matches) == 1:
             _, record = punctuation_matches[0]
@@ -640,20 +642,33 @@ def _audit_record_nutrients(
             duplicate_of_valid = False
             code = str(row.get("label", ""))
             quantity = parse_number(row.get("quantity", row.get("value")))
-            if code and quantity is not None:
+            raw_row_unit = str(row.get("unit", "") or "").strip()
+            row_unit = normalize_unit(raw_row_unit)
+            # A row whose unit is present but unsupported (e.g. "oz") can never
+            # be proven redundant: the same numeric quantity in an unknown unit
+            # may represent a conflicting value.
+            comparable_unit = not raw_row_unit or row_unit is not None
+            if code and quantity is not None and comparable_unit:
                 for other_index, other in enumerate(nutrients):
                     if other_index == index:
                         continue
                     other_normalized = normalize_nutrient_record(other)
-                    if (
-                        other_normalized.record is not None
-                        and other_normalized.record["label"] == code
-                        and math.isclose(
-                            float(other_normalized.record["quantity"]),
-                            quantity,
-                            rel_tol=1e-9,
-                            abs_tol=1e-12,
-                        )
+                    if other_normalized.record is None or other_normalized.record["label"] != code:
+                        continue
+                    if row_unit is not None:
+                        try:
+                            candidate_quantity = convert_unit(
+                                quantity, row_unit, str(other_normalized.record["unit"])
+                            )
+                        except ValueError:
+                            continue
+                    else:
+                        candidate_quantity = quantity
+                    if math.isclose(
+                        float(other_normalized.record["quantity"]),
+                        candidate_quantity,
+                        rel_tol=1e-9,
+                        abs_tol=1e-12,
                     ):
                         duplicate_of_valid = True
                         break
